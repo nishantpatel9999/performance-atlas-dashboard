@@ -93,8 +93,9 @@
         </svg>
         <span>Performance<br /><strong>Atlas</strong></span>
       </a>
+      <button type="button" id="close-navigation" class="small-button">Close menu</button>
       <span class="rail-label">Analysis</span>
-      <nav id="navigation"></nav>
+      <nav id="navigation" aria-label="Report pages"></nav>
       <div class="rail-bottom">
         <span class="rail-label">Report source</span>
         <div class="rail-source">
@@ -168,7 +169,7 @@
       <main id="content" tabindex="-1">
         <div class="heading-row">
           <div>
-            <h1>Performance overview</h1>
+            <h1 tabindex="-1">Performance overview</h1>
             <details class="decision-summary">
               <summary>
                 <h2>Decision</h2>
@@ -210,6 +211,7 @@
             ></div>
           </div>
         </div>
+        <p id="range-summary" role="status"></p>
         <div id="view" aria-live="off"></div>
         <details id="report-notes" class="notes panel">
           <summary>

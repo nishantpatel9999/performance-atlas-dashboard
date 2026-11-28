@@ -176,3 +176,46 @@ Native P&L is recorded as a contribution to initial capital. The HTML report als
 ## Calculation references
 
 The Sharpe calculation uses excess returns and the sample standard deviation. The Sortino calculation uses the full sample's root mean square shortfall below the chosen target. The report shows the annualization factor, calendar, and active rates with the source data. [William F. Sharpe, The Sharpe Ratio](https://web.stanford.edu/~wfsharpe/art/sr/sr.htm) · [CFA Institute, The Sortino Ratio](https://rpc.cfainstitute.org/-/media/documents/code/gips/the-sortino-ratio.pdf)
+
+
+## Capital and contracts
+
+The portfolio Overview shows funding and each member's sizing instructions. In a shared cash pool, several strategies can use the same cash at different times. Their budgets can therefore add up to more than the deposits. Configured contracts describe order size. Actual open contracts require simultaneous position observations.
+
+Supply an `allocation` object on a portfolio or an `allocationFile` path relative to the report manifest. The example below uses synthetic USD amounts. All member budgets and account amounts use the allocation currency, even if the report plots a return index.
+
+```json
+{
+  "version": 1,
+  "currency": "USD",
+  "cashModel": "pooled",
+  "fundingDate": "2024-01-02",
+  "startingFunding": 10000,
+  "snapshots": [{
+    "date": "2024-01-03",
+    "cumulativeDeposits": 11000,
+    "accountEquity": 11500,
+    "members": [
+      {"strategyId": "trend", "sizingBudget": 7000, "configuredContracts": 2},
+      {"strategyId": "carry", "sizingBudget": 5000, "configuredContracts": 1}
+    ]
+  }],
+  "observations": [{
+    "date": "2024-01-03",
+    "time": "2024-01-03T17:12:00Z",
+    "grossContracts": 2,
+    "byStrategy": {"trend": 2, "carry": 0}
+  }]
+}
+```
+
+Use the source trading-session date and the timestamp of each observation. Snapshots replace prior snapshots. Include the complete member list at each change and at each account valuation you wish to display. Use `separate` for independently funded accounts or `unknown` when the funding arrangement is undocumented. Cumulative deposits include initial funding and subsequent deposits. Marked equity includes trading gains and losses. Omit unsupported values or use null. A measured zero means flat or zero funding.
+
+A contracts observation sums the absolute quantities of contract instruments at one instant. Use a complete timestamped position ledger for portfolio totals. Record explicit zeros for verified flat strategies. Individual peak quantities can occur at different times. Label the source and coverage in the portfolio evidence. Equity shares, currency units, margin dollars and active-strategy counts cannot establish a contract count.
+
+For an existing sizing CSV, set `"allocationCsv": "weights-and-contracts.csv"` on the portfolio. The file path is relative to the manifest. The importer matches the `portfolio` column to each portfolio ID or name. It reads `strategy_id`, `capital_budget_usd`, `new_contracts`, and `admitted_timestamp_utc`. It ignores prior weights, older contract counts and unrelated columns. Each selected strategy has one dated admission. Supply a canonical allocation file for changing sizes or exits. Use explicit `allocationCsv`, `allocationPortfolio`, and `allocationStrategyIds` on the portfolio for another relative filename, portfolio label, or source-to-report ID mapping. Supply one allocation source per portfolio.
+
+For projects with account and position ledgers, use an explicit `allocationFile` per portfolio. Read deposits from confirmed cash flows, marked equity from account valuations, and membership from dated admissions. A generic capital-commitment diagnostic or an indexed equity curve cannot establish deposits. Missing or null snapshot membership means coverage is unknown. An explicit empty list means confirmed empty. Set `observationBasis` to `modeled`, `broker`, or `unknown` (default). Reconcile the displayed dates and amounts to the underlying ledgers.
+
+
+The [two-sleeve example](../examples/performance/report.json) includes a [complete sample allocation file](../examples/performance/allocation.json). Its separate accounts start with USD 60,000 and USD 40,000. The example records closing positions at 4 p.m. New York time on five sessions. At the December 22 close, the trend sleeve holds two contracts. The other sleeve holds ten shares. The portfolio contract count is two. Use the final observation to see a measured flat position.

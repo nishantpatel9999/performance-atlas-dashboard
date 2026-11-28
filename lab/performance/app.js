@@ -504,8 +504,13 @@
     return chart(id);
   }
   function overview(s, a) {
+    const range = bounds(s);
+    const allocation = window.PerformanceAllocation.render({
+      all, series:s, preferred:lastByKind.get("portfolio") || first.id,
+      from:iso(range.start), to:iso(range.end), panel, jump:linkView,
+    });
     return (
-      kpis(s, a) +
+      allocation + kpis(s, a) +
       `<div class="grid-hero">${equityPanel(s, a)}${annualPanel(a, true)}</div><div class="grid-two calendar-preview">${drawdowns(s, a, "dd-preview", false)}${panel("Monthly returns", "Monthly change in equity. Up to four recent years.", heatmap(s, a, true), linkView("calendar", "All months"))}</div>` +
       profile(a, s)
     );
@@ -2457,7 +2462,11 @@
     const collapse =
       window.matchMedia("(max-width:760px)").matches &&
       !$("sidebar").classList.contains("shown");
+    const mobile = window.matchMedia("(max-width:760px)").matches;
+    if (!mobile && $("sidebar").classList.contains("shown")) showSidebar(false);
     $("sidebar").inert = collapse;
+    document.querySelector(".frame").inert = mobile && !collapse;
+    document.querySelector(".skip").inert = mobile && !collapse;
   }
   function wireChrome() {
     $("navigation").innerHTML = Object.entries(views)
@@ -2519,6 +2528,7 @@
         }
         return button;
       }));
+      trigger.focus({ preventScroll: true });
       dialog.showModal();
       trigger.setAttribute("aria-expanded", "true");
       const current = list.querySelector('[aria-current="true"]:enabled') || list.querySelector(":enabled");
@@ -2574,7 +2584,11 @@
     dialog.addEventListener("close", () => {
       if (dialog.open) return;
       trigger.setAttribute("aria-expanded", "false");
-      (compact.matches ? trigger : select).focus({ preventScroll: true });
+      // The browser dispatches close after it restores focus. The reader
+      // may already have moved to the next control before this event arrives.
+      if (document.activeElement === document.body || dialog.contains(document.activeElement)) {
+        (compact.matches ? trigger : select).focus({ preventScroll: true });
+      }
     });
     dialog.addEventListener("click", (event) => {
       if (event.target !== dialog) return;
@@ -2594,6 +2608,7 @@
   }
 
   function render() {
+    syncLocation();
     const s = byId.get(state.id),
       title = viewTitle();
     document.querySelector("h1").textContent = title;
@@ -2662,6 +2677,7 @@
     plots = [];
     const opts = bounds(s),
       a = opts.start <= opts.end ? analyze(s) : { times: [] };
+    $("range-summary").textContent = "Selected dates · " + date(opts.start) + " – " + date(opts.end) + " UTC";
     const builders = {
       overview,
       drawdowns: drawdownView,
@@ -2680,8 +2696,8 @@
     else if (opts.start > opts.end || (!a.times.length && state.view !== "explorer"))
       $view.innerHTML = empty(
         "No marks in this date range",
-        "Select a date range inside the recorded history.",
-      );
+        "There are no recorded equity values on the selected dates.",
+      ) + '<button type="button" class="small-button" data-range="All">Show full history</button>';
     else $view.innerHTML = message + builders[state.view](s, a);
     if (s.kind === "portfolio" && ["overview","activity"].includes(state.view))
       $view.insertAdjacentHTML("beforeend", capitalSummary(s));
@@ -2689,13 +2705,19 @@
     updateScorecard();
     glossary.refresh({ series: s });
     lastWidth = $view.clientWidth;
-    const exportLabels = {compare:"Export correlation matrix",activity:"Export activity and margin",calendar:"Export monthly returns",explorer:"Export measures"};
+    const exportLabels = {trades:"Export closed trades",rolling:"Export rolling metrics",compare:"Export correlation matrix",activity:"Export activity and margin",calendar:"Export monthly returns",explorer:"Export measures"};
     const exportLabel = exportLabels[state.view] || "Export equity and drawdown";
     $("export").querySelector("span").textContent = exportLabel;
     $("export").setAttribute("aria-label", exportLabel);
     $("export").disabled =
-      state.view === "compare" ? !state.correlation?.cache?.matrix : state.view === "activity" ? !sessionRows(s).length : state.view === "calendar" ? !a.months.length : !a.times.length;
+      state.view === "trades" ? !a.times.length || !Array.isArray(s.trades) || !s.trades.length :
+      state.view === "rolling" ? !a.rolling?.times.length :
+      state.view === "compare" ? !state.correlation?.cache?.matrix : state.view === "activity" ? !sessionRows(s).length : state.view === "calendar" ? !a.months?.length : !a.times.length;
     $("export").title =
+      state.view === "trades" ? (Array.isArray(s.trades) && s.trades.length
+        ? "Download supplied trades closed in the selected dates as CSV"
+        : "No dated closed trades were supplied for this series") :
+      state.view === "rolling" ? "Download all six plotted metrics for the selected dates and window as CSV" :
       state.view === "compare" ? "Download the selected correlation matrix and interval counts as CSV" : state.view === "activity"
         ? "Download daily activity and USD requirements as CSV"
         : state.view === "calendar"
@@ -2704,12 +2726,20 @@
           ? "Download all displayed measures and units as CSV"
           : "Download the selected equity and drawdown marks as CSV";
   }
+  document.addEventListener("change", event => {
+    if (event.target.id !== "allocation-context") return;
+    lastByKind.set("portfolio", event.target.value);
+    render();
+    $("allocation-context")?.focus({preventScroll:true});
+  });
   function changeSeries(id) {
     const s = byId.get(id);
     if (!s) return;
     state.id = id;
-    if (state.view === "activity" && s.kind !== "portfolio")
+    if (state.view === "activity" && s.kind !== "portfolio") {
       state.view = "overview";
+
+    }
     lastByKind.set(s.kind, id);
     state.peer = null;
     state.matrixIds = null;
@@ -2720,13 +2750,13 @@
     )
       state.range = "All";
   }
-  function navigate(view) {
+  function navigate(view, focusHeading = true) {
     if (!Object.hasOwn(views, view)) return;
     if (view === "activity" && byId.get(state.id).kind !== "portfolio") view = "overview";
     state.view = view;
-    if (location.hash !== "#" + view) history.replaceState(null, "", "#" + view);
     showSidebar(false);
     render();
+    if (focusHeading) document.querySelector("h1").focus({preventScroll:true});
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   function openSettings() {
@@ -2755,6 +2785,30 @@
     const months = state.view === "calendar" ? D.monthlyAmounts(s, a) : null;
     const range = bounds(s);
     const rangeDates = [iso(range.start), iso(range.end)];
+    if (state.view === "trades") {
+      const ledger = D.trades(s, range);
+      const unit = s.currency === "INDEX" ? "index points" : s.currency;
+      const rows = [["series_id", "range_start", "range_end", "close_utc", "side", "net_pnl", "unit", "holding_hours"]];
+      for (const trade of ledger.outcomes) {
+        rows.push([s.id, ...rangeDates, stamp(trade.time), trade.side, trade.pnl, unit, trade.holdingHours]);
+      }
+      download(rows, s, "closed-trades", rangeDates);
+      return;
+    }
+    if (state.view === "rolling") {
+      const rolling = a.rolling;
+      const rows = [["series_id", "range_start", "range_end", "window_months", "close_utc", "return_open_utc",
+        "sharpe_ratio", "sortino_ratio", "calmar_ratio", "max_drawdown_pct", "volatility_pct", "return_pct",
+        "annual_risk_free_pct", "annual_target_pct"]];
+      const percent = value => Number.isFinite(value) ? 100 * value : null;
+      rolling.times.forEach((time, i) => {
+        rows.push([s.id, ...rangeDates, state.months, stamp(time), stamp(rolling.openingTimes[i]),
+          rolling.sharpe[i], rolling.sortino[i], rolling.calmar[i], percent(rolling.maxDrawdown[i]),
+          percent(rolling.volatility[i]), percent(rolling.return[i]), percent(state.riskFree), percent(state.target)]);
+      });
+      download(rows, s, "rolling-" + state.months + "m", rangeDates);
+      return;
+    }
     if (state.view === "compare") {
       if (scorecard) {
         const rows = [["strategy_id","name","family","opening_utc","closing_utc","total_return_fraction","cagr_fraction","max_drawdown_fraction","sharpe_ratio","range_start","range_end"],
@@ -2854,6 +2908,20 @@
   document.addEventListener("click", (event) => {
     const b = event.target.closest("button");
     if (!b) return;
+    if (b.hasAttribute("data-allocation-charts")) {
+      const heading = document.querySelector("#view .grid-hero h2");
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:"start", behavior:"instant"});
+      }
+      return;
+    }
+    if (b.hasAttribute("data-allocation-activity")) {
+      changeSeries(b.dataset.allocationActivity);
+      navigate("activity");
+      return;
+    }
     if (b.hasAttribute("data-metric-group")) {
       const heading = $("metric-group-" + b.dataset.metricGroup);
       heading.focus({preventScroll:true});
@@ -2869,6 +2937,7 @@
       const id = lastByKind.get(key) || all.find((s) => s.kind === key)?.id;
       changeSeries(id);
       render();
+      $("scope").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
       return;
     }
     if (b.dataset.series) {
@@ -2881,6 +2950,7 @@
       else {
         state.range = b.dataset.range;
         render();
+        $("ranges").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
       }
       return;
     }
@@ -2905,6 +2975,7 @@
         showSidebar(true);
         $("sidebar").querySelector("button").focus();
         break;
+      case "close-navigation":
       case "scrim":
         showSidebar(false);
         $("open-navigation").focus();
@@ -2950,12 +3021,15 @@
     if (el.id === "rolling-window") {
       state.months = Number(el.value);
       render();
+      $("rolling-window")?.focus({preventScroll:true});
     } else if (el.id === "peer-clock") {
       state.peerClock = el.value;
       render();
+      $("peer-clock")?.focus({preventScroll:true});
     } else if (el.id === "peer-select") {
       state.peer = el.value;
       render();
+      $("peer-select")?.focus({preventScroll:true});
     }
   });
   $("settings-form").addEventListener("submit", (event) => {
@@ -2984,7 +3058,9 @@
     state.riskFree = Number($("setting-rf").value) / 100;
     state.target = Number($("setting-target").value) / 100;
     $("settings").close();
+    const restoreRange = document.activeElement?.dataset.range === "Custom";
     render();
+    if (restoreRange) $("ranges").querySelector('[data-range="Custom"]').focus({preventScroll:true});
   });
   $("settings").addEventListener("click", (event) => {
     if (event.target !== $("settings")) return;
@@ -3020,11 +3096,82 @@
   setupSeriesPicker();
   wireChrome();
   syncNavAccess();
-  const linkedView = location.hash.slice(1);
-  if (Object.hasOwn(views, linkedView)) navigate(linkedView);
-  else render();
-  window.addEventListener("hashchange", () => {
-    const target = location.hash.slice(1);
-    if (Object.hasOwn(views, target) && target !== state.view) navigate(target);
-  });
+  // A file URL can change its fragment even when the browser forbids a query change.
+  // A fragment query therefore owns the complete report selection when present.
+  const linkKeys = ["portfolio", "strategy", "benchmark", "range", "from", "to"];
+  let restoredAddress = "";
+  let previousSelection = "";
+  function selectionParams() {
+    const params = new URLSearchParams();
+    const series = byId.get(state.id);
+    const portfolio = lastByKind.get("portfolio") || all.find(s => s.kind === "portfolio")?.id;
+    if (portfolio) params.set("portfolio", portfolio);
+    if (series.kind !== "portfolio") params.set(series.kind, series.id);
+    if (state.range !== "All") params.set("range", state.range);
+    if (state.range === "Custom") {
+      params.set("from", iso(state.from));
+      params.set("to", iso(state.to));
+    }
+    return params;
+  }
+  function signature(params) {
+    return state.view + "?" + params.toString();
+  }
+  function syncLocation() {
+    const params = selectionParams();
+    const next = signature(params);
+    if (previousSelection === next) return;
+    previousSelection = next;
+    const url = new URL(location.href);
+    if (url.protocol === "file:") {
+      url.hash = next;
+    } else {
+      for (const key of linkKeys) url.searchParams.delete(key);
+      for (const [key, value] of params) url.searchParams.set(key, value);
+      url.hash = state.view;
+    }
+    if (url.href !== location.href) history.pushState(history.state, "", url.href);
+    restoredAddress = location.href;
+  }
+  function linkDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return NaN;
+    const time = Date.parse(value + "T00:00:00Z");
+    return Number.isFinite(time) && iso(time) === value ? time : NaN;
+  }
+  function restoreLocation(initial = false) {
+    if (restoredAddress === location.href) return;
+    const url = new URL(location.href);
+    const [route, fragmentParams] = url.hash.slice(1).split("?", 2);
+    if (!initial && route && !Object.hasOwn(views, route)) return;
+    const params = fragmentParams === undefined ? url.searchParams : new URLSearchParams(fragmentParams);
+    const readSeries = kind => {
+      const series = byId.get(params.get(kind));
+      return series?.kind === kind ? series : undefined;
+    };
+    const portfolio = readSeries("portfolio");
+    const selected = readSeries("strategy") || readSeries("benchmark") || portfolio || first;
+    lastByKind.clear();
+    if (portfolio) lastByKind.set("portfolio", portfolio.id);
+    state.range = "All";
+    changeSeries(selected.id);
+    const range = params.get("range");
+    if (["5Y", "3Y", "1Y", "YTD"].includes(range)) state.range = range;
+    if (range === "Custom") {
+      const from = linkDate(params.get("from"));
+      const to = linkDate(params.get("to")) + DAY - 1;
+      if (from <= to && to >= selected.times[0] && from <= selected.times.at(-1)) {
+        state.range = range;
+        state.from = from;
+        state.to = to;
+      }
+    }
+    state.view = Object.hasOwn(views, route) && (route !== "activity" || selected.kind === "portfolio")
+      ? route : "overview";
+    restoredAddress = location.href;
+    previousSelection = signature(selectionParams());
+    navigate(state.view, !initial);
+  }
+  restoreLocation(true);
+  window.addEventListener("popstate", () => restoreLocation());
+  window.addEventListener("hashchange", () => restoreLocation());
 })();

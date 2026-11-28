@@ -370,6 +370,8 @@ def _original_accounts(manifest, series, supplied, source):
             manifest["source_accounts"][key] = series[key]
     if match and "cost_pct_of_gross" in manifest.get("costs", {}):
         manifest["costs"]["denominator"] = blocks["costs"]["denominator"]
+    if series.get("allocation") is not None:
+        manifest["portfolio_allocation"] = _allocation_evidence(series["allocation"])
     _measured_exposure(manifest, series)
     if "activity" in series:
         ledger = series["activity"]
@@ -400,6 +402,29 @@ def _original_accounts(manifest, series, supplied, source):
             "active_share_of_measured_sessions": fmean(n > 0 for n in counts) if counts else None,
             "peak_requirement_by_basis": peaks,
         }
+
+
+def _allocation_evidence(allocation):
+    """Record the scope and source of the portfolio Overview figures."""
+    snapshots = allocation.get("snapshots", [])
+    observations = allocation.get("observations", [])
+    counts = [row for row in observations if row.get("grossContracts") is not None]
+    peak = max(counts, key=lambda row: row["grossContracts"], default=None)
+    return {
+        "series_field": "allocation",
+        "basis": "Full supplied allocation history. A peak uses simultaneous observed portfolio quantities.",
+        "currency": allocation["currency"],
+        "cash_model": allocation["cashModel"],
+        "observation_basis": allocation.get("observationBasis", "unknown"),
+        "starting_funding": allocation.get("startingFunding"),
+        "funding_date": allocation.get("fundingDate"),
+        "snapshot_count": len(snapshots),
+        "last_snapshot": snapshots[-1] if snapshots else None,
+        "position_observation_count": len(observations),
+        "portfolio_count_observations": len(counts),
+        "last_position_observation": observations[-1] if observations else None,
+        "peak_observed": {key: peak[key] for key in ("date", "time", "grossContracts")} if peak else None,
+    }
 
 
 def _measured_exposure(manifest, series):

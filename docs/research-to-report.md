@@ -9,6 +9,13 @@ Start with the portfolio the owner wants to inspect. Record its identity, decisi
 5. Verify each portfolio identity and effective date in HTML, PDF and exported evidence where those outputs are requested. For an unavailable input, state which decision or measurement remains unknown. For an imported backtest record its original engine.
 6. On mobile and desktop, open peak intraday and closing margin from the summary. Check timestamps and available position evidence. Reconcile the page-specific downloads to the selected scope. Verify the common rolling window, section navigation, session alignment, heatmap totals, themes and touch and keyboard controls.
 
+## Reader acceptance
+
+1. Open the delivered HTML from disk as a recipient. Identify the portfolio, scope, currency, dates and build version. Check the same journey at phone width using the visible menu and series picker.
+2. Starting on Portfolio overview, answer how much cash funded the account, how much each strategy was budgeted, and how many contracts were configured and actually open. Reconcile numbers to dated source records. In a shared pool, keep strategy budgets distinct from deposits. For a simultaneous peak, compare quantities observed together. State the coverage when records are incomplete.
+3. Visit every available page using its navigation control. Change the date range, switch strategy, inspect a calendar month and open a margin spike. Check that the reader can use wide tables on the phone without horizontal scrolling across the whole page.
+4. Download selected records using the visible export button. Match names, dates, units and sampled values against the source. Reopen the HTML in a fresh offline browser context and verify the report identity. Include the selected scope and dates in the handoff.
+
 ## Release verification
 
 The public demo uses only synthetic data. The release workflow builds the rendered index and offline download from the same bytes. It compares the embedded revision with the trigger commit and records the HTML digest. The checkout in this workflow runs on GitHub's runner.

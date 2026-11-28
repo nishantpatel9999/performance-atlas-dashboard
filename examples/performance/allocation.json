@@ -1,0 +1,482 @@
+{
+  "version": 1,
+  "currency": "USD",
+  "cashModel": "separate",
+  "observationBasis": "modeled",
+  "fundingDate": "2021-12-31",
+  "startingFunding": 100000,
+  "snapshots": [
+    {
+      "date": "2021-12-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 100000,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2022-01-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 101050,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2022-02-28",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 99745,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2022-03-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 102760,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2022-04-30",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 102300,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2022-05-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 104310,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2022-06-30",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 103430,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2022-07-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 101110,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2022-08-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 101730,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2022-09-30",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 99875,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2022-10-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 101760,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2022-11-30",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 103240,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2022-12-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 104250,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-01-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 105490,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-02-28",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 105330,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-03-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 106835,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-04-30",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 109200,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-05-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 107515,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-06-30",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 109550,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-07-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 112113,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-08-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 109460,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-09-30",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 111860,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-10-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 113440,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-11-30",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 113335,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-12-31",
+      "cumulativeDeposits": 100000,
+      "accountEquity": 115610,
+      "members": [
+        {
+          "strategyId": "trend",
+          "sizingBudget": 60000,
+          "configuredContracts": 2
+        },
+        {
+          "strategyId": "carry",
+          "sizingBudget": 40000,
+          "configuredContracts": 0
+        }
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "date": "2023-12-22",
+      "time": "2023-12-22T16:00:00-05:00",
+      "grossContracts": 2,
+      "byStrategy": {
+        "trend": 2,
+        "carry": 0
+      }
+    },
+    {
+      "date": "2023-12-26",
+      "time": "2023-12-26T16:00:00-05:00",
+      "grossContracts": 2,
+      "byStrategy": {
+        "trend": 2,
+        "carry": 0
+      }
+    },
+    {
+      "date": "2023-12-27",
+      "time": "2023-12-27T16:00:00-05:00",
+      "grossContracts": 1,
+      "byStrategy": {
+        "trend": 1,
+        "carry": 0
+      }
+    },
+    {
+      "date": "2023-12-28",
+      "time": "2023-12-28T16:00:00-05:00",
+      "grossContracts": 0,
+      "byStrategy": {
+        "trend": 0,
+        "carry": 0
+      }
+    },
+    {
+      "date": "2023-12-29",
+      "time": "2023-12-29T16:00:00-05:00",
+      "grossContracts": 0,
+      "byStrategy": {
+        "trend": 0,
+        "carry": 0
+      }
+    }
+  ]
+}

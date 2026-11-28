@@ -1816,3 +1816,16 @@ html:has(#series-picker[open]) { overflow: hidden; }
 
 .metric-group-heading { grid-column: 1 / -1; scroll-margin-top: 5rem; }
 .peak-links { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:.75rem; }
+
+/* Keep the effective dates visible beside the report they describe. */
+#range-summary { color: var(--muted); font-size: .83rem; margin: -.4rem 0 1rem; }
+.peak-links { display: grid; gap: .5rem; min-width: 0; }
+.peak-links .small-button { max-width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; height: auto; text-align: start; justify-content: flex-start; padding-block: .45rem; }
+#close-navigation { display: none; }
+@media (max-width: 760px) {
+  #close-navigation { display: block; color: var(--rail-text); background: var(--rail-active);
+    border-color: var(--rail-line); min-height: 42px; margin-bottom: .8rem; }
+  .rail .brand { margin-bottom: 1rem; }
+  .ranges button, .scope button { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .rail { transition: none; } }

@@ -14,6 +14,12 @@ Two reports, pick by the question:
 - **Book construction**: there is no book yet, or the user wants a book built from a set of strategies, from scratch.
 If unsure (for example "make me a portfolio with X and Y" while `Book.md` is not empty), ask which one in one line.
 
+## Hand off a book to the dashboard
+
+Give the report builder the dated sizing plan and the account funding records for each portfolio. Identify the account currency and whether strategies share one cash pool. For each member, supply its strategy ID, effective date, sizing budget and configured contract count when recorded. For actual exposure, use position observations at the same timestamp across strategies. Keep the source precision and indicate which sessions the observations cover.
+
+On the portfolio Overview, reconcile opening funding and deposits to the funding ledger. Check the strategy rows against the sizing plan. Select the date of the highest observed portfolio contract count and check it against the position records. A strategy budget gives the amount used to size orders. A contract count at entry describes the plan. Each figure answers a different question from the cash deposited or the positions held. Leave unsupported measurements unavailable, including contract counts for strategies measured only in shares or weights. See the [reporting guide](../../../docs/performance.md#capital-and-contracts).
+
 ## Candidate review
 
 1. **Who is the candidate.** A desk strategy whose test is opened (`results/<strategy>/TEST_DONE` exists). A strategy with a sealed test is not a candidate: say so and stop, never ask for the test, it is the user's gate. Returns made outside the desk (a file in `results/imported/`) can be reviewed with `--returns <file> --family <family>`: paper at most, the script caps it.

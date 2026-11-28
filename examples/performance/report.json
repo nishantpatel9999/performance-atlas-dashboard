@@ -14,6 +14,7 @@
       "csv": "monthly-marks.csv",
       "valueColumn": "portfolio",
       "activityFile": "overnight.json",
+      "allocationFile": "allocation.json",
       "status": "Synthetic example",
       "accounting": "Sum of two funded sleeves with no external cash flows.",
       "evidence": {

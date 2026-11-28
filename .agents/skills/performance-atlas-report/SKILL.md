@@ -29,6 +29,13 @@ Use project-relative or absolute paths. GitHub supplies only public release file
 
 Follow the [research and portfolio acceptance guide](../../../docs/research-to-report.md) for native and imported histories. Record which evidence is available at each stage.
 
+Before building, inspect portfolio admissions, budget and contract schedules, account funding,
+and timestamped positions. Supply each portfolio's [capital and contracts](../../../docs/performance.md#capital-and-contracts)
+from these records. Reconcile starting cash, cumulative deposits, member budgets, configured lots,
+and peak simultaneous gross contracts separately. In Overview, check the amounts and the peak
+date against the source. Repeat for another portfolio and a shorter date range. Use the available
+evidence for each figure and identify missing observations.
+
 ## Build and check
 
 For large reports, `python atlas_release.py --revision FULL_SHA batch STEPS.json` reuses one verified snapshot for all strategies and checks. The optional batch takes a local JSON array of argument lists. Each list starts with `"build"`, `"verify-calendar"` or `"evidence"`.

@@ -6,7 +6,24 @@ AI coding assistant: **Kiro, Kiro Crew** (LLM: **Opus 5.5**).
 
 [Copy the AI agent prompt](#create-a-report-with-an-ai-agent) · [Try the synthetic demo](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) · [Offline HTML](https://raw.githubusercontent.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) · [Reporting guide](docs/performance.md) · [Portfolio sizing guide](docs/portfolio-sizing.md) · [Example input manifest](examples/performance/report.json)
 
-![Portfolio overview with an equity curve, annual returns and drawdown history](docs/performance-preview.png)
+![Portfolio overview showing funding, sizing budgets and open contract counts](docs/performance-preview.png)
+
+## Start here
+
+| Your starting point | First action |
+| --- | --- |
+| I want to explore a report | [Open the synthetic demo](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html). Pick **Portfolio** or **Strategy**, select a name, then choose the dates. On a phone, open the navigation menu to change pages. |
+| I already have backtest results | [Copy the agent prompt](#create-a-report-with-an-ai-agent). Supply the saved strategy histories, portfolio records and the account currency. Include dated sizing decisions and position records for capital and contract analysis. |
+| I have a strategy idea | [Start with the research pipeline](#the-research-pipeline). The vault follows an idea through testing and the owner's portfolio decision. |
+| Someone sent me a report | Save the HTML attachment and open it in a browser. **Evidence and methods** identifies source assumptions. **Build details** identifies the reporting version. |
+
+### Read the portfolio
+
+On **Portfolio overview**, open the **Capital and contracts** section. Read the portfolio totals and the strategy rows below them. Select a strategy name for its own view. Identify the portfolio, the date, the currency and whether the figures are modeled or recorded. A strategy's sizing budget determines how much it may trade. In a shared cash pool, several strategies can use the same funds at different times. Compare budgets with the portfolio's deposits and marked equity. Check configured contract counts alongside the number actually open at one timestamp. The largest simultaneous count can be smaller than the sum of each strategy's individual peak.
+
+Open **Activity and margin** to investigate a spike. Open **Comparisons** for member weights and correlations. For a single strategy's return in a particular month, switch to **Strategy**, select its name, and open **Calendar returns**. Read the selected page's export button before downloading. The calendar download contains monthly observations. The correlation download contains strategy pairs and matched counts.
+
+To share a report for offline reading, send the HTML file. It includes the underlying histories and source metadata. Share a synthetic example or an approved report. Send a CSV when the recipient needs only the exported records. Include the portfolio or strategy name and date range with the file.
 
 ## What the system does
 
@@ -117,6 +134,11 @@ inside my project].
    contract and margin evidence. Use siloed or pooled funding with documented
    stress margins, drawdown reserves and utilization ceilings. Label every
    deviation as a choice with its reason.
+
+   For capital and contracts, show the portfolio funding model, dated deposits
+   and marked equity, each member's sizing budget and configured quantity, and
+   observed open contracts at matching timestamps. Use the portfolio overview
+   as the reader's entry point. Report missing evidence and include units and dates.
 
 5. Put all Metric Explorer charts on one page with one window selector. Use a
    logarithmic count axis for skewed histograms and retain the raw counts.

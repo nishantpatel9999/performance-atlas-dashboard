@@ -27,7 +27,7 @@ FREQUENCIES = ("daily", "weekly", "monthly", "annual")
 REQUIRED = {"id", "name", "kind", "currency", "periodsPerYear", "frequency", "times", "equity"}
 TEXT = {"assetClass", "family", "accounting", "costModel", "source", "status", "benchmarkId"}
 OBJECTS = {"costs", "tradeSummary", "sourceMetrics", "evidence"}
-OPTIONAL = TEXT | OBJECTS | {"trades", "holdings", "notes", "sessionDates", "diagnostics", "activity"}
+OPTIONAL = TEXT | OBJECTS | {"trades", "holdings", "notes", "sessionDates", "diagnostics", "activity", "allocation"}
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 MILLISECOND = timedelta(milliseconds=1)
 
@@ -176,6 +176,136 @@ def _diagnostics(value, first, last, terminal, where):
     return histories
 
 
+
+def _allocation_day(value):
+    day = date.fromisoformat(_text(value, "allocation date"))
+    if day.isoformat() != value:
+        raise ValueError("allocation date must use YYYY-MM-DD")
+    return value
+
+
+def _allocation_amount(value, name, *, count=False, signed=False):
+    if value is None:
+        return
+    n = _number(value, name)
+    if (not signed and n < 0) or (count and (int(n) != n or n > 2**53 - 1)):
+        raise ValueError(f"invalid {name}: {n}")
+
+
+def _validate_allocation(data):
+    _fields(data, {"version", "currency", "cashModel"},
+            {"version", "currency", "cashModel", "startingFunding", "fundingDate",
+             "snapshots", "observations", "observationBasis"}, "allocation")
+    if type(data["version"]) is not int or data["version"] != 1:
+        raise ValueError("unsupported allocation version")
+    _text(data["currency"], "allocation currency")
+    if data["cashModel"] not in ("pooled", "separate", "unknown"):
+        raise ValueError("invalid allocation cashModel")
+    _allocation_amount(data.get("startingFunding"), "startingFunding")
+    if data.get("startingFunding") is not None or "fundingDate" in data:
+        _allocation_day(data.get("fundingDate"))
+    basis = data.get("observationBasis", "unknown")
+    if basis not in ("broker", "modeled", "unknown"):
+        raise ValueError("invalid allocation observationBasis")
+    previous = ""
+    for snap in _array(data.get("snapshots", []), "snapshots"):
+        _fields(snap, {"date"}, {"date", "members", "cumulativeDeposits", "accountEquity"}, "snapshot")
+        day = _allocation_day(snap["date"])
+        if day <= previous:
+            raise ValueError("allocation snapshots must have strictly increasing dates")
+        previous = day
+        _allocation_amount(snap.get("cumulativeDeposits"), "cumulativeDeposits")
+        _allocation_amount(snap.get("accountEquity"), "accountEquity", signed=True)
+        seen = set()
+        if snap.get("members") is None:
+            continue
+        for m in _array(snap["members"], "snapshot members"):
+            _fields(m, {"strategyId"}, {"strategyId", "configuredContracts", "sizingBudget"}, "member")
+            ident = _text(m["strategyId"], "allocation strategyId")
+            if ident in seen:
+                raise ValueError(f"duplicate allocation member {ident!r}")
+            seen.add(ident)
+            _allocation_amount(m.get("configuredContracts"), "configuredContracts", count=True)
+            _allocation_amount(m.get("sizingBudget"), "sizingBudget")
+    observations = []
+    previous_time = None
+    for obs in _array(data.get("observations", []), "observations"):
+        _fields(obs, {"time", "date"}, {"time", "date", "grossContracts", "byStrategy"}, "observation")
+        _allocation_day(obs["date"])
+        time = parse_time(obs["time"])
+        if previous_time is not None and time <= previous_time:
+            raise ValueError("allocation observations must have strictly increasing times")
+        previous_time = time
+        _allocation_amount(obs.get("grossContracts"), "grossContracts", count=True)
+        quantities = obs.get("byStrategy", {})
+        if not isinstance(quantities, dict):
+            raise ValueError("byStrategy must be an object")
+        for ident, quantity in quantities.items():
+            _text(ident, "strategy ID")
+            _allocation_amount(quantity, "observed contract count", count=True)
+        if obs.get("grossContracts") is not None and sum(n or 0 for n in quantities.values()) > obs["grossContracts"]:
+            raise ValueError("strategy contract counts exceed the observed total")
+        observations.append(obs if time == obs["time"] else dict(obs, time=time))
+    return dict(data, snapshots=data.get("snapshots", []), observations=observations, observationBasis=basis)
+
+
+def _utc_day(value):
+    return (EPOCH + parse_time(value) * MILLISECOND).date().isoformat()
+
+
+def _sizing_csv(path, selectors, mapping):
+    columns = ("portfolio", "strategy_id", "capital_budget_usd", "new_contracts", "admitted_timestamp_utc")
+    events = []
+    for line, fields in _csv_rows(path, columns):
+        if fields["portfolio"] not in selectors:
+            continue
+        ident = _text(fields["strategy_id"], f"{path}:{line} strategy_id")
+        events.append((_utc_day(fields["admitted_timestamp_utc"]), {
+            "strategyId": mapping.get(ident, ident),
+            "sizingBudget": _csv_number(fields["capital_budget_usd"], "capital_budget_usd")
+                           if fields["capital_budget_usd"].strip() else None,
+            "configuredContracts": _csv_number(fields["new_contracts"], "new_contracts")
+                                   if fields["new_contracts"].strip() else None}))
+    return events
+
+
+def _allocation_from_admissions(events):
+    admissions = {}
+    for day, member in events:
+        admissions.setdefault(day, []).append(member)
+    members = {}
+    snapshots = []
+    for day, admitted in sorted(admissions.items()):
+        for member in admitted:
+            ident = member["strategyId"]
+            if ident in members:
+                raise ValueError(f"duplicate allocation admission for {ident!r}; use dated snapshots for changes")
+            members[ident] = member
+        snapshots.append({"date": day, "members": list(members.values())})
+    return {"version": 1, "currency": "USD", "cashModel": "unknown", "snapshots": snapshots}
+
+
+def _load_allocation(row, base, output):
+    sources = {"allocationFile", "allocationCsv", "allocation"} & row.keys()
+    if len(sources) > 1:
+        raise ValueError("supply one allocation source")
+    if "allocationFile" in sources:
+        row["allocation"] = _read_json(_csv_path(base, row.pop("allocationFile"), output))
+        return
+    if "allocationCsv" not in sources:
+        return
+    filename = row.pop("allocationCsv")
+    selector = row.pop("allocationPortfolio", None)
+    selectors = [_text(selector, "allocationPortfolio")] if selector is not None else [row.get("id"), row.get("name")]
+    mapping = row.pop("allocationStrategyIds", {})
+    if not isinstance(mapping, dict):
+        raise ValueError("allocationStrategyIds must map source IDs to report IDs")
+    events = _sizing_csv(_csv_path(base, filename, output), selectors, mapping)
+    if not events:
+        raise ValueError("allocationCsv contains no matching portfolio")
+    row["allocation"] = _allocation_from_admissions(events)
+
+
 def _validate_series(item, where):
     _fields(item, REQUIRED, REQUIRED | OPTIONAL, where)
     for key in ("id", "name", "currency"):
@@ -213,6 +343,10 @@ def _validate_series(item, where):
     if "diagnostics" in item:
         result["diagnostics"] = _diagnostics(item["diagnostics"], times[0], times[-1], times[stop - 1],
                                              f"{where}.diagnostics")
+    if "allocation" in item:
+        if item["kind"] != "portfolio":
+            raise ValueError("allocation requires a portfolio")
+        result["allocation"] = _validate_allocation(item["allocation"])
     if "activity" in item:
         from .activity import validate_activity
         if item["kind"] != "portfolio":
@@ -476,4 +610,5 @@ def load_config(path, *, output=None):
         for diagnostic in _array(row.get("diagnostics", []), "diagnostics"):
             if isinstance(diagnostic, dict) and "csv" in diagnostic:
                 _diagnostic_csv(diagnostic, _csv_path(path.parent, diagnostic.pop("csv"), output_path))
+        _load_allocation(row, path.parent, output_path)
     return validate_bundle(config)

@@ -31,6 +31,19 @@ def report(directory, *series):
 
 
 class SourceEvidenceTests(unittest.TestCase):
+    def test_allocation_receipt_keeps_zero_and_unknown_position_counts_distinct(self):
+        allocation = {"currency": "USD", "cashModel": "pooled", "observations": [
+            {"date": "2020-01-02", "time": 1577984400000, "grossContracts": 0},
+            {"date": "2020-01-03", "time": 1578070800000, "byStrategy": {"a": 9}},
+        ]}
+        receipt = evidence._allocation_evidence(allocation)
+        self.assertEqual(receipt["peak_observed"]["grossContracts"], 0)
+        self.assertEqual(receipt["portfolio_count_observations"], 1)
+        self.assertIsNone(receipt["starting_funding"])
+        self.assertEqual(receipt["last_position_observation"], allocation["observations"][-1])
+        allocation["observations"].pop(0)
+        self.assertIsNone(evidence._allocation_evidence(allocation)["peak_observed"])
+
     def test_reads_only_inert_json_and_rejects_ambiguous_data(self):
         start = '<script id="report-data" type="application/json">'
         source = start + '{"version":1,"title":"A &amp; B","series":[]}</script>'

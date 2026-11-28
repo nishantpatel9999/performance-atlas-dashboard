@@ -84,6 +84,21 @@ class CorrelationBrowserTests(unittest.TestCase):
         self.assertEqual(box.locator("thead [data-focused]").count(), 1)
         self.assertIn("N", box.get_by_role("table", name="Strategy return correlations").inner_text())
 
+    def test_pending_picker_close_preserves_the_next_keyboard_target(self):
+        box = self.open_report([strategy("a", "Alpha"), strategy("b", "Bravo")])
+        self.page.locator("#series-picker-trigger").click()
+        # Move to the matrix after choosing a strategy and before the queued close event.
+        self.page.evaluate("""async () => {
+            const picker = document.querySelector("#series-picker");
+            const closed = new Promise(resolve => picker.addEventListener("close", resolve, {once:true}));
+            picker.querySelector('[data-value="b"]').click();
+            document.querySelector("#strategy-correlations summary").focus();
+            await closed;
+        }""")
+        self.assertTrue(box.locator("summary").evaluate("el => document.activeElement === el"))
+        self.page.keyboard.press("Enter")
+        self.assertTrue(box.get_by_role("checkbox", name="Alpha", exact=True).is_visible())
+
     def test_several_books_offer_only_actual_memberships_and_leave_the_universe_explicit(self):
         a, b, c = strategy("a", "Alpha"), strategy("b", "Bravo"), strategy("c", "Charlie")
         p = dict(a, id="p", kind="portfolio", name="AB book", holdings=[

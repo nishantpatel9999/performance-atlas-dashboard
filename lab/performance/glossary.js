@@ -4,6 +4,13 @@
 
   const dictionary = [
     // Returns, capital and units.
+    ["Starting funding", "Cash contributed at the start of the account. The date identifies when that funding was available."],
+    ["Cumulative deposits", "All cash paid into the account through the snapshot date, including starting funding. Withdrawals and trading gains do not reduce or increase this total."],
+    ["Sizing budget", "The amount a strategy uses to decide how much to trade. Strategies in one cash pool may use the same funds at different times.", "Strategy sizing budget", "Total sizing budget"],
+    ["Shared cash pool", "One account supplies cash to all member strategies. Adding the strategy budgets can count the same cash more than once."],
+    ["Configured contracts", "The contract quantity in the sizing plan. For a portfolio, the total adds the quantities configured for its member strategies."],
+    ["Latest open contracts", "The gross number of contracts held at the latest supplied position observation in the selected period. Long and short quantities both contribute positive counts."],
+    ["Peak open contracts", "The largest gross number of contracts held at one observed time in the selected period. Individual strategy peaks can occur at different times."],
     ["CAGR", "Compound annual growth rate. It is the constant yearly rate that connects opening and closing equity over the elapsed time.", "Annual growth (CAGR)", "Compound annual growth (CAGR)", "Full-period CAGR", "Annualized compound growth", "Compound annual growth rate"],
     ["Total return", "The change from opening equity to closing equity, divided by opening equity.", "Holding-period return"],
     ["Return", "The gain or loss over one interval, as a fraction of its opening value.", "Returns", "Simple return", "Period return"],

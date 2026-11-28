@@ -183,6 +183,14 @@ def demo_bundle():
                               "description": "Absolute marked notional of all positions divided by net portfolio equity after close trades."},
                              {"name": "Net exposure", "unit": "%", "times": times, "values": net_exposure,
                               "description": "Signed marked notional of all positions divided by net portfolio equity after close trades."}])
+    book["allocation"] = {
+        "version": 1, "currency": "USD", "cashModel": "separate",
+        "fundingDate": dates[0].isoformat(), "startingFunding": nav[0],
+        "observationBasis": "modeled", "observations": [],
+        "snapshots": [{"date": day.isoformat(), "cumulativeDeposits": nav[0], "accountEquity": value,
+                       "members": [{"strategyId": s.id, "sizingBudget": s.capital} for s in sleeves]}
+                      for day, value in zip(dates, nav)],
+    }
     reference = dict(common, id=BENCHMARK, name="Synthetic Equity Benchmark", kind="benchmark", currency="USD",
                      equity=[round(v, 8) for v in benchmark], assetClass="Equities",
                      accounting="USD 100 buy-and-hold investment in the synthetic equity price path.",
