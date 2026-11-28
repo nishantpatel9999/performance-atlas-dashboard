@@ -87,6 +87,40 @@ class SupplementBrowserTests(unittest.TestCase):
         self.assertEqual(exported["2023-03"]["unit"], "USD")
         self.assertNotIn("2022-12", exported)
 
+    def test_date_and_window_controls_follow_the_reader_across_analysis_pages(self):
+        self.page.locator('[data-range="Custom"]').click()
+        self.page.locator("#date-from").fill("2023-02-01")
+        self.page.locator("#date-to").fill("2023-04-30")
+        self.page.get_by_role("button", name="Apply settings").click()
+        self.view("rolling")
+        self.page.locator("#rolling-window").select_option("3")
+        self.view("explorer")
+        self.assertEqual(self.page.locator("#rolling-window").input_value(), "3")
+        with self.page.expect_download() as capture:
+            self.page.get_by_role("button", name="Export measures").click()
+        with capture.value.path().open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        returns = {r["timestamp_utc"][:10]: float(r["value"]) for r in rows
+                   if r["measure_id"] == "returns" and r["value"]}
+        # February 102, March 96 and April 106 are actual source closes.
+        self.assertAlmostEqual(returns["2023-03-31"], 100 * (96 / 102 - 1))
+        self.assertAlmostEqual(returns["2023-04-30"], 100 * (106 / 96 - 1))
+        self.assertEqual(max(returns), "2023-04-30")
+        self.view("trades")
+        with self.page.expect_download() as capture:
+            self.page.get_by_role("button", name="Export closed trades").click()
+        with capture.value.path().open(newline="") as stream:
+            trades = list(csv.DictReader(stream))
+        self.assertEqual([(r["close_utc"][:10], float(r["net_pnl"])) for r in trades],
+                         [("2023-02-28", 8), ("2023-03-31", -4), ("2023-04-30", 2)])
+        self.view("drawdowns")
+        self.assertEqual(self.page.locator('[data-metric="maxDrawdown"] .kpi-value').inner_text(), "-5.88%")
+        self.view("calendar")
+        self.page.get_by_role("button", name="Mar 2023", exact=False).click()
+        detail = self.page.locator("#selected-month-detail")
+        self.assertEqual(detail.locator("dt").filter(has_text="Monthly return").locator("+ dd").inner_text(), "-5.88%")
+        self.assertEqual(detail.locator("dt").filter(has_text="Change in equity").locator("+ dd").inner_text(), "-6.00 USD")
+
     def test_profile_and_rolling_denominators(self):
         self.assertTrue(self.page.get_by_text("Gain-to-pain ratio", exact=True).is_visible())
         self.assertTrue(self.page.get_by_text("Cumulative log return", exact=True).is_visible())

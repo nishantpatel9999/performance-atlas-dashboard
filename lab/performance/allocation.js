@@ -82,7 +82,7 @@
       p.allocation?.snapshots?.some(s => s.date <= to && s.members?.some(m => m.strategyId === series.id)) ||
       p.allocation?.observations?.some(r => r.date <= to && own(r.byStrategy,series.id))));
   }
-  function render({all, series, preferred, from, to, panel, jump}) {
+  function render({all, series, preferred, from, to, panel, jump, marks}) {
     if (series.kind === "benchmark") return "";
     const options = candidates(all, series, to);
     const portfolio = options.find(p => p.id === preferred) || options[0];
@@ -91,12 +91,15 @@
       options.map(p => '<option value="' + html(p.id) + '"' + (p === portfolio ? ' selected' : '') + '>' + html(p.name) + '</option>').join("") +
       '</select></label>' : "";
     const collateral = portfolio ? '<button type="button" class="small-button" data-allocation-activity="' +
-      html(portfolio.id) + '">View collateral in Activity and margin →</button>' : "";
-    const charts = '<button type="button" class="small-button" data-allocation-charts>Performance charts ↓</button>';
+      html(portfolio.id) + '">Activity and margin →</button>' : "";
+    const charts = '<button type="button" class="small-button" data-allocation-charts>Equity curve ↑</button>';
     const data = portfolio?.allocation;
     if (!data || data.version !== 1) {
-      return panel("Capital and contracts", portfolio?.name || series.name,
-        '<p class="alloc-note">Allocation records are unavailable for this selection. See Evidence and methods for the supplied inputs.</p>',
+      const equity = marks ? '<dl class="equity-marks">' +
+        tile("Opening equity", money(marks.opening,series.currency), marks.from) +
+        tile("Closing equity", money(marks.closing,series.currency), marks.to) + '</dl>' : "";
+      return panel("Capital and contracts", series.name + (series.currency ? " · " + series.currency : ""),
+        equity + '<p class="alloc-note">The source supplied no dated allocation ledger for this selection. See Evidence and methods for the sizing records.</p>',
         select + charts + (collateral || jump("evidence","View evidence")), "alloc-panel");
     }
     const {rows, stat, snapshot, starting, budget, configured} = summarize(data,from,to,strategy ? series.id : null);
@@ -117,7 +120,7 @@
       tile("Configured contracts",fmt(configured),"Planned position sizes") +
       tile("Latest open contracts",fmt(stat.last),stamp(stat.lastPoint) || "No observation in range") +
       tile("Peak open contracts",fmt(stat.peak),stamp(stat.peakPoint) || "No quantity recorded"));
-    const summary = funding + positions;
+    const summary = '<div class="alloc-summary">' + funding + positions + '</div>';
     const largestBudget = rows.reduce((largest, r) => Math.max(largest, r.budget ?? 0), 0);
     const budgetCell = value => {
       const amount = cash(value);
@@ -143,8 +146,11 @@
         ? "Positions were observed, but the source did not supply an open contract count for this selection."
         : basis + ". Open counts use absolute quantities at the same recorded time. " + stat.known + " of " +
       stat.count + " supplied observations have a " + (strategy ? "strategy" : "portfolio") + " count in " + from + " – " + to + ".";
-    const details = '<p class="alloc-note">' + html(fundingHelp) + ' Activity and margin shows the collateral required on a trading day when supplied. A dash means unavailable.</p>' + breakdown +
-      '<p class="alloc-note">' + html(period) + '</p>';
+    const coverage = stat.known
+      ? '<details class="alloc-more"><summary>Position coverage</summary><p class="alloc-note">' + html(period) + '</p></details>'
+      : '<p class="alloc-note">' + html(period) + '</p>';
+    const details = '<p class="alloc-note">' + html(fundingHelp) + ' A dash means unavailable.</p>' +
+      breakdown + coverage;
     return panel("Capital and contracts", portfolio.name + " · " + pool + " · " + data.currency + " · " + date,
       summary + details, select + charts + collateral, "alloc-panel");
   }

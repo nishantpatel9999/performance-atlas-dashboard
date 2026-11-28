@@ -64,6 +64,23 @@ class ContextualExports(unittest.TestCase):
             self.assertEqual(float(actual["net_pnl"]), source["pnl"])
             self.assertEqual(datetime.fromisoformat(actual["close_utc"]).timestamp() * 1000, source["time"])
 
+    def test_trade_direction_updates_results_and_download_together(self):
+        self.open_year("Trades and costs")
+        _, all_rows = self.export("Export closed trades")
+        short = [r for r in all_rows if r["side"] == "short"]
+        self.assertTrue(short)
+        self.page.get_by_role("button", name="Short trades", exact=True).click()
+        name, rows = self.export("Export closed trades")
+        self.assertIn("closed-trades-short", name)
+        self.assertEqual(rows, short)
+        figures = self.page.locator(".trade-readout strong").all_inner_texts()
+        self.assertEqual(int(figures[1].replace(",", "")), len(short))
+        self.assertAlmostEqual(float(figures[0].split()[0].replace(",", "")),
+                               sum(float(r["net_pnl"]) for r in short), places=2)
+        self.page.get_by_role("button", name="All trades", exact=True).click()
+        _, restored = self.export("Export closed trades")
+        self.assertEqual(restored, all_rows)
+
     def test_rolling_charts_use_selected_window_and_correct_return_units(self):
         self.open_year("Rolling metrics")
         self.page.locator("#rolling-window").select_option("3")

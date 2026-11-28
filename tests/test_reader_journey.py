@@ -28,12 +28,12 @@ class ReaderJourney(unittest.TestCase):
         cls.browser = api.chromium.launch(executable_path=os.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"))
         cls.addClassCleanup(cls.browser.close)
 
-    def reader(self, width):
+    def reader(self, width, report=None):
         ctx = self.browser.new_context(viewport={"width": width, "height": 812},
                                        has_touch=width < 768, offline=True)
         self.addCleanup(ctx.close)
         page = ctx.new_page()
-        page.goto(self.report.as_uri())
+        page.goto((report or self.report).as_uri())
         return page
 
     def navigate(self, page, label):
@@ -42,18 +42,41 @@ class ReaderJourney(unittest.TestCase):
             menu.click()
         page.locator("#navigation").get_by_role("button", name=label, exact=True).click()
 
-    def test_phone_reads_every_portfolio_page_without_horizontal_page_scrolling(self):
+    def test_phone_reads_every_route_for_the_selected_portfolio_or_strategy(self):
         page = self.reader(375)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        for title in ("Overview", "Drawdowns", "Rolling metrics", "Calendar returns", "Trades and costs",
-                      "Activity and margin", "Metric explorer", "Comparisons", "Evidence and methods"):
-            with self.subTest(title=title):
-                self.navigate(page, title)
-                expected = "Portfolio overview" if title == "Overview" else title
-                self.assertEqual(page.get_by_role("heading", level=1).inner_text(), expected)
-                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 376)
-                self.assertTrue(page.locator("#view h2").first.is_visible())
+        exports = {
+            "Overview": "Export equity and drawdown",
+            "Drawdowns": "Export equity and drawdown",
+            "Rolling metrics": "Export rolling metrics",
+            "Calendar returns": "Export monthly returns",
+            "Trades and costs": "Export closed trades",
+            "Activity and margin": "Export activity and margin",
+            "Metric explorer": "Export measures",
+            "Comparisons": "Export correlation matrix",
+            "Evidence and methods": "Export equity and drawdown",
+        }
+        for kind in ("portfolio", "strategy"):
+            page.locator(f'#scope [data-kind="{kind}"]').tap()
+            selected = page.locator("#series-select").input_value()
+            expected = dict(exports)
+            if kind == "strategy":
+                del expected["Activity and margin"]
+            page.get_by_role("button", name="Open navigation").tap()
+            buttons = page.locator("#navigation").get_by_role("button")
+            self.assertCountEqual(buttons.all_inner_texts(), expected)
+            page.locator("#close-navigation").tap()
+            for title, action in expected.items():
+                with self.subTest(kind=kind, title=title):
+                    self.navigate(page, title)
+                    heading = f"{kind.title()} overview" if title == "Overview" else title
+                    self.assertEqual(page.get_by_role("heading", level=1).inner_text(), heading)
+                    self.assertEqual(page.locator("#navigation [aria-current=page]").text_content().strip(), title)
+                    self.assertEqual(page.locator("#series-select").input_value(), selected)
+                    self.assertTrue(page.get_by_role("button", name=action, exact=True).is_visible())
+                    self.assertTrue(page.locator("#view h2").first.is_visible())
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 375)
         self.assertFalse(errors)
 
     def test_select_strategy_and_export_its_actual_calendar_returns_offline(self):
@@ -82,10 +105,63 @@ class ReaderJourney(unittest.TestCase):
                 checked += 1
         self.assertGreaterEqual(checked, 10)
 
+    def test_portfolio_and_strategy_keep_the_correct_source_through_comparisons_and_evidence(self):
+        from lab.performance import render_bundle
+        from lab.performance.demo import demo_bundle
+
+        bundle = demo_bundle()
+        for source in bundle["series"]:
+            source["source"] = f"Synthetic ledger for {source['name']}"
+        report = self.report.with_name("distinct ledger sources.html")
+        render_bundle(bundle, report)
+        page = self.reader(375, report)
+        data = bundle["series"]
+        for kind in ("portfolio", "strategy"):
+            series = next(item for item in data if item["kind"] == kind)
+            with self.subTest(kind=kind):
+                page.locator(f'#scope [data-kind="{kind}"]').tap()
+                self.navigate(page, "Overview")
+                total = 100 * (series["equity"][-1] / series["equity"][0] - 1)
+                self.assertEqual(page.locator('[data-metric="totalReturn"] .kpi-value').inner_text(),
+                                 f"{total:+.2f}%")
+                if kind == "portfolio":
+                    self.navigate(page, "Activity and margin")
+                    rows = series["activity"]["rows"]
+                    index = next(i for i, row in enumerate(rows[:-1]) if row["active"] > 0)
+                    page.get_by_label("Inspect trading day").fill(rows[index]["date"])
+                    page.get_by_role("button", name="Next trading day").tap()
+                    target = rows[index + 1]
+                    self.assertEqual(page.get_by_label("Inspect trading day").input_value(), target["date"])
+                    for label, expected in [("Active during session", target["active"]), ("Held overnight", target["overnight"])]:
+                        value = page.locator("#activity-reading dt").filter(has_text=label)
+                        self.assertEqual(value.locator("+ dd").inner_text(), str(expected))
+                self.navigate(page, "Comparisons")
+                peer = next(item for item in data if item["kind"] == "strategy" and item["id"] != series["id"])
+                page.get_by_label("Comparison series", exact=True).select_option(peer["id"])
+                shared = sorted(set(series["times"]).intersection(peer["times"]))
+                panel = page.locator("section.panel").filter(
+                    has=page.get_by_role("heading", name="Common-window performance", exact=True))
+                for source in [series, peer]:
+                    marks = dict(zip(source["times"], source["equity"]))
+                    growth = 100 * (marks[shared[-1]] / marks[shared[0]] - 1)
+                    row = panel.get_by_role("row").filter(has=page.get_by_role("cell", name=source["name"], exact=True))
+                    self.assertEqual(row.get_by_role("cell").last.inner_text(), f"{growth:+.1f}%")
+                self.navigate(page, "Evidence and methods")
+                self.assertEqual(page.locator("#series-select").input_value(), series["id"])
+                analyst = page.locator("#view").get_by_text("Analyst records and methods", exact=True)
+                analyst.tap()
+                summary = analyst.locator("..").get_by_text("Source and assumptions", exact=True)
+                summary.tap()
+                assumptions = summary.locator("..")
+                identity = assumptions.get_by_text("Series", exact=True).locator("+ dd")
+                self.assertTrue(identity.is_visible())
+                self.assertEqual(identity.inner_text(), series["name"])
+                self.assertTrue(assumptions.get_by_text(series["source"], exact=True).is_visible())
+
     def test_recipient_opens_report_and_checks_build_identity(self):
         page = self.reader(1280)
         self.navigate(page, "Evidence and methods")
-        self.assertTrue(page.get_by_role("heading", name="Source and assumptions").is_visible())
+        self.assertTrue(page.get_by_role("heading", name="How this history was built").is_visible())
         details = page.locator("#atlas-build-info")
         details.locator("summary").click()
         self.assertTrue(details.evaluate("el => el.open"))

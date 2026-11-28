@@ -64,6 +64,54 @@ class ReportBrowserTests(unittest.TestCase):
             page.locator("#export").click()
         self.assertTrue(result.value.suggested_filename.endswith(".csv"))
 
+    def test_scorecard_paging_and_full_export_avoid_chart_analysis(self):
+        from lab.performance import render_bundle
+
+        # The last strategy is outside both the first page and the default correlation group.
+        day = 86400000
+        strategies = [
+            {"id": f"s{i:02}", "name": f"Strategy {i:02}", "kind": "strategy", "currency": "USD",
+             "frequency": "daily", "periodsPerYear": 365, "times": [0, day, 2 * day],
+             "equity": [100, 100 + i, 101 + i]}
+            for i in range(23)
+        ]
+        report = Path(self.directory.name) / "scorecard.html"
+        render_bundle({"version": 1, "title": "Strategy scorecard", "series": strategies}, report)
+        self.page.add_init_script("""
+            window.analyzed = [];
+            Object.defineProperty(window, "PerformanceMetrics", {
+              configurable: true,
+              set(api) {
+                const instrumented = {...api, analyze(series, options) {
+                  window.analyzed.push(series.id);
+                  return api.analyze(series, options);
+                }};
+                Object.defineProperty(window, "PerformanceMetrics", {value: instrumented, configurable: true});
+              }
+            });
+        """)
+        self.page.goto(report.as_uri() + "#compare")
+        rows = self.page.locator("#score-rows tbody tr")
+        self.assertEqual(rows.count(), 10)
+        self.assertNotIn("s22", self.page.evaluate("window.analyzed"))
+        self.page.locator("#score-next").click()
+        self.assertEqual(rows.first.locator("[data-series]").get_attribute("data-series"), "s10")
+        self.assertNotIn("s22", self.page.evaluate("window.analyzed"))
+
+        def export():
+            with self.page.expect_download() as result:
+                self.page.locator("#score-export").click()
+            with Path(result.value.path()).open(newline="") as source:
+                return list(csv.DictReader(source))
+
+        exported = export()
+        self.assertEqual([r["strategy_id"] for r in exported], [s["id"] for s in strategies])
+        self.assertNotIn("s22", self.page.evaluate("window.analyzed"))
+        self.assertAlmostEqual(float(exported[-1]["total_return_fraction"]), 0.23)
+        self.page.locator("#score-filter").fill("Strategy 2")
+        self.page.locator("#score-sort").select_option("cagr")
+        self.assertEqual([r["strategy_id"] for r in export()], ["s22", "s21", "s20"])
+
     def test_filter_opens_a_strategy_from_the_comparison_scorecard(self):
         page = self.page
         page.locator('[data-view="compare"]').click()

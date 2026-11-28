@@ -128,6 +128,55 @@ class CalendarMarginTests(unittest.TestCase):
             self.assert_average(f'[data-month-average="{month}"]', 0, 4 if month in (6, 7) else 5, 0)
         self.assert_average("[data-year-average]", (0 + 0 + .2 - .01) / 4, 4, 4.34)
 
+    def assert_month_detail(self, month, percent, amount, coverage):
+        detail = self.page.locator("#selected-month-detail")
+        self.assertTrue(detail.is_visible())
+        self.assertEqual(detail.get_by_role("heading").inner_text(), month)
+        values = {dt.inner_text(): dt.locator("+ dd").inner_text() for dt in detail.locator("dt").all()}
+        self.assertEqual(values["Monthly return"], percent)
+        self.assertEqual(values["Change in equity"], amount)
+        self.assertEqual(values["Coverage"], coverage)
+        return values
+
+    def test_keyboard_month_selection_survives_navigation_and_reconciles_a_date_filter(self):
+        self.page.get_by_role("region", name="Monthly returns by year").focus()
+        self.page.keyboard.press("Tab")
+        self.assertEqual(self.page.locator(":focus").get_attribute("data-month-choice"), "2024-01")
+        self.page.keyboard.press("Space")
+        self.assert_month_detail("January 2024", "+50.00%", "130.68 USD", "Partial month")
+        button = self.heat.get_by_role("button", name="Feb 2022", exact=False)
+        button.focus()
+        button.press("Enter")
+        self.assertEqual(button.get_attribute("aria-pressed"), "true")
+        self.assertTrue(button.evaluate("b => b === document.activeElement"))
+        values = self.assert_month_detail("February 2022", "+100.00%", "132.00 USD", "Missing observations")
+        self.assertEqual(values["Valuation dates (UTC)"], "31 Jan 2022 – 28 Feb 2022")
+
+        self.page.locator('.calendar-preview [data-jump="calendar"]').click()
+        self.assert_month_detail("February 2022", "+100.00%", "132.00 USD", "Missing observations")
+        self.heat.get_by_role("button", name="Jun 2022", exact=False).press("Space")
+        self.assert_month_detail("June 2022", "Unavailable", "Unavailable", "No recorded marks")
+        self.assertEqual(self.heat.locator('button[aria-pressed="true"]').count(), 1)
+        self.page.locator('[data-range="Custom"]').click()
+        self.page.locator("#date-from").fill("2023-02-01")
+        self.page.locator("#date-to").fill("2023-02-28")
+        self.page.get_by_role("button", name="Apply settings").click()
+        self.assert_month_detail("February 2023", "-10.00%", "-29.04 USD", "Full month")
+
+    def test_tap_flat_month_and_switch_to_index_portfolio(self):
+        self.page = self.browser.new_page(viewport={"width": 375, "height": 812}, has_touch=True, offline=True)
+        self.addCleanup(self.page.close)
+        self.page.goto(self.url)
+        self.page.locator('#scope [data-kind="strategy"]').tap()
+        self.view("calendar")
+        self.heat = self.page.locator(".heat")
+        self.heat.get_by_role("button", name="Mar 2022", exact=False).tap()
+        self.assert_month_detail("March 2022", "0.00%", "0.00 USD", "Full month")
+        self.page.locator('#scope [data-kind="portfolio"]').tap()
+        self.assert_month_detail("January 2020", "+150.00%", "15.00 index points", "Partial month")
+        self.assertEqual(self.heat.locator('button[aria-pressed="true"]').count(), 1)
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 375)
+
     def test_full_history_and_overview_cutoff(self):
         for view in ("overview", "calendar"):
             with self.subTest(view=view):

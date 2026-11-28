@@ -144,7 +144,8 @@
     if (!range || !horizon) return { ...result, reason: "The date range or equity marks are invalid." };
     const start = Math.max(range.start, horizon.start);
     const end = Math.min(range.end, horizon.end);
-    const rows = series.trades.filter(row => row && finite(row.time) && row.time >= start && row.time <= end && finite(row.pnl));
+    const rows = series.trades.filter(row => row && finite(row.time) && row.time >= start && row.time <= end && finite(row.pnl) &&
+      (!opts.side || (text(row.side) && row.side.trim().toLowerCase() === opts.side)));
     const sides = new Map(), total = tradeBucket();
     if (!rows.length) return { ...result, breakdown: tradeBreakdown(total, sides), reason: "No dated realized trades closed in this range." };
     rows.sort((a, b) => a.time - b.time);

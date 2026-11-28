@@ -9,7 +9,7 @@
     <!--REPORT_STYLE-->
   </head>
   <body>
-    <a href="#content" class="skip">Skip to report</a>
+    <a href="#view" class="skip">Skip to report results</a>
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <symbol id="i-grid" viewBox="0 0 24 24">
@@ -79,10 +79,10 @@
     <aside id="sidebar" class="rail" aria-label="Report navigation">
       <a class="brand" href="#overview" aria-label="Performance Atlas Dashboard overview">
         <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <rect x="0" y="0" width="40" height="40" rx="11" fill="#c2dcff" />
+          <rect x="0" y="0" width="40" height="40" rx="11" fill="var(--signal)" />
           <g
             fill="none"
-            stroke="#244779"
+            stroke="#242b3c"
             stroke-width="2.3"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -94,7 +94,6 @@
         <span>Performance<br /><strong>Atlas</strong></span>
       </a>
       <button type="button" id="close-navigation" class="small-button">Close menu</button>
-      <span class="rail-label">Analysis</span>
       <nav id="navigation" aria-label="Report pages"></nav>
       <div class="rail-bottom">
         <span class="rail-label">Report source</span>
@@ -125,8 +124,7 @@
             aria-controls="sidebar"
           >
             <svg class="icon"><use href="#i-menu" /></svg></button
-          ><span class="crumb-root">Workspace</span
-          ><span class="crumb-sep">/</span><span id="breadcrumb">Overview</span>
+          ><span id="breadcrumb">Performance Atlas</span>
         </div>
         <div class="actions">
           <label class="theme-picker" title="Report appearance">
@@ -170,36 +168,30 @@
         <div class="heading-row">
           <div>
             <h1 tabindex="-1">Performance overview</h1>
-            <details class="decision-summary">
-              <summary>
-                <h2>Decision</h2>
-                <span id="series-context" class="series-context"></span
-                ><svg class="icon" aria-hidden="true">
-                  <use href="#i-chevron" />
-                </svg>
-              </summary>
-              <p id="note-decision">
-                Use the source status and scope to interpret this history.
-              </p>
-            </details>
+            <p id="range-summary" role="status"></p>
           </div>
-          <div
-            id="scope"
-            class="scope"
-            role="group"
-            aria-label="Report scope"
-          ></div>
+          <div class="history-context">
+            <details class="decision-summary">
+              <summary><span id="history-status"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg></summary>
+              <p id="series-context" class="series-context"></p>
+              <p id="note-decision"></p>
+            </details>
+            <p id="selection-timing" hidden></p>
+          </div>
         </div>
         <div class="filterbar">
-          <div class="series-field">
-            <label for="series-select" id="series-label">Series</label
-            ><select id="series-select"></select>
-            <button type="button" id="series-picker-trigger" class="series-picker-trigger" hidden
-              aria-haspopup="dialog" aria-controls="series-picker" aria-expanded="false"
-              aria-labelledby="series-label series-picker-value">
-              <span id="series-picker-value"></span>
-              <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
-            </button>
+          <div class="history-controls">
+            <div id="scope" class="scope" role="group" aria-label="Report scope"></div>
+            <div class="series-field">
+              <label for="series-select" id="series-label">Series</label
+              ><select id="series-select"></select>
+              <button type="button" id="series-picker-trigger" class="series-picker-trigger" hidden
+                aria-haspopup="dialog" aria-controls="series-picker" aria-expanded="false"
+                aria-labelledby="series-label series-picker-value">
+                <span id="series-picker-value"></span>
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+              </button>
+            </div>
           </div>
           <div class="range-control">
             <span class="field-label">Date range</span>
@@ -211,8 +203,7 @@
             ></div>
           </div>
         </div>
-        <p id="range-summary" role="status"></p>
-        <div id="view" aria-live="off"></div>
+        <div id="view" tabindex="-1" role="region" aria-label="Report results" aria-live="off"></div>
         <details id="report-notes" class="notes panel">
           <summary>
             <svg class="icon"><use href="#i-book" /></svg> Reading this report

@@ -591,7 +591,7 @@
       positiveRate: positive / n });
   }
 
-  function analyze(series, options) {
+  function computeAnalysis(series, options, includeCharts) {
     const cfg = settings(series, options);
     const { times, equity, offset, sourceOpening, exhaustedAt, cutInsideDay } = selection(series, cfg);
     const last = times.length - 1;
@@ -620,15 +620,27 @@
       out.meta.offSessionMarks = groups.offSessionMarks;
       const samples = sampled(times, equity, groups, cfg, out);
       Object.assign(summary, ratios(samples.all, cfg));
-      calendar(times, equity, groups, cfg, cutInsideDay, out);
-      rolling(times, equity, groups, samples, cfg, out);
-      distribution(out);
+      if (includeCharts) {
+        calendar(times, equity, groups, cfg, cutInsideDay, out);
+        rolling(times, equity, groups, samples, cfg, out);
+        distribution(out);
+      }
     }
     out.meta.unavailable = summaryKeys.filter((key) => summary[key] === null);
     return out;
   }
 
-  const api = Object.freeze({ analyze, conventions });
+  function analyze(series, options) {
+    return computeAnalysis(series, options, true);
+  }
+
+  function scorecardMeasures(series, options) {
+    const a = computeAnalysis(series, options, false);
+    const { totalReturn, cagr, maxDrawdown, sharpe } = a.summary;
+    return { totalReturn, cagr, maxDrawdown, sharpe, opening: a.meta.baselineTime, end: a.times.at(-1) };
+  }
+
+  const api = Object.freeze({ analyze, scorecardMeasures, conventions });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.PerformanceMetrics = api;
 })();

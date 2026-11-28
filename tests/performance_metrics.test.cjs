@@ -552,3 +552,25 @@ test('a cutoff or exhaustion prevents reading any subsequent equity or source-ho
   data.equity[2] = -10;
   assert.equal(analyze(data).summary.endEquity, -10);
 });
+
+
+test('scorecard values and actual opening and closing marks equal the full analysis', () => {
+  const { scorecardMeasures } = require(modulePath);
+  const sessions = { ...intraday, sessionDates: ['2024-01-02', '2024-01-03', '2024-01-04'] };
+  const cases = [
+    [intraday, {}],
+    [sessions, { start: intradayTimes[2], end: intradayTimes[6], riskFree: 0.03, target: 0.02 }],
+    [intraday, { start: intradayTimes[2], end: intradayTimes[2] }],
+    [intraday, { start: intradayTimes.at(-1) + DAY }],
+    [series([0, DAY, 2 * DAY, 3 * DAY], [100, 95, 0, 123]), {}],
+    [series([0, DAY, 5 * DAY], [100, 100, 100]), {}],
+    [series([0, 7 * DAY, 14 * DAY], [100, 90, 99], 'weekly', 52), {}],
+  ];
+  for (const [input, options] of cases) {
+    const full = analyze(input, options);
+    const { totalReturn, cagr, maxDrawdown, sharpe } = full.summary;
+    assert.deepEqual(scorecardMeasures(input, options), {
+      opening: full.meta.baselineTime, end: full.times.at(-1), totalReturn, cagr, maxDrawdown, sharpe,
+    });
+  }
+});

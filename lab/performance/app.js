@@ -51,11 +51,11 @@
   };
   const lastByKind = new Map();
   const cache = new Map();
-  let plots = [],
+  let timelineGroup, plots = [],
     resizeTimer = 0,
     lastWidth = 0;
   function escape(value) {
-    return String(value ?? "").replace(
+    return String(typeof value === "object" ? "" : value ?? "").replace(
       /[&<>"']/g,
       (c) =>
         ({
@@ -171,6 +171,8 @@
   function panel(title, sub, body, actions = "", cls = "") {
     return `<section class="panel ${cls}"><header class="panel-header"><div><h2>${escape(title)}</h2>${sub ? `<p class="panel-sub">${escape(sub)}</p>` : ""}</div>${actions ? `<div class="panel-tools">${actions}</div>` : ""}</header>${body}</section>`;
   }
+  const chartReading = (label, value, tone = "") =>
+    `<div class="chart-reading"><span>${escape(label)}</span><strong class="${tone}">${escape(value)}</strong></div>`;
   const linkView = (view, text) =>
     `<button type="button" data-jump="${view}" class="small-button">${escape(text)} ${icons("arrow")}</button>`;
   const empty = (title, reason) =>
@@ -188,7 +190,24 @@
   const signedCell = (v) =>
     `<span class="${valClass(v)}">${pct(v, 1, true)}</span>`;
   function linePlot(id, series, opts) {
-    plots.push(() => C.line($(id), series, opts));
+    timelineGroup.include(series);
+    let onInspect;
+    plots.push(() => {
+      const host = $(id);
+      if (!host) return;
+      if (!onInspect && series.length === 1) {
+        const summary = host.closest(".panel")?.querySelector("dl.chart-reading");
+        const term = summary?.querySelector("dt"), value = summary?.querySelector("dd");
+        if (term && value) {
+          const latestLabel = term.textContent, latestValue = value.textContent;
+          onInspect = point => {
+            term.textContent = point ? (point.pinned ? "Pinned · " : "Selected · ") + point.stamp : latestLabel;
+            value.textContent = point ? point.value : latestValue;
+          };
+        }
+      }
+      C.line(host, series, {...opts, group: timelineGroup, onInspect});
+    });
   }
   function barPlot(id, data, opts) {
     plots.push(() => C.bars($(id), data, opts));
@@ -232,19 +251,27 @@
     );
     return panel(
       "Drawdown history",
-      "Loss from the running equity high.",
+      "A drawdown starts when equity falls below its previous high. It ends when equity reaches that high again.",
       legend([
         ["Underwater", "var(--loss)"],
         ["Worst to date", "var(--gold)", true],
       ]) + chart(id),
-      large ? "" : linkView("drawdowns", "Explore"),
+      large ? chartReading("Maximum drawdown", pct(a.summary.maxDrawdown, 2), valClass(a.summary.maxDrawdown)) : linkView("drawdowns", "Explore"),
     );
   }
-  function kpis(s, a) {
+  function performanceMetrics(a) {
     const m = a.summary;
     const row = (key, label, value, desc, cls = "") =>
       `<div class="kpi" data-metric="${key}"><div class="kpi-label">${escape(label)}</div><div class="kpi-value ${cls}">${escape(value)}</div><div class="kpi-foot">${escape(desc)}</div></div>`;
-    return `<section aria-label="Performance summary" class="kpi-strip">${row("cagr", "Annual growth (CAGR)", growthPct(m.cagr), "Annualized compound growth", valClass(m.cagr))}${row("maxDrawdown", "Maximum drawdown", pct(m.maxDrawdown, 2), "Worst peak-to-trough loss", m.maxDrawdown < 0 ? "negative" : "")}${row("sharpe", "Sharpe ratio", decimal(m.sharpe), "Excess return per unit of risk")}${row("totalReturn", "Total return", pct(m.totalReturn, 2, true), "Selected period", valClass(m.totalReturn))}</section>`;
+    return [
+      row("totalReturn", "Total return", pct(m.totalReturn, 2, true), "Selected period", valClass(m.totalReturn)),
+      row("cagr", "Annual growth (CAGR)", growthPct(m.cagr), "Annualized compound growth", valClass(m.cagr)),
+      row("maxDrawdown", "Maximum drawdown", pct(m.maxDrawdown, 2), "Worst peak-to-trough loss", m.maxDrawdown < 0 ? "negative" : ""),
+      row("sharpe", "Sharpe ratio", decimal(m.sharpe), "Excess return per unit of risk"),
+    ];
+  }
+  function kpis(s, a) {
+    return `<section aria-label="Performance summary" class="kpi-strip">${performanceMetrics(a).join("")}</section>`;
   }
   const gapLimit = (s) =>
     (({ daily: 10, weekly: 21, monthly: 65, annual: 750 })[s.frequency] || 10) *
@@ -311,12 +338,22 @@
       years.map((y) => ({
         label: String(y.year),
         short: String(y.year).slice(compact ? 2 : 0),
+        year: y.year,
         value: y.return,
         color: y.return < 0 ? "var(--loss)" : "var(--gain)",
         detail: `${pct(y.return, 2, true)} · ${y.complete ? "Full year" : "Partial coverage"}`,
       })),
       {
         title: "Calendar year returns",
+        observations: {
+          length: a.months.length, headers: ["Month", "Return", "Coverage"],
+          matches: (bar, i) => a.months[i].year === bar.year,
+          cells: i => {
+            const m = a.months[i];
+            return [m.year + "-" + String(m.month).padStart(2, "0"), pct(m.return, 2, true),
+              m.coverage === "full" ? "Full month" : m.coverage === "gap" ? "Gap" : "Partial month"];
+          },
+        },
         height: compact ? 224 : 220,
         format: (v) => pct(v, 0),
         labelWidth: compact ? 25 : 45,
@@ -360,7 +397,38 @@
     return historyAverages.get(s);
   }
 
-  function heatCell(attribute, period, heading, description, scale, unit) {
+  const selectedMonths = new WeakMap();
+  const monthKey = p => p.year + "-" + String(p.month).padStart(2, "0");
+
+  function monthlyPercent(value) {
+    const magnitude = Math.abs(100 * value);
+    const places = magnitude > 0 && magnitude < 0.005
+      ? Math.min(12, -Math.floor(Math.log10(magnitude))) : 2;
+    return pct(value, places, true);
+  }
+
+  function monthDetail(key, period, unit) {
+    const month = new Intl.DateTimeFormat("en-US", {
+      month: "long", year: "numeric", timeZone: "UTC",
+    }).format(new Date(key + "-01T00:00:00Z"));
+    const coverage = { full: "Full month", partial: "Partial month", gap: "Missing observations" };
+    const opening = period?.openingTime, closing = period?.closingTime;
+    const dates = Number.isFinite(opening) && Number.isFinite(closing)
+      ? date(opening) + " – " + date(closing)
+      : Number.isFinite(closing) ? "Closing mark only · " + date(closing) : "Unavailable";
+    return `<h3>${escape(month)}</h3><dl>${[
+      ["Monthly return", Number.isFinite(period?.return) ? monthlyPercent(period.return) : "Unavailable"],
+      ["Change in equity", Number.isFinite(period?.amount) ? decimal(period.amount, 2) + " " + unit : "Unavailable"],
+      ["Coverage", coverage[period?.coverage] || "No recorded marks"],
+      ["Valuation dates (UTC)", dates],
+    ].map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join("")}</dl>`;
+  }
+
+  function heatCell(attribute, period, heading, description, scale, unit, choice, selected) {
+    function content(markup, title) {
+      if (!choice) return markup;
+      return `<button type="button" data-month-choice="${choice}" aria-pressed="${choice === selected}" aria-controls="selected-month-detail" aria-label="${title}">${markup}</button>`;
+    }
     const coverage = period?.coverage;
     const sampleSize = period?.count;
     const info = attribute +
@@ -369,12 +437,9 @@
     const value = period?.return;
     if (!Number.isFinite(value)) {
       const title = escape(`${heading} · No measured return` + (description ? ` · ${description}` : ""));
-      return `<td ${info} title="${title}" aria-label="${title}">—</td>`;
+      return `<td ${info} title="${title}" aria-label="${title}">${content("—", title)}</td>`;
     }
-    const magnitude = Math.abs(100 * value);
-    const places = magnitude > 0 && magnitude < 0.005
-      ? Math.min(12, -Math.floor(Math.log10(magnitude))) : 2;
-    const label = pct(value, places, true);
+    const label = monthlyPercent(value);
     const amount = unit && Number.isFinite(period.amount) ? decimal(period.amount, 2) : null;
     const boundaries = Number.isFinite(period.openingTime) && Number.isFinite(period.closingTime)
       ? ` · ${iso(period.openingTime)} to ${iso(period.closingTime)}` : "";
@@ -384,13 +449,21 @@
     const color = value < 0 ? "var(--loss)" : "var(--gain)";
     const strength = value === 0 ? 0 : Math.round(8 + 26 * Math.sqrt(Math.min(1, Math.abs(value) / (scale || 1))));
     const amountAttr = amount === null ? "" : ` data-amount="${period.amount}"`;
-    return `<td ${info} data-return="${value}"${amountAttr} data-tip="${title}" title="${title}" aria-label="${title}" tabindex="0" style="background:color-mix(in srgb, ${color} ${strength}%, var(--faint))"><span class="heat-value">${label}</span>${marker ? `<sup>${marker}</sup>` : ""}${amount === null ? "" : `<br><small>${amount}</small>`}</td>`;
+    const markup = `<span class="heat-value">${label}</span>${marker ? `<sup>${marker}</sup>` : ""}${amount === null ? "" : `<br><small>${amount}</small>`}`;
+    return `<td ${info} data-return="${value}"${amountAttr} data-tip="${title}" title="${title}" aria-label="${title}"${choice ? "" : ' tabindex="0"'} style="background:color-mix(in srgb, ${color} ${strength}%, var(--faint))">${content(markup, title)}</td>`;
   }
 
   function heatmap(s, a, compact = false, amounts = null) {
     const years = (compact ? a.years.slice(-4) : a.years.slice()).reverse();
     if (!years.length) return empty("No monthly returns", "Supply at least two dated equity marks.");
-    const months = new Map((amounts?.months || a.months).map(m => [m.year * 12 + m.month, m]));
+    const measured = amounts || D.monthlyAmounts(s, a);
+    const months = new Map(measured.months.map(m => [monthKey(m), m]));
+    const firstKey = measured.months.length ? monthKey(measured.months[0]) : null;
+    const lastKey = measured.months.length ? monthKey(measured.months.at(-1)) : null;
+    const visibleYears = new Set(years.map(y => String(y.year)));
+    const previousKey = selectedMonths.get(s);
+    const selected = previousKey && visibleYears.has(previousKey.slice(0, 4)) &&
+      previousKey >= firstKey && previousKey <= lastKey ? previousKey : lastKey;
     const averages = fullHistoryAverages(s);
     const unit = amounts?.unit;
     const maxReturn = periods => periods.reduce((max, p) =>
@@ -400,10 +473,10 @@
       : p?.coverage === "partial" ? `Partial ${name}` : p?.coverage === "full" ? `Full ${name}` : "";
     const rows = years.map(y => {
       const cells = monthNames.map((name, j) => {
-        const month = j + 1, period = months.get(y.year * 12 + month);
-        const key = `${y.year}-${String(month).padStart(2, "0")}`;
+        const key = monthKey({year: y.year, month: j + 1}), period = months.get(key);
+        const choice = firstKey && key >= firstKey && key <= lastKey ? key : null;
         return heatCell(`data-month="${key}"`, period, `${name} ${y.year}`,
-          coverageText(period, "month"), monthScale, unit);
+          coverageText(period, "month"), monthScale, unit, choice, selected);
       });
       cells.push(heatCell(`data-year-return="${y.year}"`, y, `${y.year} year return`,
         coverageText(y, "year"), yearScale, unit));
@@ -420,7 +493,20 @@
     const shown = years.concat(a.months.filter(m => shownYears.has(m.year)));
     const notes = [shown.some(m => m.coverage === "partial") ? "† Partial period" : "",
       shown.some(m => m.coverage === "gap") ? "‡ Missing observations" : ""].filter(Boolean).join(" · ");
-    return `<div class="heat-wrap" role="region" aria-label="Monthly returns by year" tabindex="0"><table class="heat" data-monthly-returns aria-label="Monthly and yearly returns in percent"><thead><tr><th scope="col">Year</th>${monthNames.map(m => `<th scope="col">${m}</th>`).join("")}<th scope="col">Year return</th></tr></thead><tbody>${rows.join("")}</tbody><tfoot><tr><th scope="row">Average</th>${footer.join("")}</tr></tfoot></table></div><p class="heat-averages-note">Averages use complete months or years across the full history, including 0% returns.</p><div class="heat-scale"><span class="coverage-key">${notes}</span><span>Loss</span><i style="background:var(--loss)"></i><i style="background:var(--faint)"></i><i style="background:var(--gain)"></i><span>Gain</span></div>`;
+    const detail = selected ? `<section id="selected-month-detail" class="heat-detail" aria-label="Selected month" aria-live="polite" aria-atomic="true">${monthDetail(selected, months.get(selected), measured.unit)}</section>` : "";
+    if (selected) plots.push(() => {
+      const table = document.querySelector("[data-monthly-returns]");
+      table.addEventListener("click", event => {
+        const button = event.target.closest("button[data-month-choice]");
+        if (!button) return;
+        const key = button.dataset.monthChoice;
+        table.querySelector('button[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-pressed", "true");
+        selectedMonths.set(s, key);
+        $("selected-month-detail").innerHTML = monthDetail(key, months.get(key), measured.unit);
+      });
+    });
+    return `<p class="chart-caption">Select a month to see its return, change in equity and coverage.</p>${detail}<div class="heat-wrap" role="region" aria-label="Monthly returns by year" tabindex="0"><table class="heat" data-monthly-returns aria-label="Monthly and yearly returns in percent"><thead><tr><th scope="col">Year</th>${monthNames.map(m => `<th scope="col">${m}</th>`).join("")}<th scope="col">Year return</th></tr></thead><tbody>${rows.join("")}</tbody><tfoot><tr><th scope="row">Average</th>${footer.join("")}</tr></tfoot></table></div><p class="heat-averages-note">Averages use complete months or years across the full history, including 0% returns.</p><div class="heat-scale"><span class="coverage-key">${notes}</span><span>Loss</span><i style="background:var(--loss)"></i><i style="background:var(--faint)"></i><i style="background:var(--gain)"></i><span>Gain</span></div>`;
   }
   function profile(a, s) {
     const m = a.summary,
@@ -485,12 +571,25 @@
       `</div>`
     );
   }
+  function binObservations(length, valueAt, headers, cells) {
+    return {length, headers, cells, matches(bin, i) {
+      const v = valueAt(i);
+      return Number.isFinite(v) && v >= bin.lower && (v < bin.upper || (bin.last && v === bin.upper));
+    }};
+  }
+  function datedValues(times, values, format, label, timeline) {
+    const source = binObservations(values.length, i => values[i], ["Time (UTC)", label],
+      i => [new Date(times[i]).toISOString(), format(values[i])]);
+    source.show = i => timelineGroup.reveal($(timeline), times[i]);
+    return source;
+  }
   function distribution(bins, id, formatter, negativeColors = false, options = {}) {
     barPlot(
       id,
       bins.map((b, i) => ({
         label: `${formatter(b.lower)} to ${formatter(b.upper)}`,
         short: formatter((b.lower + b.upper) / 2),
+        lower: b.lower, upper: b.upper, last: i === bins.length - 1,
         value: b.count,
         detail: `${count(b.count)} observations`,
         color: negativeColors
@@ -505,13 +604,18 @@
   }
   function overview(s, a) {
     const range = bounds(s);
+    const [total, ...riskAndGrowth] = performanceMetrics(a);
     const allocation = window.PerformanceAllocation.render({
       all, series:s, preferred:lastByKind.get("portfolio") || first.id,
       from:iso(range.start), to:iso(range.end), panel, jump:linkView,
+      marks: {opening:a.summary.startEquity, closing:a.summary.endEquity,
+        from:date(a.meta.baselineTime), to:date(a.times.at(-1))},
     });
     return (
-      allocation + kpis(s, a) +
-      `<div class="grid-hero">${equityPanel(s, a)}${annualPanel(a, true)}</div><div class="grid-two calendar-preview">${drawdowns(s, a, "dd-preview", false)}${panel("Monthly returns", "Monthly change in equity. Up to four recent years.", heatmap(s, a, true), linkView("calendar", "All months"))}</div>` +
+      `<div class="grid-hero overview-hero"><div class="overview-total">${total}</div>${equityPanel(s, a)}<section class="overview-metrics" aria-label="Growth and risk">${riskAndGrowth.join("")}</section></div>` +
+      allocation +
+      `<div class="grid-two">${annualPanel(a, true)}${drawdowns(s, a, "dd-preview", false)}</div>` +
+      panel("Monthly returns", "Up to four recent years.", heatmap(s, a, true), linkView("calendar", "All months"), "standalone calendar-preview") +
       profile(a, s)
     );
   }
@@ -544,7 +648,11 @@
         empty: `A complete ${state.months}-month window and a defined denominator are required.`,
       },
     );
-    return panel(title, desc, chart(id));
+    const latest = a.rolling[key].at(-1);
+    const lastDate = a.rolling.times.at(-1);
+    const value = Number.isFinite(latest)
+      ? `<dl class="chart-reading"><dt>Last window · ${date(lastDate)}</dt><dd>${escape(isPct ? pct(latest,2) : decimal(latest,2))}</dd></dl>` : "";
+    return panel(title, desc, value + chart(id));
   }
   function drawdownView(s, a) {
     const m = a.summary;
@@ -582,7 +690,6 @@
       });
     }
     return (
-      kpis(s, a) +
       `<div class="grid-hero">${drawdowns(s, a, "dd-full", true)}${panel(
         "Drawdown statistics",
         "Measured at the supplied equity marks.",
@@ -600,14 +707,17 @@
           ["Drawdown episodes", count(a.episodes.length)],
         ]),
       )}</div>` +
+      kpis(s, a) +
       `<div class="toolbar">${rollingControl()}</div><div class="grid-two">${rollingPanel(s, a, "maxDrawdown", `Rolling ${state.months}-month drawdown`, "Worst peak-to-trough loss wholly inside each window.", "dd-window")}${panel(
         "Return distribution",
         `${periodUnit(s)} close-to-close returns.`,
-        distribution(a.bins, "risk-distribution", (v) => pct(v, 1), true, { countScale: "auto" }),
+        distribution(a.bins, "risk-distribution", (v) => pct(v, 1), true, {
+          countScale: "auto", observations: datedValues(a.returns.times, a.returns.values, v => pct(v, 4), "Return", "dd-full"),
+        }),
       )}</div>` +
       panel(
         "Drawdown episodes",
-        "Deepest first. Duration runs from the peak to recovery or the last selected mark.",
+        "Largest losses appear first. Days count from the peak until recovery. Open means equity had not recovered by the last selected mark.",
         history,
         "",
         "standalone",
@@ -650,8 +760,23 @@
       "standalone",
     );
     return (
-      coverage +
-      `<div class="toolbar">${rollingControl()}<span>Each point uses a complete trailing window.</span></div><div class="grid-two">` +
+      `<div class="toolbar">${rollingControl()}<span>Compare the same trailing period at each date.</span></div><div class="grid-two">` +
+      rollingPanel(
+        s,
+        a,
+        "return",
+        "Rolling return",
+        "Growth from the opening equity mark to the window close.",
+        "rolling-return",
+      ) +
+      rollingPanel(
+        s,
+        a,
+        "maxDrawdown",
+        `Rolling ${state.months}-month drawdown`,
+        "Both the peak and the later trough must be inside the window.",
+        "rolling-dd",
+      ) +
       rollingPanel(
         s,
         a,
@@ -679,38 +804,17 @@
       rollingPanel(
         s,
         a,
-        "maxDrawdown",
-        `Rolling ${state.months}-month drawdown`,
-        "Both the peak and the later trough must be inside the window.",
-        "rolling-dd",
-      ) +
-      rollingPanel(
-        s,
-        a,
         "volatility",
         "Rolling volatility",
         "Annualized dispersion of close-to-close returns.",
         "rolling-vol",
       ) +
-      rollingPanel(
-        s,
-        a,
-        "return",
-        "Rolling return",
-        "Growth from the opening equity mark to the window close.",
-        "rolling-return",
-      ) +
-      "</div>"
+      "</div>" + coverage
     );
   }
   function calendarView(s, a) {
     const amounts = D.monthlyAmounts(s, a);
-    const amountNote =
-      s.currency === "INDEX" || amounts.unit !== s.currency
-        ? "The second line shows the change in " + amounts.unit + "."
-        : "The second line shows the change in " +
-          amounts.unit +
-          " equity. It measures P&L for a funded account without external cash flows.";
+    const amountNote = "Each cell shows return (%) above change in equity (" + amounts.unit + ").";
     const rows = [...a.years]
       .reverse()
       .map((y) => [
@@ -734,9 +838,7 @@
       )}</div>` +
       panel(
         "Monthly return heatmap",
-        "Each cell shows the percentage return. Year return uses the opening and closing equity for the selected part of that year. " +
-          amountNote +
-          " A dash marks an unavailable value.",
+        amountNote + " Year return uses the opening and closing equity within the selected dates. A dash means no measured return.",
         heatmap(s, a, false, amounts),
         "",
         "standalone",
@@ -758,31 +860,23 @@
       .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
       .replace(/[_-]/g, " ")
       .replace(/^./, (c) => c.toUpperCase());
-  const sourceRecords = (obj, label, limit = Infinity) => {
-    if (!obj || !Object.keys(obj).length)
-      return empty(
-        "No " + label.toLowerCase(),
-        "The source did not supply these records.",
-      );
-    return `<dl class="metric-list source-records">${Object.entries(obj)
-      .slice(0, limit)
-      .map(([k, v]) => {
-        let val =
-          typeof v === "number" ? decimal(v, Number.isInteger(v) ? 0 : 4) : v;
-        if (typeof v === "object" && v !== null) val = JSON.stringify(v);
-        return `<div><dt>${escape(niceKey(k))}</dt><dd class="source-value">${escape(val ?? "—")}</dd></div>`;
-      })
-      .join("")}</dl>`;
-  };
+  const findings = window.AtlasSourceFindings({escape, decimal, pct, count, niceKey, panel, statList});
+  const sourceRecords = obj => findings.fields(obj) +
+    (Object.values(obj).some(v => v !== null && typeof v === "object") ? findings.downloadButton : "");
   function sourceDates(s) {
     const h = s.evidence?.sourceHorizon;
     if (!h || ![h.start, h.end].every(t => Number.isSafeInteger(t) && Math.abs(t) <= 8.64e15)
         || h.start > h.end) return null;
     return `${date(h.start)} – ${date(h.end)} UTC`;
   }
+  let tradeDirection = "";
+  function tradeScope(range) {
+    return tradeDirection ? {...range, side:tradeDirection} : range;
+  }
   function tradesView(s) {
     const range = bounds(s);
-    const r = D.trades(s, range);
+    const allTrades = D.trades(s, range);
+    const r = tradeDirection ? D.trades(s, tradeScope(range)) : allTrades;
     const unit = s.currency === "INDEX" ? "index points" : s.currency;
     const amount = (v) =>
       Number.isFinite(v) ? decimal(v, 2) + " " + unit : "—";
@@ -807,7 +901,7 @@
       if (countConflict) scope.push(`Counts disagree. The ledger has ${count(datedCount)} dated closes. The summary lists ${count(sourceCount)} source closes.`);
       else if (sourceCount === undefined) scope.push(`${count(datedCount)} dated closes in the displayed history.`);
       else scope.push(`${count(datedCount)} of ${count(sourceCount)} source closes have dated rows in the displayed history.`);
-      scope.push(`${count(r.count)} supplied closes in the selected dates.`);
+      scope.push(`${count(allTrades.count)} supplied closes in the selected dates.`);
     } else scope.push("The source supplied no dated trade ledger.");
     if (!r.count && unknownCount) scope.push("Trade count and P&L from dated rows are unknown for this selection.");
     else if (uncertain) scope.push("Statistics use the supplied closes. Streaks require the full sequence.");
@@ -834,7 +928,7 @@
     ];
     const unclassified = r.breakdown?.unclassifiedCount || 0;
     const hasSides = !r.count || unclassified !== r.count;
-    const columnKeys = hasSides ? ["all", "long", "short"] : ["all"];
+    const columnKeys = tradeDirection ? [tradeDirection] : hasSides ? ["all", "long", "short"] : ["all"];
     const columns = r.breakdown ? columnKeys.map(key => r.breakdown[key]) : [];
     const tradeRows = fields.map(([label, key, format]) => [
       label,
@@ -855,7 +949,7 @@
       "Gross profit and gross loss sum the recorded winning and losing net trade outcomes in each column." +
         sideNote,
       r.breakdown
-        ? table(hasSides ? ["Measure", "All", "Long", "Short"] : ["Measure", "All"], tradeRows)
+        ? table(["Measure", ...columnKeys.map(niceKey)], tradeRows)
         : empty("Trade ledger unavailable", why),
       "",
       "standalone",
@@ -864,7 +958,13 @@
       "Trade outcomes",
       "Realized profit or loss per closed trade.",
       r.bins.length
-        ? distribution(r.bins, "trade-hist", (v) => decimal(v, 0), true, { countScale: "auto" })
+        ? distribution(r.bins, "trade-hist", (v) => decimal(v, 0), true, {
+            countScale: "auto", observations: binObservations(r.outcomes.length, i => r.outcomes[i].pnl,
+              ["Closed (UTC)", "Side", "Net P&L"], i => {
+                const t = r.outcomes[i];
+                return [new Date(t.time).toISOString(), t.side, amount(t.pnl)];
+              }),
+          })
         : empty("Trade distribution unavailable", why),
     );
     const recent = r.outcomes.slice(-120);
@@ -921,12 +1021,18 @@
       barPlot(
         "holding-time",
         holdingBins.map((b) => ({
-          label: b.label,
+          label: b.label, lower: b.min, upper: b.max,
           value: closed.filter(
             (t) => t.holdingHours >= b.min && t.holdingHours < b.max,
           ).length,
         })),
-        { title: "Holding time distribution", height: 160, format: count },
+        { title: "Holding time distribution", height: 160, format: count,
+          observations: binObservations(closed.length, i => closed[i].holdingHours,
+            ["Closed (UTC)", "Holding hours", "Net P&L"], i => {
+              const t = closed[i];
+              return [new Date(t.time).toISOString(), decimal(t.holdingHours, 2), amount(t.pnl)];
+            }),
+        },
       );
     const durations = panel(
       "Holding times",
@@ -1008,16 +1114,32 @@
       `<p class="evidence-text">${escape(s.costModel || "The source did not document its cost model.")}</p>`,
       "", "standalone",
     );
+    const choices = [["", "All trades"], ["long", "Long trades"], ["short", "Short trades"]];
+    const controls = (allTrades.breakdown?.long.count || allTrades.breakdown?.short.count || tradeDirection)
+      ? '<div class="trade-direction" role="group" aria-label="Filter trades by direction">' +
+        choices.filter(([side]) => !side || side === tradeDirection || allTrades.breakdown?.[side].count)
+          .map(([side, label]) => `<button type="button" data-trade-direction="${side}" aria-pressed="${tradeDirection === side}">${label}</button>`).join("") + '</div>' : "";
+    const all = r.breakdown?.all;
+    const headline = all && (r.count || !unknownCount) ? panel(
+      "Trading results", tradeDirection ? niceKey(tradeDirection) + " trades closed in the selected dates." : "Trades closed in the selected dates.",
+      `<div class="trade-readout">${[
+          ["Realized profit or loss",amount(all.netPnl)], ["Closed trades",count(r.count)],
+          ["Win rate",pct(r.winRate)], ["Average trade",amount(r.expectancy)]
+        ].map(([label,value]) => `<div><span>${label}</span><strong>${escape(value)}</strong></div>`).join("")}</div>` +
+      (r.count ? `<div class="trade-outcomes"><div aria-hidden="true">${[r.wins,r.losses,r.flat].map((n,i) =>
+         `<i style="width:${100*n/r.count}%;background:var(--${["gain","loss","muted"][i]})"></i>`).join("")}</div>
+         <p>${count(r.wins)} wins · ${count(r.losses)} losses · ${count(r.flat)} flat</p></div>` : ""),
+      controls, "standalone trade-headline",
+    ) : controls;
     const omissions = [
       !Object.keys(recorded).length && "The source supplied no full-history trade summary.",
       !costRows.length && "The source supplied no numeric execution cost breakdown.",
     ].filter(Boolean).join(" ");
     const sourceNote = omissions ? `<p class="explain">${escape(omissions)}</p>` : "";
-    if (!r.count && unknownCount) return scopeNote + totals + sourceNote + assumptions;
+    if (!r.count && unknownCount) return headline + scopeNote + totals + sourceNote + (s.costModel ? assumptions : "");
     return (
-      scopeNote + (uncertain ? totals : "") +
-      summary +
-      `<div class="grid-two">${chronology}${sizes}</div><div class="grid-two">` +
+      headline + scopeNote +
+      (r.count ? `<div class="grid-two">${chronology}${sizes}</div>` : "") + summary + '<div class="grid-two">' +
       panel(
         "Trade quality",
         "Calculated from the dated ledger.",
@@ -1035,9 +1157,8 @@
           ],
         ]),
       ) +
-      durations +
-      "</div>" +
-      (uncertain ? "" : totals) + sourceNote + assumptions
+      (closed.length ? durations : "") +
+      "</div>" + totals + (s.costModel ? assumptions : "")
     );
   }
 
@@ -1380,7 +1501,7 @@
     plots.push(() => mountCorrelationMatrix($("strategy-correlations"), s));
     return panel(
       "Strategy correlations",
-      "Pearson correlation of sampled strategy returns.",
+      "Correlation shows how strategy returns moved together. Values near +1 indicate similar moves. Values near −1 indicate opposite moves.",
       '<div id="strategy-correlations"></div>',
       "",
       "standalone",
@@ -1454,9 +1575,10 @@
       : new Date(series.times.at(-1)).toISOString().slice(11, 19) + " UTC at last mark";
     const alignment = `<label>Compare by <select id="peer-clock" class="input-select"><option value="exact">Exact timestamp</option>
       <option value="session" ${useSession ? "selected" : ""} ${compatible ? "" : "disabled"}>Trading session</option></select></label>
-      <p class="explain">${escape(original.name)}: ${clock(original)}. ${escape(b.name)}: ${clock(b)}.
-      ${matched} matched marks. Excluded marks: ${am.length - matched} selected, ${bm.length - matched} reference.
-      ${compatible ? "Session calendar: " + escape(left.evidence.sessionCalendar) + "." : "Session matching needs daily marks with the same declared session calendar and an explicit trading date per mark."}</p>`;
+      <details class="chart-help"><summary>${matched} matched marks</summary><p class="explain">${escape(original.name)}: ${clock(original)}. ${escape(b.name)}: ${clock(b)}.
+      Excluded marks: ${am.length - matched} selected, ${bm.length - matched} reference.
+      ${compatible ? "Session calendar: " + escape(left.evidence.sessionCalendar) + "." : "Session matching needs daily marks with the same declared session calendar and an explicit trading date per mark."}</p></details>`;
+    let commonReturn = null;
     let comparison = empty(
         "No shared opening and closing marks",
         "The two histories need at least two common timestamps inside the selected dates.",
@@ -1470,6 +1592,7 @@
           target: state.target,
         }),
       );
+      commonReturn = analyses[0].summary.totalReturn;
       const lines = pair.map((k, i) => ({
         times: k.times,
         values: k.equity.map((e) => (e * 100) / k.equity[0]),
@@ -1487,7 +1610,7 @@
         legend(lines.map((l) => [l.label, l.color])) + chart("peer-chart");
       snapshot = panel(
         "Common-window performance",
-        `${date(pair[0].times[0])} – ${date(pair[0].times.at(-1))}. Both series start at index 100.`,
+        `${date(pair[0].times[0])} – ${date(pair[0].times.at(-1))}. Both series start at index 100. An ending value of 110 means a 10% gain over these shared dates.`,
         table(
           ["Series", "CAGR", "Max drawdown", "Sharpe ratio", "Total return"],
           analyses.map((a, i) => [
@@ -1562,8 +1685,8 @@
             "The reference needs matching opening and closing intervals.",
         );
     return (
-      choices + alignment +
-      `<div class="grid-hero">${panel("Indexed comparison", "Growth of 100 across shared opening and closing marks.", comparison)}${panel("Relative performance", "Measured on paired return intervals.", stats + (rel.reason ? `<p class="chart-caption">${escape(rel.reason)}</p>` : ""))}</div>` +
+      `<div class="comparison-controls">${choices}${alignment}</div>` +
+      `<div class="grid-hero">${panel("Indexed comparison", "Growth of 100 across shared opening and closing marks.", comparison, Number.isFinite(commonReturn) ? chartReading("Selected series return", pct(commonReturn, 2, true), valClass(commonReturn)) : "")}${panel("Relative performance", "Measured on paired return intervals.", stats + (rel.reason ? `<p class="chart-caption">${escape(rel.reason)}</p>` : ""))}</div>` +
       snapshot +
       panel(
         "Rolling correlation",
@@ -1624,12 +1747,7 @@
     );
     function measures(s) {
       if (!score.cache.has(s.id)) {
-        const a = analyze(s, opts);
-        score.cache.set(s.id, {
-          ...a.summary,
-          opening: a.meta.baselineTime,
-          end: a.times.at(-1),
-        });
+        score.cache.set(s.id, M.scorecardMeasures(s, opts));
       }
       return score.cache.get(s.id);
     }
@@ -1693,14 +1811,13 @@
 
   function compareView(s) {
     return (
-      matrixPanel(s) + peerPanel(s) + scorecardPanel(s) + portfolioDetails(s)
+      peerPanel(s) + matrixPanel(s) + portfolioDetails(s) + scorecardPanel(s)
     );
   }
   function evidenceView(s, a) {
     const e = s.evidence || {},
       rows = D.evidenceCoverage(s);
-    const disclosure = (title, body) =>
-      `<details><summary>${escape(title)}</summary>${body}</details>`;
+    const {disclosure, paragraph} = findings;
     const coverage = `<dl class="definitions">${rows.map(row => {
       const scope = row.scope === "source" ? "Full source history" : "Supplied dated observations";
       const detail = row.available ? scope : (row.missing || []).join(", ") || row.reason;
@@ -1712,53 +1829,11 @@
       if (Number.isFinite(previous) && t > previous) maxGap = Math.max(maxGap ?? 0, t - previous);
       previous = t;
     }
-    const seen = Object.entries(e).filter(
-      ([k]) => !["results", "holdingsBasis", "attribution"].includes(k) && !(k === "sourceHorizon" && sourcePeriod),
-    );
-    const statisticCount = Object.keys(s.sourceMetrics || {}).length;
-    const sourceFields = seen.length
-      ? disclosure(`Show ${count(seen.length)} source fields`, sourceRecords(Object.fromEntries(seen), "research evidence"))
-      : "No additional fields supplied.";
-    const sourceStatistics = statisticCount
-      ? disclosure(`Show ${count(statisticCount)} source statistics`, sourceRecords(s.sourceMetrics, "source statistics"))
-      : "No statistics supplied.";
-    const families = {
-      winner_removal: "Remove winning trades",
-      random_removal: "Random trade removal",
-      shuffle: "Change trade order",
-      monte_carlo: "Resample outcomes",
-      parameter_neighbors: "Nearby parameters",
-      signal_cadence: "Signal frequency",
-      price_perturbation: "Perturb prices",
-      costs: "Cost sensitivity",
-      other_markets: "Other markets",
-      chronology: "Out-of-sample and walk-forward",
-    };
-    let records = e.results;
-    if (!Array.isArray(records))
-      records = Object.entries(records || {}).flatMap(([family, group]) => {
-        const items = group?.results ?? group;
-        return (Array.isArray(items) ? items : [items])
-          .filter(v => v && typeof v === "object" && !Array.isArray(v) && (v.family == null || v.family === family))
-          .map(v => ({ ...v, family }));
-      });
-    records = records.filter(r => r && typeof r === "object" && !Array.isArray(r));
-    const tests = records.map(r => {
-      const family = Object.hasOwn(families, r.family) ? families[r.family] : niceKey(r.family || "Research test");
-      const title = r.label || family;
-      const fields = Object.fromEntries(Object.entries(r).filter(([k]) => !["family", "status", "label"].includes(k)));
-      const description = r.label ? `<p class="explain">${escape(family)}</p>` : "";
-      return disclosure(title + " · " + niceKey(r.status || "Status unspecified"),
-        description + (Object.keys(fields).length ? sourceRecords(fields, "source test details") : ""));
-    }).join("");
-    const missingFamilies = Object.entries(families).filter(([id]) => !records.some(r => r.family === id));
-    const missingTests = missingFamilies.length ? disclosure(
-      `${count(missingFamilies.length)} test families without a source result`,
-      `<ul class="evidence-list">${missingFamilies.map(([, label]) => `<li>${escape(label)}</li>`).join("")}</ul>`,
-    ) : "";
-    const noteList = s.notes?.length
-      ? `<ul class="evidence-list">${s.notes.map((n) => `<li>${escape(n)}</li>`).join("")}</ul>`
-      : "";
+    const notes = (s.notes || []).filter(Boolean);
+    const firstLimit = notes.find(n => /absent|gap|omit|assum|reconstruct|restart|unverified|proxy|missing|hindsight/i.test(n));
+    const period = sourcePeriod || "Source dates unspecified";
+    const noteList = notes.length ? '<ul class="evidence-list">' +
+      notes.map(n => '<li>' + escape(n) + '</li>').join("") + '</ul>' : "";
     const methods = [
       [
         "CAGR",
@@ -1801,23 +1876,33 @@
         "Compounded returns use current equity. Fixed-capital contributions use opening capital. External cash flows require a unitized equity series.",
       ],
     ];
-    return (
-      `<div class="grid-two">${panel(
-        "Source and assumptions",
-        "Full source history.",
-        statList([
-          ["Series", s.name],
-          ["Type", kinds[s.kind]],
-          ["Currency or unit", s.currency],
-          ["Asset class", s.assetClass || "Unspecified"],
-          ["Strategy family", s.family || "Unspecified"],
-          ["Displayed equity history (UTC)", date(s.times[0]) + " – " + date(s.times.at(-1))],
-          ["Dates for full-source figures", sourcePeriod || "Source dates unspecified"],
-          ["Source benchmark", byId.get(s.benchmarkId)?.name || "None assigned"],
-          ["Evidence status", s.status || "Unspecified"],
-        ]) +
-          `<p class="explain">${escape(s.source || "Source identity was not supplied.")}</p>${noteList}`,
-      )}${panel(
+    const heldPeriod = sourcePeriod && e.sourceHorizon.start === s.times[0] &&
+      e.sourceHorizon.end === s.times.at(-1);
+    const timeSpan = date(s.times[0]) + " – " + date(s.times.at(-1)) + " UTC";
+    const status = s.status || "The source supplied no validation status.";
+    const sizing = e.portfolioSizing?.sizing_window;
+    const usesLaterSelection = Array.isArray(sizing) && /^\d{4}-\d\d-\d\d$/.test(sizing[0]) &&
+      sizing[0] > iso(s.times[0]) && /fixed quantities selected/i.test(status);
+    const dateSuffix = ", " + iso(s.times[0]) + " through " + iso(s.times.at(-1)) + ".";
+    const label = usesLaterSelection ? "Historical replay with fixed contract quantities." :
+      status.endsWith(dateSuffix) ? status.slice(0, -dateSuffix.length) + "." : status;
+    const caveat = notes.find(n => /omit|restart|absent/i.test(n)) || firstLimit ||
+      (usesLaterSelection ? "Earlier results use quantities chosen during the later sizing window." : "");
+    const sameRange = range.start === s.times[0] && range.end === s.times.at(-1);
+    const history = '<div class="evidence-history"><div><h2>How this history was built</h2>' +
+      '<p class="evidence-lead">' + escape(label) + '</p>' +
+      (s.source ? '<p class="evidence-credit">Source · ' + escape(s.source) + '</p>' : "") + '</div><div class="evidence-period"' +
+      (sameRange ? ' data-selected-history' : '') + '><span>' + (sameRange ? "Selected equity history" : "Full equity history") + '</span>' +
+      '<strong>' + escape(timeSpan) + '</strong><small>' + count(s.times.length) + ' equity marks' +
+      (Array.isArray(s.trades) ? ' · ' + count(s.trades.length) + ' dated closes' : '') + '</small></div></div>';
+    const trust = '<section class="panel evidence-intro">' + history +
+      (sourcePeriod && !heldPeriod ? paragraph("Full source history covers " + period + ".") : "") +
+      (caveat ? '<p class="evidence-limit"><b>Interpret with care</b> ' + escape(caveat) + '</p>' : "") + '</section>';
+    const assumptions = statList([
+      ["Series", s.name], ["Unit", s.currency], ["Source benchmark", byId.get(s.benchmarkId)?.name || "None assigned"],
+      ["Dates for full-source figures", period],
+    ]) + paragraph(s.source) + paragraph(s.accounting) + paragraph(s.costModel);
+    const measurement = panel(
         "Measurement basis",
         "Selected analysis window.",
         statList([
@@ -1844,25 +1929,11 @@
           ],
         ]) +
           `<p class="explain">${escape(s.accounting || "The source did not describe its accounting basis.")}</p><p class="evidence-text">${escape(s.costModel || "The source did not describe its cost model.")}</p>`,
-      )}</div>` +
-      panel(
-        "Research tests",
-        records.length ? "Open a source record to read its findings and settings." : "The source supplied no test records.",
-        tests + missingTests,
-        "",
-        "standalone",
-      ) +
-      panel(
-        "Data coverage",
-        `${count(rows.filter(row => row.available).length)} of ${count(rows.length)} input groups have the required source records.`,
-        disclosure("Availability and input requirements", coverage),
-        "",
-        "standalone",
-      ) +
-      (seen.length || statisticCount
-        ? `<div class="grid-two">${panel("Research evidence", "Full source history.", sourceFields)}
-             ${panel("Source statistics", "The source may use a different return or annualization convention.", sourceStatistics)}</div>`
-        : "") +
+      );
+    const analyst = findings.downloadButton + disclosure("Source and assumptions", assumptions) + measurement +
+      disclosure("Availability and input requirements", coverage) +
+      disclosure("Source notes", noteList) +
+      disclosure("Source statistics", findings.fields(s.sourceMetrics)) +
       panel(
         "Methods",
         "",
@@ -1875,8 +1946,9 @@
         disclosure("Metric definitions", `<dl class="definitions">${methods.map(([k, v]) => `<div><dt>${escape(k)}</dt><dd>${escape(v)}</dd></div>`).join("")}</dl>`),
         "",
         "standalone",
-      )
-    );
+      );
+    return trust + findings.riskPanels(s) + findings.testPanel(e) +
+      '<details class="evidence-analyst"><summary>Analyst records and methods</summary>' + analyst + "</details>";
   }
 
   function explorerItems(s, a) {
@@ -1989,18 +2061,21 @@
           : "No recorded values in this range." },
     );
     const histogram = distribution(bins, "explorer-distribution-" + metric.id, tick, false, {
+      observations: datedValues(times, values, fmt, name, timeline),
       countScale: "auto", height: 135, title: `${name} distribution (${unit})`, empty: "No recorded values to count.",
     });
     const summary = [
-      ["Latest", fmt(values[last])], ["Low", fmt(low)], ["High", fmt(high)],
+      ["Low", fmt(low)], ["High", fmt(high)],
       ["Mean", fmt(recorded ? mean : null)], ["Recorded", count(recorded)], ["Missing", count(values.length - recorded)],
     ];
+    const lastReadout = last < 0 ? '<dl class="chart-reading"><dt>Latest observation</dt><dd>—</dd></dl>' :
+      `<dl class="chart-reading"><dt>Latest · ${date(times[last])}</dt><dd>${escape(fmt(values[last]))}</dd></dl>`;
     return panel(name, metric.description,
-      `<figure><figcaption>Timeline (${escape(unit)})</figcaption>${chart(timeline)}</figure>
+      lastReadout + `<figure><figcaption>Timeline (${escape(unit)})</figcaption>${chart(timeline)}</figure>
        <figure><figcaption>Distribution of values (${escape(unit)})</figcaption>${histogram}</figure>
-       <dl class="explorer-summary">${summary.map(([label, value]) =>
+       <details class="measure-details"><summary>Observation statistics</summary><dl class="explorer-summary">${summary.map(([label, value]) =>
          `<div><dt>${label}</dt><dd>${escape(value)}${label === "Latest" && last >= 0 ? `<small>${date(times[last])} UTC</small>` : ""}</dd></div>`,
-       ).join("")}</dl>`,
+       ).join("")}</dl></details>`,
       "", "explorer-card",
     );
   }
@@ -2406,7 +2481,7 @@
     const chartBody =
       legend(keys) +
       chart("activity-chart") +
-      '<div class="chart-meta"><span>Scroll over the chart to zoom. Drag across dates to inspect a region. Click a date to pin its strategies and contracts.</span>' +
+      '<div class="chart-meta"><details class="chart-help"><summary>Chart controls</summary><p>Scroll over the chart to zoom. Drag across dates to inspect a region. Click a date to pin its strategies and contracts.</p></details>' +
       '<div class="activity-zoom"><button class="small-button" id="activity-zoom-in" aria-label="Zoom in">+</button>' +
       '<button class="small-button" id="activity-zoom-out" aria-label="Zoom out">−</button>' +
       '<button class="small-button" id="activity-zoom-day">Selected session</button>' +
@@ -2421,10 +2496,10 @@
         "Daily strategy activity and overnight margin",
         "The upper chart counts active strategies. The lower chart compares intraday and closing capital requirements in US dollars.",
         chartBody,
-        "",
+        Number.isFinite(peakActive) ? chartReading("Peak active strategies", count(peakActive)) : "",
         "standalone",
       ) +
-      '<div class="grid-two">' +
+      '<div class="grid-hero activity-detail">' +
       panel(
         "Inspect a trading day",
         "",
@@ -2469,13 +2544,23 @@
     document.querySelector(".skip").inert = mobile && !collapse;
   }
   function wireChrome() {
-    $("navigation").innerHTML = Object.entries(views)
-      .map(
-        ([id, [name, icon]]) =>
-          (id === "compare" ? '<div class="nav-divider"></div>' : "") +
-          `<button type="button" class="nav-link" data-view="${id}">${icons(icon)}<span>${escape(name)}</span></button>`,
-      )
-      .join("");
+    const navigation = [
+      ["Performance", ["overview", "calendar", "drawdowns", "rolling"]],
+      ["Positions", ["trades", "activity"]],
+      ["Research", ["compare", "explorer", "evidence"]],
+    ];
+    $("navigation").innerHTML = navigation.map(([group, ids]) => {
+      const buttons = ids.map(id => {
+        const [name, icon] = views[id];
+        return `<button type="button" class="nav-link" data-view="${id}">${icons(icon)}<span>${escape(name)}</span></button>`;
+      }).join("");
+      return `<div class="nav-group" role="group" aria-label="${group}"><span class="rail-label" aria-hidden="true">${group}</span>${buttons}</div>`;
+    }).join("");
+    document.querySelector(".skip").addEventListener("click", event => {
+      event.preventDefault();
+      $view.focus({ preventScroll: true });
+      $view.scrollIntoView({ block: "start", behavior: "instant" });
+    });
     $("dataset-name").textContent = doc.title;
     const nStrategies = all.filter((x) => x.kind === "strategy").length,
       nBooks = all.filter((x) => x.kind === "portfolio").length;
@@ -2612,7 +2697,7 @@
     const s = byId.get(state.id),
       title = viewTitle();
     document.querySelector("h1").textContent = title;
-    $("breadcrumb").textContent = views[state.view][0];
+    $("breadcrumb").textContent = doc.title;
     for (const b of $("navigation").querySelectorAll("[data-view]")) {
       b.hidden = b.dataset.view === "activity" && s.kind !== "portfolio";
       if (b.dataset.view === state.view) b.setAttribute("aria-current", "page");
@@ -2642,21 +2727,27 @@
           `<button type="button" data-range="${r}" ${r === "All" ? 'title="Full history"' : ""} aria-pressed="${state.range === r}">${r === "Custom" ? icons("calendar") : ""}${r}</button>`,
       )
       .join("");
-    const context = [];
-    if (s.kind === "portfolio") {
-      const identity = s.evidence?.portfolioIdentity;
-      const kind = typeof identity === "string" ? identity : identity?.kind ?? identity?.identity;
-      const effective = s.evidence?.decisionRecord?.effectiveDate || identity?.effectiveDate;
-      context.push(escape(kind ? "Portfolio: " + kind.replaceAll("_", " ") : "Portfolio identity unspecified"));
-      if (effective) context.push(escape("Effective " + effective));
-    }
-    if (s.assetClass) context.push(escape(s.assetClass));
-    if (s.kind === "strategy" && s.family) context.push(escape(s.family));
-    if (s.status)
-      context.push(`<span class="context-status">${escape(s.status)}</span>`);
-    $("series-context").innerHTML = context.length
-      ? context.join('<span class="context-sep">·</span>')
-      : escape(doc.description || s.name);
+    const evidence = s.evidence || {};
+    const identity = evidence.portfolioIdentity;
+    const kind = typeof identity === "string" ? identity : identity?.kind ?? identity?.identity;
+    const effective = evidence.decisionRecord?.effectiveDate || identity?.effectiveDate;
+    const context = [s.assetClass, s.family];
+    if (s.kind === "portfolio" && kind) context.push(kind.replaceAll("_", " "));
+    if (effective) context.push("Effective " + effective);
+    $("series-context").textContent = context.filter(Boolean).join(" · ");
+    const status = s.status || "";
+    const historicalSizing = /^historical replay\b/i.test(status) && /\bfixed\b.*\bselected\b/i.test(status);
+    const statusLabel = historicalSizing ? "Historical replay" :
+      status.replace(/, \d{4}-\d{2}-\d{2} through \d{4}-\d{2}-\d{2}\.?$/, "");
+    $("history-status").textContent = statusLabel || (evidence.type === "synthetic" ? "Simulated history" : "About this history");
+    const sizing = evidence.portfolioSizing?.sizing_window;
+    const selectionTiming = $("selection-timing");
+    const laterSizing = historicalSizing && Array.isArray(sizing) && sizing.length === 2 &&
+      sizing.every(day => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day)) &&
+      sizing[0] <= sizing[1] && iso(s.times[0]) < sizing[0];
+    selectionTiming.hidden = !laterSizing;
+    selectionTiming.textContent = laterSizing
+      ? `Earlier results use position sizes selected with ${sizing[0]} to ${sizing[1]} data.` : "";
     $("footer-source").textContent = doc.title;
     $("note-decision").textContent =
       s.evidence?.type === "synthetic"
@@ -2675,6 +2766,7 @@
         ? "Modeled capital reached zero or less. The history ends at the first such mark."
         : "Drawdown uses the supplied equity marks. The available marks determine which losses are visible.";
     plots = [];
+    timelineGroup = C.timelineGroup();
     const opts = bounds(s),
       a = opts.start <= opts.end ? analyze(s) : { times: [] };
     $("range-summary").textContent = "Selected dates · " + date(opts.start) + " – " + date(opts.end) + " UTC";
@@ -2735,6 +2827,7 @@
   function changeSeries(id) {
     const s = byId.get(id);
     if (!s) return;
+    if (id !== state.id) tradeDirection = "";
     state.id = id;
     if (state.view === "activity" && s.kind !== "portfolio") {
       state.view = "overview";
@@ -2786,13 +2879,13 @@
     const range = bounds(s);
     const rangeDates = [iso(range.start), iso(range.end)];
     if (state.view === "trades") {
-      const ledger = D.trades(s, range);
+      const ledger = D.trades(s, tradeScope(range));
       const unit = s.currency === "INDEX" ? "index points" : s.currency;
       const rows = [["series_id", "range_start", "range_end", "close_utc", "side", "net_pnl", "unit", "holding_hours"]];
       for (const trade of ledger.outcomes) {
         rows.push([s.id, ...rangeDates, stamp(trade.time), trade.side, trade.pnl, unit, trade.holdingHours]);
       }
-      download(rows, s, "closed-trades", rangeDates);
+      download(rows, s, tradeDirection ? "closed-trades-" + tradeDirection : "closed-trades", rangeDates);
       return;
     }
     if (state.view === "rolling") {
@@ -2908,6 +3001,10 @@
   document.addEventListener("click", (event) => {
     const b = event.target.closest("button");
     if (!b) return;
+    if (b.hasAttribute("data-source-download")) {
+      findings.download(byId.get(state.id));
+      return;
+    }
     if (b.hasAttribute("data-allocation-charts")) {
       const heading = document.querySelector("#view .grid-hero h2");
       if (heading) {
@@ -2920,6 +3017,12 @@
     if (b.hasAttribute("data-allocation-activity")) {
       changeSeries(b.dataset.allocationActivity);
       navigate("activity");
+      return;
+    }
+    if (b.hasAttribute("data-trade-direction")) {
+      tradeDirection = b.dataset.tradeDirection;
+      render();
+      document.querySelector('[data-trade-direction][aria-pressed="true"]')?.focus({preventScroll:true});
       return;
     }
     if (b.hasAttribute("data-metric-group")) {

@@ -48,6 +48,8 @@ The project has two halves that share one method: write what you expect before y
 | `examples/performance/` | A synthetic report example with its input manifest, CSV and overnight activity file. |
 | `scripts/atlas_release.py` | The standalone launcher that resolves, verifies and runs a pinned reporting release. |
 
+When a connected Tailscale host has private Serve configured, the report builder also returns a verified private HTTPS link. Recipients can open it on a phone or computer with tailnet access. [Private report delivery](docs/performance.md#deliver-a-private-report-with-tailscale)
+
 ## The research pipeline
 
 ```
@@ -173,7 +175,11 @@ this check at the website address if hosted, including at phone width.
 Test date filters, chart drill-down and data export.
 Check the Build details footer against provenance.report_build in the evidence.
 Deliver the report, evidence files, full SHA, version, build time, rebuild command and a short summary of
-findings and data gaps. Keep my data and report local unless I request sharing.
+findings and data gaps. Make the first screen useful to a retail client. Verify chart selection,
+zoom, monthly results, and displayed currency or percentage values on a phone and desktop.
+When my connected Tailscale host has private Serve configured, serve the HTML on its project
+route and give me the verified HTTPS link. Keep the underlying inputs local. If private
+delivery is unavailable, give me the local HTML and explain why.
 ```
 
 **Report version.** `YYYY.MM.DD+<first 12 SHA>` uses the UTC committer date and needs no tag or manual bump. **Build details** records the release and the UTC report build time. The input records supply the data dates. A legacy report without build identity has an unknown release. Saved HTML stays readable offline.

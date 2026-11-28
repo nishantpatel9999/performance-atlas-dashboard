@@ -5,12 +5,6 @@
   const DAY = 86400000;
   const primary = "var(--brand)";
   const axisFormat = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
-  const dateFormat = new Intl.DateTimeFormat("en", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
   let chartId = 0;
 
   function svgElement(name, attributes, text) {
@@ -103,7 +97,7 @@
       ...opts,
       timeZone: "UTC",
     });
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < (min === max ? 1 : count); i++) {
       const t = min + ((max - min) * i) / (count - 1);
       f.svg.append(
         svgElement(
@@ -121,7 +115,7 @@
   }
 
   // Retain both extrema in every horizontal pixel bucket and the endpoints of each run.
-  function runs(times, values, x, gapLimit) {
+  function runs(times, values, x, gapLimit, start = 0, end = values.length) {
     const result = [];
     let run = [],
       bucket = -Infinity,
@@ -143,7 +137,7 @@
       if (run.length) result.push(run);
       run = [];
     }
-    for (let i = 0; i < values.length; i++) {
+    for (let i = start; i < end; i++) {
       if (!Number.isFinite(values[i])) {
         endRun();
         continue;
@@ -164,15 +158,92 @@
     endRun();
     return result;
   }
-  function nearest(times, t) {
-    let lo = 0,
-      hi = times.length - 1;
+  // Search the source clock in place. Histories can have different clocks and missing values.
+  function boundary(times, t, after = false) {
+    let lo = 0, hi = times.length;
     while (lo < hi) {
-      const mid = Math.floor((lo + hi) / 2);
-      if (times[mid] < t) lo = mid + 1;
-      else hi = mid;
+      const i = lo + Math.floor((hi - lo) / 2);
+      if (after ? times[i] <= t : times[i] < t) lo = i + 1;
+      else hi = i;
     }
-    return lo > 0 && t - times[lo - 1] < times[lo] - t ? lo - 1 : lo;
+    return lo;
+  }
+
+  function timeStamp(time) {
+    return new Date(time).toISOString().replace("T", " ").replace(/ 00:00:00\.000Z$/, " UTC")
+      .replace(/(\.000)?Z$/, " UTC");
+  }
+
+  function timelineGroup() {
+    const members = new Map();
+    let first = Infinity, last = -Infinity, window = null;
+    let at = null, source = null, pinned = false;
+    function notify() {
+      const stamp = at === null ? "" : timeStamp(at);
+      for (const [host, chart] of members) chart.read(at, stamp, source === host, pinned, !!window);
+    }
+    function select(time, host, pin = false) {
+      if (at === time && source === host && pinned === pin) return;
+      at = time;
+      source = host;
+      pinned = pin;
+      notify();
+    }
+    function range(a, b) {
+      a = Math.max(first, Math.round(a));
+      b = Math.min(last, Math.round(b));
+      if (a >= b) return;
+      const full = a === first && b === last;
+      if (full ? !window : window?.[0] === a && window[1] === b) return;
+      window = full ? null : [a, b];
+      if (at < a || at > b) { at = null; source = null; pinned = false; }
+      for (const chart of members.values()) chart.draw(a, b);
+      notify();
+    }
+    return {
+      include(series) {
+        for (const s of series) if (s.times.length) {
+          first = Math.min(first, s.times[0]);
+          last = Math.max(last, s.times.at(-1));
+        }
+      },
+      mount(host, chart) {
+        members.set(host, chart);
+        chart.draw(...(window || [first, last]));
+        chart.read(at, at === null ? "" : timeStamp(at), source === host, pinned, !!window);
+      },
+      get zoomed() { return window !== null; },
+      get at() { return at; },
+      get pinned() { return pinned; },
+      select, range,
+      reveal(host, time) {
+        if (!members.has(host)) return;
+        if (window && (time < window[0] || time > window[1])) range(first, last);
+        select(time, host, true);
+        host.focus();
+      },
+      clear() { select(null, null); },
+      leave(host) { if (!pinned && source === host) select(null, null); },
+      zoom(factor, anchor) {
+        if (last <= first) return;
+        const [a, b] = window || [first, last];
+        const center = Math.max(a, Math.min(b, anchor ?? at ?? (a + b) / 2));
+        const span = Math.max(1, Math.min(last - first, (b - a) / factor));
+        const start = Math.max(first, Math.min(last - span, center - (center - a) / (b - a) * span));
+        range(start, start + span);
+      },
+      reset() { select(null, null); range(first, last); },
+    };
+  }
+
+  function button(label, action, visibleLabel = label) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.setAttribute("aria-label", label);
+    el.title = label;
+    el.textContent = visibleLabel;
+    el.onclick = action;
+    return el;
   }
   function tooltip(host, f) {
     const tip = document.createElement("div");
@@ -213,222 +284,272 @@
       );
       return;
     }
-    let tMin = Infinity,
-      tMax = -Infinity,
-      vMin = Infinity,
-      vMax = -Infinity;
-    for (const item of seriesWithData) {
-      tMin = Math.min(tMin, item.times[0]);
-      tMax = Math.max(tMax, item.times.at(-1));
-      for (const v of item.values)
-        if (Number.isFinite(v)) {
-          vMin = Math.min(vMin, v);
-          vMax = Math.max(vMax, v);
+    const group = options.group || timelineGroup();
+    if (!options.group) group.include(seriesWithData);
+    const f = frame(host, options.title || "Time series", options.height || 235, 30);
+    const plot = svgElement("g", {});
+    f.svg.append(plot);
+    function draw(tMin, tMax) {
+      plot.replaceChildren();
+      let vMin = Infinity, vMax = -Infinity;
+      for (const s of seriesWithData) {
+        const start = boundary(s.times, tMin), end = boundary(s.times, tMax, true);
+        for (let i = start; i < end; i++) {
+          if (!Number.isFinite(s.values[i])) continue;
+          vMin = Math.min(vMin, s.values[i]);
+          vMax = Math.max(vMax, s.values[i]);
         }
-    }
-    const scale = bounds(vMin, vMax, options.zero);
-    const labelWidth =
-      Math.max(...scale.ticks.map((v) => format(v).length)) * 6.2 + 10;
-    const f = frame(
-      host,
-      options.title || "Time series",
-      options.height || 235,
-      Math.max(30, Math.min(83, labelWidth)),
-    );
-    const x = (t) =>
-      f.left + ((t - tMin) / (tMax - tMin || 1)) * (f.right - f.left);
-    const y = grid(f, scale, format);
-    timeTicks(f, tMin, tMax, x);
-    for (const s of seriesWithData) {
-      const color = s.color || primary;
-      let gradient;
-      if (s.area) {
-        const id = "area-" + ++chartId;
-        gradient = svgElement("linearGradient", {
-          id,
-          x1: "0",
-          x2: "0",
-          y1: "0",
-          y2: "1",
-        });
-        gradient.append(
-          svgElement("stop", {
-            offset: "0%",
-            "stop-color": color,
-            "stop-opacity": s.area === "under" ? 0.04 : 0.21,
-          }),
-          svgElement("stop", {
-            offset: "100%",
-            "stop-color": color,
-            "stop-opacity": s.area === "under" ? 0.24 : 0.025,
-          }),
-        );
-        const defs = svgElement("defs", {});
-        defs.append(gradient);
-        f.svg.append(defs);
       }
-      for (const run of runs(
-        s.times,
-        s.values,
-        x,
-        s.gapLimit || options.gapLimit,
-      )) {
-        const path = run
-          .map(
-            (i, j) =>
-              (j === 0 ? "M" : "L") +
-              x(s.times[i]).toFixed(2) +
-              "," +
-              y(s.values[i]).toFixed(2),
-          )
-          .join(" ");
+      const frame = {...f, svg: plot};
+      if (vMin === Infinity) {
+        timeTicks(frame, tMin, tMax, x);
+        plot.append(svgElement("text", {x: (f.left + f.right) / 2, y: f.height / 2, "text-anchor":"middle"},
+          "No recorded values in this window"));
+        return;
+      }
+      const scale = bounds(vMin, vMax, options.zero);
+      f.left = frame.left = Math.max(30, Math.min(83, Math.max(...scale.ticks.map(v => format(v).length)) * 6.2 + 10));
+      const y = grid(frame, scale, format);
+      timeTicks(frame, tMin, tMax, x);
+      for (const s of seriesWithData) {
+        const color = s.color || primary;
+        let gradient;
         if (s.area) {
-          const base = s.area === "under" ? y(0) : f.bottom;
-          const area =
-            path +
-            " L" +
-            x(s.times[run.at(-1)]).toFixed(2) +
-            "," +
-            base +
-            " L" +
-            x(s.times[run[0]]).toFixed(2) +
-            "," +
-            base +
-            " Z";
-          f.svg.append(
-            svgElement("path", { d: area, fill: "url(#" + gradient.id + ")" }),
+          const id = "area-" + ++chartId;
+          gradient = svgElement("linearGradient", {
+            id,
+            x1: "0",
+            x2: "0",
+            y1: "0",
+            y2: "1",
+          });
+          gradient.append(
+            svgElement("stop", {
+              offset: "0%",
+              "stop-color": color,
+              "stop-opacity": s.area === "under" ? 0.04 : 0.21,
+            }),
+            svgElement("stop", {
+              offset: "100%",
+              "stop-color": color,
+              "stop-opacity": s.area === "under" ? 0.24 : 0.025,
+            }),
           );
+          const defs = svgElement("defs", {});
+          defs.append(gradient);
+          plot.append(defs);
         }
-        if (run.length === 1)
-          f.svg.append(
-            svgElement("circle", {
-              cx: x(s.times[run[0]]),
-              cy: y(s.values[run[0]]),
-              r: 2,
-              fill: color,
-            }),
-          );
-        else
-          f.svg.append(
-            svgElement("path", {
-              d: path,
-              fill: "none",
-              stroke: color,
-              "stroke-width": s.width || 1.9,
-              "stroke-linejoin": "round",
-              "stroke-linecap": "round",
-              "stroke-dasharray": s.dash || "none",
-            }),
-          );
-      }
-    }
-    const times = seriesWithData[0].times;
-    inspectTime(
-      host,
-      f,
-      times,
-      x,
-      options.title || "Time series",
-      (t) => {
-        const rows = [];
-        for (const item of seriesWithData) {
-          const j = nearest(item.times, t);
-          if (item.times[j] === t) {
-            const value = item.values[j];
-            rows.push(
-              item.label +
-                "  " +
-                (Number.isFinite(value)
-                  ? (options.detailFormat || format)(value)
-                  : "—"),
+        for (const run of runs(
+          s.times,
+          s.values,
+          x,
+          s.gapLimit || options.gapLimit,
+          boundary(s.times, tMin), boundary(s.times, tMax, true),
+        )) {
+          const path = run
+            .map(
+              (i, j) =>
+                (j === 0 ? "M" : "L") +
+                x(s.times[i]).toFixed(2) +
+                "," +
+                y(s.values[i]).toFixed(2),
+            )
+            .join(" ");
+          if (s.area) {
+            const base = s.area === "under" ? y(0) : f.bottom;
+            const area =
+              path +
+              " L" +
+              x(s.times[run.at(-1)]).toFixed(2) +
+              "," +
+              base +
+              " L" +
+              x(s.times[run[0]]).toFixed(2) +
+              "," +
+              base +
+              " Z";
+            plot.append(
+              svgElement("path", { d: area, fill: "url(#" + gradient.id + ")" }),
             );
           }
+          if (run.length === 1)
+            plot.append(
+              svgElement("circle", {
+                cx: x(s.times[run[0]]),
+                cy: y(s.values[run[0]]),
+                r: 2,
+                fill: color,
+              }),
+            );
+          else
+            plot.append(
+              svgElement("path", {
+                d: path,
+                fill: "none",
+                stroke: color,
+                "stroke-width": s.width || 1.9,
+                "stroke-linejoin": "round",
+                "stroke-linecap": "round",
+                "stroke-dasharray": s.dash || "none",
+              }),
+            );
         }
-        return rows;
-      },
-      tMin,
-      tMax,
-    );
-  }
-
-  function inspectTime(
-    host,
-    f,
-    times,
-    x,
-    title,
-    describe,
-    min,
-    max,
-    sparse = false,
-  ) {
+      }
+    }
     const tip = tooltip(host, f);
-    const cursor = svgElement("line", {
-      y1: f.top,
-      y2: f.bottom,
-      class: "crosshair",
-      visibility: "hidden",
-    });
-    f.svg.append(cursor);
+    host.querySelector(".chart-tip").setAttribute("role", "status");
+    const reading = document.createElement("div");
+    reading.className = "timeline-reading";
+    reading.id = "timeline-reading-" + ++chartId;
+    const tools = document.createElement("div");
+    tools.className = "chart-actions";
+    const pin = button("Pin observation", () => toggle(group.at ?? lastSeen ?? pick(to, "last")), "Pin");
+    const zoomIn = button("Zoom in", () => group.zoom(2), "+");
+    const zoomOut = button("Zoom out", () => group.zoom(.5), "−");
+    const reset = button("Reset chart view", () => group.reset(), "Reset");
+    const windowLabel = document.createElement("span");
+    tools.append(pin, zoomIn, zoomOut, reset, windowLabel);
+    host.append(reading, tools);
     host.tabIndex = 0;
-    host.setAttribute(
-      "aria-label",
-      title + ". Use left and right arrow keys to inspect points.",
-    );
-    let index = times.length - 1;
-    function showAt(i) {
-      index = Math.max(0, Math.min(times.length - 1, i));
-      const t = times[index],
-        pos = x(t);
-      cursor.setAttribute("visibility", "visible");
-      cursor.setAttribute("x1", pos);
-      cursor.setAttribute("x2", pos);
-      const intraday =
-        index > 0 && Math.floor(t / DAY) === Math.floor(times[index - 1] / DAY);
-      const stamp =
-        dateFormat.format(t) +
-        (intraday
-          ? " · " + new Date(t).toISOString().slice(11, 16) + " UTC"
-          : "");
-      tip.show(pos, stamp, describe(t, index));
+    host.setAttribute("role", "group");
+    host.setAttribute("aria-label", (options.title || "Time series") +
+      ". Left and right arrows inspect dates. Enter pins. Plus and minus zoom. Zero resets.");
+    host.setAttribute("aria-describedby", reading.id);
+    const cursor = svgElement("line", {y1: f.top, y2: f.bottom, class: "crosshair", visibility: "hidden"});
+    const brush = svgElement("rect", {y: f.top, height: f.bottom - f.top, fill: "var(--brand)",
+      "fill-opacity": .16, "pointer-events": "none", visibility: "hidden"});
+    f.svg.append(brush, cursor);
+    let lastSeen = null;
+    let from, to, drag = null, pending = 0, pointerTime;
+    const x = t => f.left + (from === to ? .5 : (t - from) / (to - from)) * (f.right - f.left);
+    const clock = px => Math.round(from + (to - from) * (px - f.left) / (f.right - f.left));
+    function pick(t, mode) {
+      let best = null;
+      for (const s of seriesWithData) {
+        const times = s.times;
+        let i = boundary(times, t, mode === "next" || mode === "last");
+        if (mode === "previous" || mode === "last") i--;
+        if (mode === "nearest" && i && (i === times.length || t-times[i-1] < times[i]-t)) i--;
+        const v = times[i];
+        if (v >= from && v <= to && (best === null || Math.abs(v-t) < Math.abs(best-t))) best = v;
+      }
+      return best;
     }
-    function hide() {
-      tip.hide();
-      cursor.setAttribute("visibility", "hidden");
+    function toggle(t) {
+      if (t === null) return;
+      if (group.pinned && group.at === t) group.clear();
+      else group.select(t, host, true);
     }
-    function point(e) {
-      const pos = e.clientX - host.getBoundingClientRect().left;
-      const t = min + ((pos - f.left) / (f.right - f.left)) * (max - min);
-      const i = nearest(times, t);
-      if (
-        sparse &&
-        Math.abs(x(times[i]) - pos) > 9 &&
-        Math.abs(times[i] - t) > DAY / 2
-      )
-        hide();
-      else showAt(i);
-    }
-    host.onpointermove = point;
-    host.onpointerdown = point;
-    host.onpointerleave = (e) => {
-      if (e.pointerType !== "touch") hide();
-    };
-    host.onblur = hide;
-    host.onkeydown = (e) => {
-      if (!["ArrowLeft", "ArrowRight", "Home", "End", "Escape"].includes(e.key))
+    function read(at, stamp, active, pinned, zoomed) {
+      const visible = at !== null && at >= from && at <= to;
+      cursor.setAttribute("visibility", visible ? "visible" : "hidden");
+      pin.setAttribute("aria-pressed", String(pinned));
+      pin.textContent = pinned ? "Unpin" : "Pin";
+      pin.setAttribute("aria-label", pinned ? "Unpin observation" : "Pin observation");
+      pin.title = pin.getAttribute("aria-label");
+      reset.disabled = !zoomed && !pinned && at === null;
+      zoomOut.disabled = !zoomed;
+      zoomIn.disabled = to - from <= 1;
+      if (!visible) {
+        options.onInspect?.(null);
+        if (lastSeen < from || lastSeen > to) lastSeen = null;
+        reading.textContent = "Tap to pin · Drag to zoom · Arrows to inspect";
+        tip.hide();
         return;
-      e.preventDefault();
-      if (e.key === "Escape") hide();
-      else
-        showAt(
-          e.key === "Home"
-            ? 0
-            : e.key === "End"
-              ? times.length - 1
-              : index + (e.key === "ArrowLeft" ? -1 : 1),
-        );
+      }
+      lastSeen = at;
+      const px = x(at);
+      cursor.setAttribute("x1", px);
+      cursor.setAttribute("x2", px);
+      const rows = series.map((s, n) => {
+        const i = boundary(s.times, at);
+        const value = s.times[i] !== at ? "No observation" : Number.isFinite(s.values[i])
+          ? (options.detailFormat || format)(s.values[i]) : "Missing";
+        if (n === 0) options.onInspect?.({stamp, value, pinned});
+        return s.label + "  " + value;
+      });
+      reading.textContent = (pinned ? "Pinned · " : "") + stamp + " · " + rows.join(" · ");
+      if (active) tip.show(px, stamp, rows);
+      else tip.hide();
+    }
+    function position(e) {
+      const matrix = f.svg.getScreenCTM();
+      if (!matrix) return null;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+      return {x: Math.max(f.left, Math.min(f.right, p.x)),
+        inside: p.x >= f.left - 1 && p.x <= f.right + 1 && p.y >= f.top && p.y <= f.bottom};
+    }
+    function inspectAt(px) {
+      const t = clock(px), closest = pick(t, "nearest");
+      return closest !== null && Math.abs(x(closest) - px) <= 12 ? closest : t;
+    }
+    function cancelHover() { cancelAnimationFrame(pending); pending = 0; }
+    f.svg.style.touchAction = "pan-y";
+    f.svg.onpointermove = e => {
+      const p = position(e);
+      if (!p || e.isPrimary === false) return;
+      if (drag) {
+        if (drag.id !== e.pointerId) return;
+        brush.setAttribute("x", Math.min(drag.x, p.x));
+        brush.setAttribute("width", Math.abs(drag.x - p.x));
+        brush.setAttribute("visibility", "visible");
+      } else if (!group.pinned && p.inside) {
+        pointerTime = inspectAt(p.x);
+        if (!pending) pending = requestAnimationFrame(() => {
+          pending = 0;
+          if (!group.pinned) group.select(pointerTime, host);
+        });
+      } else if (!p.inside) { cancelHover(); group.leave(host); }
     };
-    return { showAt, hide };
+    f.svg.onpointerdown = e => {
+      const p = position(e);
+      if (e.button !== 0 || e.isPrimary === false || !p?.inside) return;
+      cancelHover();
+      host.focus({preventScroll: true});
+      drag = {id: e.pointerId, x: p.x, clientX: e.clientX};
+      f.svg.setPointerCapture(e.pointerId);
+    };
+    f.svg.onpointerup = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const start = drag, p = position(e);
+      drag = null;
+      brush.setAttribute("visibility", "hidden");
+      if (!p) return;
+      if (Math.abs(e.clientX - start.clientX) < 5) toggle(inspectAt(p.x));
+      else group.range(clock(Math.min(start.x, p.x)), clock(Math.max(start.x, p.x)));
+    };
+    f.svg.onlostpointercapture = f.svg.onpointercancel = () => {
+      drag = null;
+      brush.setAttribute("visibility", "hidden");
+    };
+    host.onpointerleave = () => { cancelHover(); if (!drag) group.leave(host); };
+    host.onfocusout = e => { if (!host.contains(e.relatedTarget)) group.leave(host); };
+    host.onkeydown = e => {
+      if (e.target !== host || e.altKey || e.metaKey || e.ctrlKey) return;
+      const t = group.at;
+      let time;
+      switch (e.key) {
+        case "Home": time = pick(from, "first"); break;
+        case "End": time = pick(to, "last"); break;
+        case "ArrowLeft": time = t === null ? pick(to, "last") : pick(t, "previous"); break;
+        case "ArrowRight": time = t === null ? pick(from, "first") : pick(t, "next"); break;
+        case "Enter": case " ": toggle(t ?? pick(to, "last")); break;
+        case "+": case "=": group.zoom(2); break;
+        case "-": group.zoom(.5); break;
+        case "0": group.reset(); break;
+        case "Escape": group.clear(); break;
+        default: return;
+      }
+      cancelHover();
+      if (time != null) group.select(time, host, group.pinned);
+      e.preventDefault();
+    };
+    group.mount(host, {draw(a, b) {
+      from = a;
+      to = b;
+      windowLabel.textContent = group.zoomed ? "Showing " + timeStamp(a) + " – " + timeStamp(b) : "";
+      draw(a, b);
+    }, read});
   }
 
   // Session labels identify the trading day. Only a supplied clock identifies a close instant.
@@ -779,6 +900,110 @@
     return {showAt, inspectMargin, hide, resetZoom, zoomToSession, zoomBy};
   }
 
+  // Build tables on demand. The pager retains only the starting offsets of visited pages.
+  const barSelections = new WeakMap();
+  function barInspector(host, data, options, format) {
+    const choices = document.createElement("details");
+    choices.className = "bar-table";
+    const summary = document.createElement("summary");
+    summary.textContent = options.countScale ? "Explore bins" : "Explore bars";
+    choices.append(summary);
+    const detail = document.createElement("section");
+    detail.className = "bar-inspection";
+    detail.hidden = true;
+    host.append(choices, detail);
+    let selected = null;
+    function table(headers) {
+      const wrap = document.createElement("div");
+      wrap.className = "table-wrap";
+      const table = document.createElement("table");
+      const headings = table.createTHead().insertRow();
+      for (const label of headers) {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = label;
+        headings.append(th);
+      }
+      wrap.append(table);
+      return [wrap, table.createTBody()];
+    }
+    function inspect(i, focus = true) {
+      const item = data[i];
+      if (selected !== null) host.querySelector('[data-bar-index="' + selected + '"]')?.removeAttribute("data-selected");
+      selected = i;
+      barSelections.set(host, {data, i});
+      host.querySelector('[data-bar-index="' + i + '"]')?.setAttribute("data-selected", "");
+      const heading = document.createElement("strong");
+      heading.tabIndex = -1;
+      heading.textContent = item.label + " · " + (item.detail || format(item.value));
+      const close = button("Close bar details", () => {
+        detail.hidden = true;
+        const bar = host.querySelector('[data-bar-index="' + i + '"]');
+        bar.removeAttribute("data-selected");
+        selected = null;
+        barSelections.delete(host);
+        bar.focus();
+      }, "Close");
+      detail.replaceChildren(heading, close);
+      detail.hidden = false;
+      const source = options.observations;
+      if (source) {
+        const pages = document.createElement("div");
+        detail.append(pages);
+        const starts = [0];
+        function page(moveFocus) {
+          pages.replaceChildren();
+          let count = 0, cursor = starts.at(-1);
+          const [wrap, body] = table(source.show ? [...source.headers, "Inspect"] : source.headers);
+          for (; cursor < source.length; cursor++) {
+            if (!source.matches(item, cursor)) continue;
+            if (count === 10) break;
+            const row = body.insertRow();
+            for (const value of source.cells(cursor)) row.insertCell().textContent = value;
+            if (source.show) {
+              const index = cursor;
+              row.insertCell().append(button("Show on timeline", () => source.show(index)));
+            }
+            count++;
+          }
+          if (count) pages.append(wrap);
+          if (starts.length > 1 || cursor < source.length) {
+            const previous = button("Previous observations", () => { starts.pop(); page(-1); }, "Previous");
+            previous.disabled = starts.length === 1;
+            const next = button("Next observations", () => { starts.push(cursor); page(1); }, "Next");
+            next.disabled = cursor === source.length;
+            const label = document.createElement("span");
+            const first = 1 + (starts.length - 1) * 10;
+            label.textContent = first + "–" + (first + count - 1);
+            const nav = document.createElement("div");
+            nav.className = "chart-actions";
+            nav.append(previous, label, next);
+            pages.append(nav);
+            if (moveFocus) (moveFocus > 0 && !next.disabled || previous.disabled ? next : previous).focus();
+          }
+        }
+        page(0);
+      }
+      if (focus) heading.focus();
+    }
+    choices.ontoggle = () => {
+      if (!choices.open || choices.children.length > 1) return;
+      const [wrap, body] = table([options.countScale ? "Bin" : "Bar", options.countScale ? "Observations" : "Value"]);
+      data.forEach((item, i) => {
+        if (!Number.isFinite(item.value)) return;
+        const row = body.insertRow();
+        row.insertCell().append(button(item.label, () => inspect(i)));
+        row.insertCell().textContent = options.countScale ? format(item.value) : item.detail || format(item.value);
+      });
+      choices.append(wrap);
+    };
+    return {inspect, restore() {
+      const saved = barSelections.get(host);
+      if (saved?.data === data) inspect(saved.i, false);
+      else barSelections.delete(host);
+    }};
+  }
+
   function bars(host, data, options = {}) {
     if (!host) return;
     const usable = data.filter((d) => Number.isFinite(d.value));
@@ -832,6 +1057,7 @@
       ),
     );
     const tip = tooltip(host, f);
+    const inspector = barInspector(host, data, options, format);
     data.forEach((item, i) => {
       if (!Number.isFinite(item.value)) return;
       const x = f.left + i * width,
@@ -845,6 +1071,7 @@
         rx: Math.min(2, width * 0.1),
         fill: item.color || (v < 0 ? "var(--loss)" : primary),
         tabindex: "0",
+        "data-bar-index": i,
       });
       const help = isCount ? item.label + " · " + item.detail : item.detail || item.label + " · " + format(v);
       box.append(svgElement("title", {}, help));
@@ -852,6 +1079,24 @@
       box.onpointerenter = box.onfocus = () =>
         tip.show(x, item.label, [item.detail || format(v)]);
       box.onpointerleave = box.onblur = tip.hide;
+      box.onclick = () => inspector.inspect(i);
+      box.onkeydown = e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inspector.inspect(i); }
+        else if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+          e.preventDefault();
+          const step = e.key === "ArrowLeft" || e.key === "End" ? -1 : 1;
+          let j = e.key === "Home" ? 0 : e.key === "End" ? data.length - 1 : i + step;
+          while (j >= 0 && j < data.length && !Number.isFinite(data[j].value)) j += step;
+          f.svg.querySelector('[data-bar-index="' + j + '"]')?.focus();
+        }
+      };
+      if (isCount && v === 0) {
+        const hit = svgElement("rect", {x, y: f.top, width, height: f.bottom - f.top, fill: "transparent", "aria-hidden": "true"});
+        hit.onclick = box.onclick;
+        hit.onpointerenter = box.onpointerenter;
+        hit.onpointerleave = box.onpointerleave;
+        f.svg.append(hit);
+      }
       f.svg.append(box);
       if (i % stride === 0)
         f.svg.append(
@@ -862,6 +1107,7 @@
           ),
         );
     });
+    inspector.restore();
     if (isCount) {
       host.dataset.countScale = logarithmic ? "log" : "linear";
       const control = document.createElement("button");
@@ -878,8 +1124,8 @@
         bars(host, data, options);
         host.querySelector(".count-scale").focus();
       };
-      host.append(control);
+      host.insertBefore(control, host.querySelector(".bar-table"));
     }
   }
-  window.PerformanceCharts = { line, bars, activity, empty };
+  window.PerformanceCharts = { line, bars, activity, empty, timelineGroup };
 })();

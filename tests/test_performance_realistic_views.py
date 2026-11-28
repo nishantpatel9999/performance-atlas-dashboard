@@ -80,6 +80,78 @@ class RealisticViewsTests(unittest.TestCase):
         return self.page.locator("section.panel").filter(
             has=self.page.get_by_role("heading", name=title, exact=True))
 
+    def test_sector_correlation_findings_and_analyst_download(self):
+        import json
+        evidence = {
+            "sourceHorizon": {"start": START, "end": START + 4 * DAY},
+            "portfolioSizing": {"margin_source_date": "2024-03-01"},
+            "concentration": {"peak_margin_date": "2024-01-02", "sector_shares": [
+                {"sector": "Metals", "share_of_peak_margin": 0.6, "margin_at_peak": 600},
+                {"sector": "Grains", "share_of_peak_margin": 0.4, "margin_at_peak": 400}]},
+            "memberCorrelations": [{"left": "Alpha", "right": "Beta", "daily_pnl_correlation": 0,
+                                    "matched_days": 4}],
+            "results": [
+                {"family": "chronology", "status": "computed", "label": "Fixed replay",
+                 "max_drawdown_percent": 16.326, "net_pnl_usd": 3728.75,
+                 "settings": {"fit_end": "2023-12-31", "check_end": "2024-01-05"}},
+                {"family": "shuffle", "status": "not_run", "label": "Unrun shuffle"}],
+            "largeInput": {"rows": list(range(2000)), "privateField": "analyst-only"},
+        }
+        self.open(series("Book", "portfolio", evidence=evidence))
+        self.view("evidence")
+        self.dates("2024-01-03", "2024-01-04")
+        view = self.page.locator("#view")
+        visible = view.inner_text()
+        lead = self.panel("How this history was built")
+        self.assertIn("05 Jan 2024", lead.inner_text())
+        self.assertEqual(lead.inner_text().count("05 Jan 2024"), 1)
+        bars = view.get_by_role("meter")
+        self.assertEqual(bars.count(), 2)
+        self.assertEqual(bars.first.get_attribute("aria-label"), "Metals share of peak margin")
+        self.assertEqual(float(bars.first.get_attribute("aria-valuenow")), 60.0)
+        self.assertEqual(float(bars.last.get_attribute("aria-valuenow")), 40.0)
+        self.assertIn("+1", self.panel("How members move together").inner_text())
+        self.assertIn("−1", self.panel("How members move together").inner_text())
+        for value in ("Metals", "60.0%", "600.00 USD", "2024-01-02", "2024-03-01",
+                      "Alpha", "Beta", "0.0000", "4 matched days", "16.33%", "3,728.75 USD",
+                      "2023-12-31", "2024-01-05"):
+            self.assertIn(value, visible)
+        for value in ("Unrun shuffle", "families without", "analyst-only", "[object Object]"):
+            self.assertNotIn(value, visible)
+        view.get_by_text("Analyst records and methods", exact=True).click()
+        with self.page.expect_download() as event:
+            view.get_by_role("button", name="Download full source records (JSON)").click()
+        raw = json.loads(Path(event.value.path()).read_bytes())
+        self.assertEqual(raw["id"], "Book")
+        self.assertEqual(raw["evidence"]["largeInput"], evidence["largeInput"])
+        self.assertEqual(raw["evidence"]["results"], evidence["results"])
+
+    def test_unrun_only_and_empty_records_hide_empty_sections(self):
+        self.open(series("Sparse", evidence={"results": {"costs": {"status": "pending", "label": "Cost study"}}},
+                         sourceMetrics={"unused": []}, tradeSummary={"count": 2, "nested": {"path": "huge-secret"}}))
+        self.view("evidence")
+        view = self.page.locator("#view")
+        for title in ("What the tests found", "Where collateral was concentrated", "How members move together", "Source statistics"):
+            self.assertEqual(view.get_by_role("heading", name=title, exact=True).count(), 0)
+        self.assertNotIn("Cost study", view.inner_text())
+        self.view("trades")
+        self.assertNotIn("huge-secret", view.inner_text())
+        self.assertNotIn("[object Object]", view.inner_text())
+
+    def test_ranked_pairs_use_magnitude_and_keep_other_results_accessible(self):
+        correlations = [
+            {"left": "One", "right": "Two", "matched_days": 20, "daily_pnl_correlation": 0.4},
+            {"left": "Two", "right": "Three", "matched_days": 8, "daily_pnl_correlation": -0.9},
+        ]
+        self.open(series("Pair report", evidence={"memberCorrelations": correlations}))
+        self.view("evidence")
+        panel = self.panel("How members move together")
+        self.assertIn("-0.9000", panel.inner_text())
+        self.assertNotIn("0.4000", panel.inner_text())
+        panel.locator("summary").press("Enter")
+        for value in ("0.4000", "20 matched days", "One and Two"):
+            self.assertIn(value, panel.inner_text())
+
     def test_undated_source_summary_precedes_any_trade_charts_and_keeps_its_units(self):
         self.open(series("Undated", tradeSummary={"count": 16, "win_rate": 0.375, "note": "source-defined"},
                          costs={"currency": "EUR", "commission_total": 12.5, "slippage_total": 0,
@@ -120,7 +192,7 @@ class RealisticViewsTests(unittest.TestCase):
         self.assertIn("unknown", text)
         self.assertNotIn("0.00 usd", text)
         self.view("evidence")
-        basis = self.panel("Source and assumptions").inner_text()
+        basis = self.panel("How this history was built").inner_text()
         self.assertIn("03 Jan 2024", basis)
         self.assertIn("05 Jan 2024", basis)
 
@@ -223,13 +295,15 @@ class RealisticViewsTests(unittest.TestCase):
                 self.open(series("Account", evidence={"results": results}))
                 self.view("evidence")
                 self.dates("2024-01-03", "2024-01-04")
-                source = self.panel("Source and assumptions").inner_text()
+                self.page.get_by_text("Analyst records and methods", exact=True).click()
+                self.page.get_by_text("Source and assumptions", exact=True).click()
+                source = self.page.locator(".evidence-analyst").inner_text()
                 self.assertIn("Source benchmark", source)
                 self.assertIn("None assigned", source)
                 basis = self.panel("Measurement basis").inner_text()
                 for val in ("03 Jan 2024", "04 Jan 2024", "02 Jan 2024"):
                     self.assertIn(val, basis)
-                tests = self.panel("Research tests")
+                tests = self.panel("What the tests found")
                 self.assertNotIn("See source evidence", tests.inner_text())
                 self.assertIn("Synthetic shuffle", tests.inner_text())
                 record = tests.locator("details").filter(has=self.page.locator("summary", has_text="Synthetic shuffle"))
@@ -300,6 +374,7 @@ class RealisticViewsTests(unittest.TestCase):
             card = self.panel("Spread & carry")
             self.assertIn("04 Jan 2024", card.inner_text())
             self.assertIn("5.00 bp", card.inner_text())
+            card.get_by_text("Observation statistics", exact=True).click()
             self.assertEqual(card.locator("dt", has_text="Missing").locator("+ dd").inner_text(), "2")
             bars = card.locator("rect[tabindex]")
             self.assertEqual(bars.count(), 18)
@@ -326,6 +401,7 @@ class RealisticViewsTests(unittest.TestCase):
         self.assertEqual(self.page.locator("#explorer-grid section.panel").count(), 10)
         obs = self.panel("Timed reading")
         self.assertIn("0.00%", obs.inner_text())
+        obs.get_by_text("Observation statistics", exact=True).click()
         for key in ("Recorded", "Missing"):
             self.assertEqual(obs.locator("dt", has_text=key).locator("+ dd").inner_text(), "1")
         self.assertIn("02 Jan 2024", obs.inner_text())
@@ -334,6 +410,7 @@ class RealisticViewsTests(unittest.TestCase):
         self.assertIn("—", rolling.inner_text())
         self.dates("2024-01-05", "2024-01-05")
         self.assertEqual(obs.locator("svg[role=img]").count(), 0)
+        obs.get_by_text("Observation statistics", exact=True).click()
         self.assertEqual(obs.locator("dt", has_text="Recorded").locator("+ dd").inner_text(), "0")
 
     def test_source_unit_remains_visible_without_clipping_chart_ticks_on_mobile(self):

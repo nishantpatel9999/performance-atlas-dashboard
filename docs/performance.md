@@ -2,6 +2,17 @@
 
 One HTML file holds the data, calculations and charts. It opens from disk and works without a server. Include the requested portfolios from one project in the same report. The **Portfolio** dropdown selects each portfolio. If you host the report, use one website address. Make separate files when the user requests them or when access rules require separate deliverables. A recipient can read all embedded records, including trade histories and source metadata. The synthetic example includes a [reproducible evidence manifest](../examples/performance/research_tests/manifest.json).
 
+## Explore the client dashboard
+
+| What would you like to know? | Where to look |
+| --- | --- |
+| How did the account change? | Open Overview. Inspect a point on the equity curve, then pin it. Drag across the part you want to examine. Related timelines follow the same date. |
+| How much did a particular month gain or lose? | Select the month in Calendar returns or the Overview preview. The detail gives the percentage, the change in account units and the marks used. |
+| How did a position or trade affect the result? | Select a date on Activity and margin for its contributors, or choose a direction on Trades and costs to see the trade results and matching export. |
+| What limits the conclusion? | Open Evidence and methods. Read how the history was built, its main limitations and any findings backed by the source. Open the research details for the underlying records. |
+
+On a touch screen, tap to inspect. On a keyboard, focus a timeline and use the arrow keys to move between observations. Distribution bars also have a table for selecting a range of values.
+
 ## Report build identity
 
 Open **Build details** in the report footer. The release version `YYYY.MM.DD+<first 12 SHA>` uses the UTC committer date and revision from `nishantpatel9999/performance-atlas-dashboard`, channel `main`. Tags and manual version bumps are unnecessary. The report build time (`built_utc`) and the dates covered by each series have separate meanings.
@@ -219,3 +230,16 @@ For projects with account and position ledgers, use an explicit `allocationFile`
 
 
 The [two-sleeve example](../examples/performance/report.json) includes a [complete sample allocation file](../examples/performance/allocation.json). Its separate accounts start with USD 60,000 and USD 40,000. The example records closing positions at 4 p.m. New York time on five sessions. At the December 22 close, the trend sleeve holds two contracts. The other sleeve holds ten shares. The portfolio contract count is two. Use the final observation to see a measured flat position.
+
+## Deliver a private report with Tailscale
+
+A report recipient on the same tailnet can open a private HTTPS link on a phone or computer. Inspect the active Serve configuration first. Reuse the existing project route. For a new project choose an unused HTTPS port on a connected host. Serve the single HTML file, or proxy a persistent localhost service dedicated to that report. Keep research inputs outside the served directory. Record the route in the private project so a rebuild can update the same address.
+
+For example, on a host with file serving, assign PORT to the unused port and REPORT_HTML to the absolute report path, then run:
+
+```sh
+tailscale serve --bg --https="$PORT" "$REPORT_HTML"
+tailscale serve status
+```
+
+Open the HTTPS URL printed by Serve, check the selected portfolio and compare the downloaded HTML with the built file. Retain the offline HTML and include the verified private address in the handoff. Use the final HTML endpoint for the hosted calendar check if a reader link redirects there. [Tailscale Serve documentation](https://tailscale.com/docs/reference/tailscale-cli/serve)

@@ -57,7 +57,7 @@
     ["Possible holiday interval", "A gap that the weekday rule allows as a possible market holiday. A supplied session calendar gives more precise dates.", "Possible holiday intervals"],
     ["Observation", "A value recorded by the source at a particular time.", "Observations", "Recorded observations", "Valid return observations", "Latest recorded value"],
     ["Mean observation", "The sum of the recorded values divided by the number of recorded values.", "Arithmetic mean", "Arithmetic average"],
-    ["Heatmap", "A table that uses color to show the size and direction of a value. In the monthly return chart, a dot means no value.", "Monthly return heatmap"],
+    ["Heatmap", "A table that uses color to show the size and direction of a value. In the monthly return chart, a dash means no measured return.", "Monthly return heatmap"],
 
     // Drawdowns and return risk.
     ["Drawdown", "The percentage fall from a previous equity high to a later value. Equity of 80 after a high of 100 is a 20% drawdown.", "Drawdowns", "Drawdown history", "Peak-to-trough loss"],
