@@ -1,0 +1,908 @@
+{
+  "schema": "performance-evidence-v1",
+  "report_title": "Monthly sleeve example",
+  "baseline": {
+    "source_data": "report-data /series/0 (embedded payload SHA-256 8c3ca9e7522e9efecb36ba005db91f9bb90699186370813c2ea6029f31e1ccac)",
+    "status": "computed_from_synthetic_marks",
+    "settings": {
+      "series_id": "two-sleeve-book",
+      "frequency": "monthly",
+      "periods_per_year": 12,
+      "risk_free_annual": 0,
+      "downside_target_annual": 0,
+      "rolling_correlation_observations": 6,
+      "start_utc_ms": 1640908800000,
+      "end_utc_ms": 1703980800000,
+      "accounting": "Sum of two funded sleeves with no external cash flows.",
+      "scope": "Full selected account history"
+    },
+    "seed": "Source seed unreported. Mark analysis is deterministic.",
+    "cost_model": "The source did not specify a cost model.",
+    "cagr": 0.07527432092832981,
+    "max_drawdown": -0.042517495925606365,
+    "sharpe": 1.3364050520597783,
+    "total_return": 0.1561,
+    "annual_volatility": 0.05553929456454756,
+    "sortino": 2.4113844920542893,
+    "calmar": 1.7704316608870536
+  },
+  "coverage": {
+    "identity.strategy_name": {
+      "status": "computed",
+      "evidence": "identity.strategy_name"
+    },
+    "identity.instrument": {
+      "status": "not_available",
+      "reason": "The source did not specify the instrument for this series."
+    },
+    "identity.window_start": {
+      "status": "computed",
+      "evidence": "identity.window_start"
+    },
+    "identity.window_end": {
+      "status": "computed",
+      "evidence": "identity.window_end"
+    },
+    "identity.starting_capital": {
+      "status": "computed",
+      "evidence": "identity.starting_capital"
+    },
+    "identity.benchmark": {
+      "status": "not_available",
+      "reason": "The source did not specify the benchmark for this series."
+    },
+    "identity.data_source": {
+      "status": "computed",
+      "evidence": "identity.data_source"
+    },
+    "identity.execution_clock": {
+      "status": "not_available",
+      "reason": "The source did not specify the execution clock for this series."
+    },
+    "identity.cost_model": {
+      "status": "not_available",
+      "reason": "The source did not specify the cost model for this series."
+    },
+    "provenance.seeds": {
+      "status": "not_available",
+      "reason": "The source did not record its seeds. Supply the run provenance."
+    },
+    "provenance.search_space": {
+      "status": "not_available",
+      "reason": "The source did not record its search space. Supply the run provenance."
+    },
+    "provenance.data_vintage": {
+      "status": "not_available",
+      "reason": "The source did not record its data vintage. Supply the run provenance."
+    },
+    "robustness.holdout_design": {
+      "status": "not_available",
+      "reason": "The source supplies no holdout design evidence for this series."
+    },
+    "robustness.significance": {
+      "status": "not_available",
+      "reason": "The source supplies no significance evidence for this series."
+    },
+    "robustness.platform_parity": {
+      "status": "not_available",
+      "reason": "The source supplies no platform parity evidence for this series."
+    },
+    "performance.cagr": {
+      "status": "computed",
+      "evidence": "baseline.cagr"
+    },
+    "performance.max_drawdown": {
+      "status": "computed",
+      "evidence": "baseline.max_drawdown"
+    },
+    "performance.sharpe": {
+      "status": "computed",
+      "evidence": "baseline.sharpe"
+    },
+    "performance.total_return": {
+      "status": "computed",
+      "evidence": "baseline.total_return"
+    },
+    "performance.annual_volatility": {
+      "status": "computed",
+      "evidence": "baseline.annual_volatility"
+    },
+    "performance.sortino": {
+      "status": "computed",
+      "evidence": "baseline.sortino"
+    },
+    "performance.calmar": {
+      "status": "computed",
+      "evidence": "baseline.calmar"
+    },
+    "calendar.yearly_table": {
+      "status": "computed",
+      "evidence": "calendar.yearly_table"
+    },
+    "calendar.monthly_returns": {
+      "status": "computed",
+      "evidence": "calendar.monthly_returns"
+    },
+    "risk.var_95_daily": {
+      "status": "not_available",
+      "reason": "The declared return frequency does not supply daily returns."
+    },
+    "risk.cvar_95_daily": {
+      "status": "not_available",
+      "reason": "The declared return frequency does not supply daily returns."
+    },
+    "risk.worst_day": {
+      "status": "not_available",
+      "reason": "The declared return frequency does not supply daily returns."
+    },
+    "risk.skew_daily": {
+      "status": "not_available",
+      "reason": "The declared return frequency does not supply daily returns."
+    },
+    "risk.kurtosis_daily": {
+      "status": "not_available",
+      "reason": "The declared return frequency does not supply daily returns."
+    },
+    "risk.var_99_daily": {
+      "status": "not_available",
+      "reason": "The declared return frequency does not supply daily returns."
+    },
+    "risk.cvar_99_daily": {
+      "status": "not_available",
+      "reason": "The declared return frequency does not supply daily returns."
+    },
+    "risk.longest_losing_streak_days": {
+      "status": "not_available",
+      "reason": "The declared return frequency does not supply daily returns."
+    },
+    "risk.dd_episodes": {
+      "status": "computed",
+      "evidence": "risk.dd_episodes"
+    },
+    "risk.stagnation_days": {
+      "status": "computed",
+      "evidence": "risk.stagnation_days"
+    },
+    "risk.time_underwater_pct": {
+      "status": "not_available",
+      "reason": "The declared return frequency does not supply daily returns."
+    },
+    "benchmark.total_return": {
+      "status": "not_available",
+      "reason": "A full-window comparison needs benchmark marks at both selected account endpoints."
+    },
+    "benchmark.cagr": {
+      "status": "not_available",
+      "reason": "A full-window comparison needs benchmark marks at both selected account endpoints."
+    },
+    "benchmark.max_drawdown": {
+      "status": "not_available",
+      "reason": "A full-window comparison needs benchmark marks at both selected account endpoints."
+    },
+    "benchmark.sharpe": {
+      "status": "not_available",
+      "reason": "A full-window comparison needs benchmark marks at both selected account endpoints."
+    },
+    "calendar.yearly_benchmark": {
+      "status": "not_available",
+      "reason": "Benchmark endpoints and eligible yearly observations are required."
+    },
+    "benchmark.beta": {
+      "status": "not_available",
+      "reason": "Benchmark comparison unavailable. Two dated equity series are required."
+    },
+    "benchmark.alpha_annual": {
+      "status": "not_available",
+      "reason": "Benchmark comparison unavailable. Two dated equity series are required."
+    },
+    "benchmark.correlation": {
+      "status": "not_available",
+      "reason": "Benchmark comparison unavailable. Two dated equity series are required."
+    },
+    "benchmark.capture_up": {
+      "status": "not_available",
+      "reason": "Benchmark comparison unavailable. Two dated equity series are required."
+    },
+    "benchmark.capture_down": {
+      "status": "not_available",
+      "reason": "Benchmark comparison unavailable. Two dated equity series are required."
+    },
+    "benchmark.tracking_error": {
+      "status": "not_available",
+      "reason": "Benchmark comparison unavailable. Two dated equity series are required."
+    },
+    "benchmark.information_ratio": {
+      "status": "not_available",
+      "reason": "Benchmark comparison unavailable. Two dated equity series are required."
+    },
+    "benchmark.correlation_rolling": {
+      "status": "not_available",
+      "reason": "Rolling correlation needs enough consecutive matched returns with nonzero variance."
+    },
+    "costs.commission_total": {
+      "status": "not_available",
+      "reason": "Supply source commission total for the account window."
+    },
+    "costs.slippage_total": {
+      "status": "not_available",
+      "reason": "Supply source slippage total for the account window."
+    },
+    "costs.cost_pct_of_gross": {
+      "status": "not_available",
+      "reason": "Supply the gross cost ratio and identify its denominator."
+    },
+    "costs.sensitivity_summary": {
+      "status": "not_available",
+      "reason": "Supply source sensitivity summary for the account window."
+    },
+    "exposure.time_in_market_pct": {
+      "status": "not_available",
+      "reason": "Supply source time in market pct for the account window."
+    },
+    "exposure.avg_gross_exposure": {
+      "status": "not_available",
+      "reason": "Supply source avg gross exposure for the account window."
+    },
+    "exposure.max_gross_exposure": {
+      "status": "not_available",
+      "reason": "Supply source max gross exposure for the account window."
+    },
+    "exposure.trade_count": {
+      "status": "not_available",
+      "reason": "Supply source trade count for the account window."
+    },
+    "exposure.turnover_annual": {
+      "status": "not_available",
+      "reason": "Supply source turnover annual for the account window."
+    },
+    "trades.count": {
+      "status": "not_available",
+      "reason": "Supply full dated closed trades or a matching full-history trade statistic."
+    },
+    "trades.win_rate": {
+      "status": "not_available",
+      "reason": "Supply full dated closed trades or a matching full-history trade statistic."
+    },
+    "trades.avg_win": {
+      "status": "not_available",
+      "reason": "Supply full dated closed trades or a matching full-history trade statistic."
+    },
+    "trades.avg_loss": {
+      "status": "not_available",
+      "reason": "Supply full dated closed trades or a matching full-history trade statistic."
+    },
+    "trades.payoff_ratio": {
+      "status": "not_available",
+      "reason": "Supply full dated closed trades or a matching full-history trade statistic."
+    },
+    "trades.profit_factor": {
+      "status": "not_available",
+      "reason": "Supply full dated closed trades or a matching full-history trade statistic."
+    },
+    "trades.expectancy_per_trade": {
+      "status": "not_available",
+      "reason": "Supply full dated closed trades or a matching full-history trade statistic."
+    },
+    "trades.longest_losing_streak": {
+      "status": "not_available",
+      "reason": "Supply full dated closed trades or a matching full-history trade statistic."
+    },
+    "trades.best_trade": {
+      "status": "not_available",
+      "reason": "Supply full dated closed trades or a matching full-history trade statistic."
+    },
+    "trades.worst_trade": {
+      "status": "not_available",
+      "reason": "Supply full dated closed trades or a matching full-history trade statistic."
+    },
+    "trades.avg_holding_days": {
+      "status": "not_available",
+      "reason": "A complete average needs a holding interval for every closed trade."
+    },
+    "trades.top5_share_of_gross": {
+      "status": "not_available",
+      "reason": "The full dated trade set must contain positive net trade profits."
+    },
+    "robustness.test_battery": {
+      "status": "computed",
+      "evidence": "robustness.test_battery"
+    },
+    "visuals.equity_curve": {
+      "status": "computed",
+      "evidence": "visuals.equity_curve"
+    },
+    "visuals.drawdown_curve": {
+      "status": "computed",
+      "evidence": "visuals.drawdown_curve"
+    },
+    "visuals.yearly_bars": {
+      "status": "computed",
+      "evidence": "visuals.yearly_bars"
+    },
+    "visuals.monthly_heatmap": {
+      "status": "computed",
+      "evidence": "visuals.monthly_heatmap"
+    },
+    "visuals.rolling_correlation": {
+      "status": "not_available",
+      "reason": "The supplied observations yield no numeric data for the rolling correlation."
+    },
+    "visuals.trade_distribution": {
+      "status": "not_available",
+      "reason": "The supplied observations yield no numeric data for the trade distribution."
+    },
+    "provenance.artifacts": {
+      "status": "computed",
+      "evidence": "provenance.artifacts"
+    },
+    "provenance.code_version": {
+      "status": "computed",
+      "evidence": "provenance.code_version"
+    },
+    "provenance.run_command": {
+      "status": "computed",
+      "evidence": "provenance.run_command"
+    }
+  },
+  "source_evidence": {
+    "attribution": {
+      "basis": "funded_equity",
+      "members": [
+        "trend",
+        "carry"
+      ]
+    },
+    "type": "synthetic"
+  },
+  "decision": {
+    "verdict": "Synthetic illustration",
+    "summary": "Annual compound growth was 7.53%. Maximum observed drawdown was -4.25%. The Sharpe ratio was 1.34 at a zero annual cash rate."
+  },
+  "limitations": [
+    "Drawdown uses observed account marks. Prices between marks can change.",
+    "The elapsed account window and the count of valid return intervals measure different things."
+  ],
+  "identity": {
+    "strategy_name": "Two-sleeve portfolio",
+    "window_start": "2021-12-31",
+    "window_end": "2023-12-31",
+    "starting_capital": 100000.0,
+    "data_source": "monthly-marks.csv",
+    "currency": "USD",
+    "series_id": "two-sleeve-book",
+    "source_status": "Synthetic example"
+  },
+  "series": {
+    "dates": [
+      "2021-12-31T00:00:00.000Z",
+      "2022-01-31T00:00:00.000Z",
+      "2022-02-28T00:00:00.000Z",
+      "2022-03-31T00:00:00.000Z",
+      "2022-04-30T00:00:00.000Z",
+      "2022-05-31T00:00:00.000Z",
+      "2022-06-30T00:00:00.000Z",
+      "2022-07-31T00:00:00.000Z",
+      "2022-08-31T00:00:00.000Z",
+      "2022-09-30T00:00:00.000Z",
+      "2022-10-31T00:00:00.000Z",
+      "2022-11-30T00:00:00.000Z",
+      "2022-12-31T00:00:00.000Z",
+      "2023-01-31T00:00:00.000Z",
+      "2023-02-28T00:00:00.000Z",
+      "2023-03-31T00:00:00.000Z",
+      "2023-04-30T00:00:00.000Z",
+      "2023-05-31T00:00:00.000Z",
+      "2023-06-30T00:00:00.000Z",
+      "2023-07-31T00:00:00.000Z",
+      "2023-08-31T00:00:00.000Z",
+      "2023-09-30T00:00:00.000Z",
+      "2023-10-31T00:00:00.000Z",
+      "2023-11-30T00:00:00.000Z",
+      "2023-12-31T00:00:00.000Z"
+    ],
+    "equity": [
+      100000.0,
+      101050.0,
+      99745.0,
+      102760.0,
+      102300.0,
+      104310.0,
+      103430.0,
+      101110.0,
+      101730.0,
+      99875.0,
+      101760.0,
+      103240.0,
+      104250.0,
+      105490.0,
+      105330.0,
+      106835.0,
+      109200.0,
+      107515.0,
+      109550.0,
+      112113.0,
+      109460.0,
+      111860.0,
+      113440.0,
+      113335.0,
+      115610.0
+    ],
+    "drawdown": [
+      0,
+      0,
+      -0.012914398812469075,
+      0,
+      -0.004476449980537174,
+      0,
+      -0.00843639152526124,
+      -0.030677787364586328,
+      -0.02473396606269773,
+      -0.042517495925606365,
+      -0.02444636180615473,
+      -0.010257885150033555,
+      -0.0005752085130859936,
+      0,
+      -0.001516731443738743,
+      0,
+      0,
+      -0.015430402930402931,
+      0,
+      0,
+      -0.023663625092540563,
+      -0.002256651770981064,
+      0,
+      -0.0009255994358251058,
+      0
+    ]
+  },
+  "sampling": {
+    "returns": {
+      "times": [
+        1643587200000,
+        1646006400000,
+        1648684800000,
+        1651276800000,
+        1653955200000,
+        1656547200000,
+        1659225600000,
+        1661904000000,
+        1664496000000,
+        1667174400000,
+        1669766400000,
+        1672444800000,
+        1675123200000,
+        1677542400000,
+        1680220800000,
+        1682812800000,
+        1685491200000,
+        1688083200000,
+        1690761600000,
+        1693440000000,
+        1696032000000,
+        1698710400000,
+        1701302400000,
+        1703980800000
+      ],
+      "values": [
+        0.0105,
+        -0.012914398812469075,
+        0.030227079051581535,
+        -0.004476449980537174,
+        0.01964809384164223,
+        -0.00843639152526124,
+        -0.022430629411195977,
+        0.006131935515774898,
+        -0.018234542416199744,
+        0.018873591989987483,
+        0.014544025157232705,
+        0.009783029833397908,
+        0.011894484412470024,
+        -0.001516731443738743,
+        0.014288426848950916,
+        0.022136940141339448,
+        -0.015430402930402931,
+        0.018927591498860624,
+        0.023395709721588318,
+        -0.023663625092540563,
+        0.02192581765028321,
+        0.014124798855712498,
+        -0.0009255994358251058,
+        0.020073234217143864
+      ]
+    },
+    "diagnostics": {
+      "frequency": "monthly",
+      "periodsPerYear": 12,
+      "baselineTime": 1640908800000,
+      "exhaustedAt": null,
+      "calendar": "weekday convention",
+      "offSessionMarks": 0,
+      "validReturns": 24,
+      "gaps": [],
+      "possibleHolidayIntervals": 0,
+      "completeYears": 2,
+      "unavailable": []
+    },
+    "mark_count": 25,
+    "valid_period_returns": 24,
+    "conventions": {
+      "selection": "Bounds include both instants. The preceding actual mark supplies opening capital for a date cut. Displayed marks stay inside the selection. An opening mark alone earns no period return.",
+      "sampling": "Use the last selected mark in each UTC day, Monday-to-Sunday week, month or year. The opening and final buckets can be partial. Return timestamps identify actual observations.",
+      "sessions": "For daily sampling, sessionDates lists the expected UTC trading dates. The caller supplies the full calendar for the span. Only listed days produce daily closes. Funding can precede the first session. All supplied marks count for equity and drawdown. A missed scheduled session gives a null interval at the next close.",
+      "gaps": "Without a supplied calendar, daily series with at least 360 periods/year require adjacent UTC dates. Other daily series allow weekends and one intervening weekday for a possible holiday. Coarser samples require adjacent calendar buckets. Summary ratios use finite intervals. The gaps list records omitted intervals.",
+      "calendar": "Each month and year uses its own observed opening and closing equity. A prior period close can supply opening capital. A partial period with just one unanchored mark has a null return. Full-year means need both boundaries and uninterrupted coverage at the declared frequency. A supplied calendar sets the first and last sessions. Without one, seven-day markets require exact dates. The weekday rule permits one possible holiday. A year ending one weekday early needs subsequent observations through the boundary.",
+      "monthCoverage": "Monthly openingTime and closingTime identify the actual marks. A lone unanchored close has a null openingTime. Coverage is full at both boundaries, partial at a cut or unobserved boundary, and gap when a missing interval affects the month. A gap can still have an observed endpoint return. Months without a return observation have no row.",
+      "rolling": "Rolling values are as of each sampled close. Daily windows subtract whole UTC months and clamp the day, retaining the close time. Drawdown uses marks inside the inclusive calendar window. Return uses the last actual valuation at or before the cutoff. A supplied calendar permits a closure of any length if no intervening session was due. Without a calendar, the opening must be within one day (seven-day series) or four days and the bracketing interval must be admissible.",
+      "rollingCloses": "Monthly windows open at the last observed close in the month N months earlier, including its actual date and time. Weekly windows open at the last weekly close at or before the clamped cutoff, in its week or the immediately preceding observed week. Both use every raw mark from that opening through the ending close for drawdown and Calmar. openingTimes identifies the actual return opening. Missing boundary buckets stay unavailable. Rolling ratios require complete, gap-free sampled intervals.",
+      "drawdown": "Drawdown and episode depth are signed fractions of the running high. Durations are elapsed 24-hour days from the most recent peak to recovery or the last mark. Ulcer is the root mean square of drawdown at displayed marks.",
+      "recovery": "Maximum drawdown amount is the largest peak-to-later-mark loss in original equity units. Recovery factor divides closing equity minus opening equity by that positive amount. A zero amount gives a null recovery factor.",
+      "growth": "CAGR uses actual elapsed milliseconds and a 365.25-day year. Zero terminal equity gives -100% annual growth. Negative terminal equity has no real compound growth rate. The first nonpositive mark ends the series.",
+      "ratios": "Annual effective risk-free and target rates compound down to one period. Sharpe uses excess mean return and sample deviation. Sortino uses mean return above target and root mean square shortfall over all sampled returns. Both ratios require two returns. Calmar divides elapsed-time CAGR by absolute maximum drawdown. A zero or numerically indistinguishable denominator gives null.",
+      "tails": "Best, worst, positive rate and histogram use finite sampled returns. VaR95 is the signed linearly interpolated 5th percentile. CVaR95 is the mean of returns at or below it. Zero returns count in the positive-rate denominator."
+    }
+  },
+  "calendar": {
+    "yearly_table": {
+      "2022": {
+        "return": 0.0425,
+        "max_drawdown": -0.042517495925606365,
+        "sharpe": 0.7493137904849217,
+        "complete": true
+      },
+      "2023": {
+        "return": 0.10896882494004796,
+        "max_drawdown": -0.023663625092540563,
+        "sharpe": 1.9379027873817283,
+        "complete": true
+      }
+    },
+    "monthly_returns": {
+      "2022-01": 0.0105,
+      "2022-02": -0.012914398812469075,
+      "2022-03": 0.030227079051581535,
+      "2022-04": -0.004476449980537174,
+      "2022-05": 0.01964809384164223,
+      "2022-06": -0.00843639152526124,
+      "2022-07": -0.022430629411195977,
+      "2022-08": 0.006131935515774898,
+      "2022-09": -0.018234542416199744,
+      "2022-10": 0.018873591989987483,
+      "2022-11": 0.014544025157232705,
+      "2022-12": 0.009783029833397908,
+      "2023-01": 0.011894484412470024,
+      "2023-02": -0.001516731443738743,
+      "2023-03": 0.014288426848950916,
+      "2023-04": 0.022136940141339448,
+      "2023-05": -0.015430402930402931,
+      "2023-06": 0.018927591498860624,
+      "2023-07": 0.023395709721588318,
+      "2023-08": -0.023663625092540563,
+      "2023-09": 0.02192581765028321,
+      "2023-10": 0.014124798855712498,
+      "2023-11": -0.0009255994358251058,
+      "2023-12": 0.020073234217143864
+    }
+  },
+  "risk": {
+    "dd_episodes": [
+      {
+        "depth": -0.042517495925606365,
+        "start": "2022-05-31T00:00:00.000Z",
+        "trough_date": "2022-09-30T00:00:00.000Z",
+        "recovery": "2023-01-31T00:00:00.000Z",
+        "days_underwater": 245,
+        "days_to_recovery": 123.0
+      },
+      {
+        "depth": -0.023663625092540563,
+        "start": "2023-07-31T00:00:00.000Z",
+        "trough_date": "2023-08-31T00:00:00.000Z",
+        "recovery": "2023-10-31T00:00:00.000Z",
+        "days_underwater": 92,
+        "days_to_recovery": 61.0
+      },
+      {
+        "depth": -0.015430402930402931,
+        "start": "2023-04-30T00:00:00.000Z",
+        "trough_date": "2023-05-31T00:00:00.000Z",
+        "recovery": "2023-06-30T00:00:00.000Z",
+        "days_underwater": 61,
+        "days_to_recovery": 30.0
+      },
+      {
+        "depth": -0.012914398812469075,
+        "start": "2022-01-31T00:00:00.000Z",
+        "trough_date": "2022-02-28T00:00:00.000Z",
+        "recovery": "2022-03-31T00:00:00.000Z",
+        "days_underwater": 59,
+        "days_to_recovery": 31.0
+      },
+      {
+        "depth": -0.004476449980537174,
+        "start": "2022-03-31T00:00:00.000Z",
+        "trough_date": "2022-04-30T00:00:00.000Z",
+        "recovery": "2022-05-31T00:00:00.000Z",
+        "days_underwater": 61,
+        "days_to_recovery": 31.0
+      }
+    ],
+    "stagnation_days": 245.0,
+    "conventions": {
+      "drawdown": "Running high at all supplied equity marks, including opening equity.",
+      "episodes": "Five deepest episodes at original mark timestamps in UTC. An open episode has no recovery time.",
+      "time_underwater": "Fraction of observed UTC dates whose final mark is below the all-mark running high.",
+      "stagnation": "Longest elapsed interval between marks at or above the previous high, including an open final interval.",
+      "losing_streak": "Consecutive negative daily returns. Missing and flat returns break a streak.",
+      "tails": "Linearly interpolated empirical percentiles. Expected shortfall averages returns at or below each threshold."
+    }
+  },
+  "benchmark": {
+    "paired_intervals": {
+      "count": 0,
+      "start": null,
+      "end": null,
+      "segments": 0,
+      "seriesCount": 0,
+      "benchmarkCount": 0,
+      "seriesFraction": null,
+      "benchmarkFraction": null
+    },
+    "sampling_frequency": "monthly"
+  },
+  "source_horizon_matches": true,
+  "source_accounts": {},
+  "portfolio_allocation": {
+    "series_field": "allocation",
+    "basis": "Full supplied allocation history. A peak uses simultaneous observed portfolio quantities.",
+    "currency": "USD",
+    "cash_model": "separate",
+    "observation_basis": "modeled",
+    "starting_funding": 100000,
+    "funding_date": "2021-12-31",
+    "snapshot_count": 25,
+    "last_snapshot": {
+      "accountEquity": 115610,
+      "cumulativeDeposits": 100000,
+      "date": "2023-12-31",
+      "members": [
+        {
+          "configuredContracts": 2,
+          "sizingBudget": 60000,
+          "strategyId": "trend"
+        },
+        {
+          "configuredContracts": 0,
+          "sizingBudget": 40000,
+          "strategyId": "carry"
+        }
+      ]
+    },
+    "position_observation_count": 5,
+    "portfolio_count_observations": 5,
+    "last_position_observation": {
+      "byStrategy": {
+        "carry": 0,
+        "trend": 0
+      },
+      "date": "2023-12-29",
+      "grossContracts": 0,
+      "time": 1703883600000
+    },
+    "peak_observed": {
+      "date": "2023-12-22",
+      "time": 1703278800000,
+      "grossContracts": 2
+    }
+  },
+  "session_activity": {
+    "source": "Five synthetic sessions with invented rates and broker figures. The second session has no CAD exchange rate. Its intraday scenario applies an illustrative 2026 rate of USD 125 per contract to two contracts. The closing requirement for that session is unknown.",
+    "series_field": "activity.rows",
+    "session_records": 5,
+    "active_count_observations": 5,
+    "overnight_count_observations": 5,
+    "requirement_observations": 4,
+    "scenario_observations": 1,
+    "peak_overnight_scenario": {
+      "date": "2023-12-28",
+      "usd": 1800
+    },
+    "intraday_observations_by_basis": {
+      "broker_requirement": 4,
+      "schedule_scenario": 1
+    },
+    "active_share_of_measured_sessions": 1.0,
+    "peak_requirement_by_basis": {
+      "schedule_estimate": {
+        "date": "2023-12-22",
+        "usd": 318.0
+      },
+      "broker_requirement": {
+        "date": "2023-12-27",
+        "usd": 1200.0
+      },
+      "required_equity": {
+        "date": "2023-12-28",
+        "usd": 1600
+      }
+    }
+  },
+  "trade_scope": {
+    "currency": "USD",
+    "dated_count": null,
+    "source_summary_count": null,
+    "partial_ledger": false,
+    "basis": "Supplied closed trades with exit times inside the account history."
+  },
+  "results": [
+    {
+      "family": "winner_removal",
+      "status": "not_run",
+      "reason": "The source supplies no replay with its best trades removed.",
+      "settings": {},
+      "seed": "No test ran in this report.",
+      "cost_model": "The source did not specify a cost model.",
+      "source_data": "report-data /series/0 (embedded payload SHA-256 8c3ca9e7522e9efecb36ba005db91f9bb90699186370813c2ea6029f31e1ccac)"
+    },
+    {
+      "family": "random_removal",
+      "status": "not_run",
+      "reason": "The source supplies no seeded replay with trades removed at random.",
+      "settings": {},
+      "seed": "No test ran in this report.",
+      "cost_model": "The source did not specify a cost model.",
+      "source_data": "report-data /series/0 (embedded payload SHA-256 8c3ca9e7522e9efecb36ba005db91f9bb90699186370813c2ea6029f31e1ccac)"
+    },
+    {
+      "family": "shuffle",
+      "status": "not_run",
+      "reason": "The source supplies no result for reordered trades or returns.",
+      "settings": {},
+      "seed": "No test ran in this report.",
+      "cost_model": "The source did not specify a cost model.",
+      "source_data": "report-data /series/0 (embedded payload SHA-256 8c3ca9e7522e9efecb36ba005db91f9bb90699186370813c2ea6029f31e1ccac)"
+    },
+    {
+      "family": "monte_carlo",
+      "status": "not_run",
+      "reason": "The source supplies no simulated distribution or resampling settings.",
+      "settings": {},
+      "seed": "No test ran in this report.",
+      "cost_model": "The source did not specify a cost model.",
+      "source_data": "report-data /series/0 (embedded payload SHA-256 8c3ca9e7522e9efecb36ba005db91f9bb90699186370813c2ea6029f31e1ccac)"
+    },
+    {
+      "family": "parameter_neighbors",
+      "status": "not_run",
+      "reason": "The source supplies no runs with adjacent parameter values.",
+      "settings": {},
+      "seed": "No test ran in this report.",
+      "cost_model": "The source did not specify a cost model.",
+      "source_data": "report-data /series/0 (embedded payload SHA-256 8c3ca9e7522e9efecb36ba005db91f9bb90699186370813c2ea6029f31e1ccac)"
+    },
+    {
+      "family": "signal_cadence",
+      "status": "not_run",
+      "reason": "The source supplies no runs at alternate signal intervals.",
+      "settings": {},
+      "seed": "No test ran in this report.",
+      "cost_model": "The source did not specify a cost model.",
+      "source_data": "report-data /series/0 (embedded payload SHA-256 8c3ca9e7522e9efecb36ba005db91f9bb90699186370813c2ea6029f31e1ccac)"
+    },
+    {
+      "family": "price_perturbation",
+      "status": "not_run",
+      "reason": "The source supplies no execution replay with perturbed prices.",
+      "settings": {},
+      "seed": "No test ran in this report.",
+      "cost_model": "The source did not specify a cost model.",
+      "source_data": "report-data /series/0 (embedded payload SHA-256 8c3ca9e7522e9efecb36ba005db91f9bb90699186370813c2ea6029f31e1ccac)"
+    },
+    {
+      "family": "costs",
+      "status": "not_run",
+      "reason": "The source supplies no replay at different execution costs.",
+      "settings": {},
+      "seed": "No test ran in this report.",
+      "cost_model": "The source did not specify a cost model.",
+      "source_data": "report-data /series/0 (embedded payload SHA-256 8c3ca9e7522e9efecb36ba005db91f9bb90699186370813c2ea6029f31e1ccac)"
+    },
+    {
+      "family": "other_markets",
+      "status": "not_run",
+      "reason": "The source supplies no tests of the same rules on other markets.",
+      "settings": {},
+      "seed": "No test ran in this report.",
+      "cost_model": "The source did not specify a cost model.",
+      "source_data": "report-data /series/0 (embedded payload SHA-256 8c3ca9e7522e9efecb36ba005db91f9bb90699186370813c2ea6029f31e1ccac)"
+    },
+    {
+      "family": "chronology",
+      "status": "not_run",
+      "reason": "The source supplies no dated out-of-sample or walk-forward test results.",
+      "settings": {},
+      "seed": "No test ran in this report.",
+      "cost_model": "The source did not specify a cost model.",
+      "source_data": "report-data /series/0 (embedded payload SHA-256 8c3ca9e7522e9efecb36ba005db91f9bb90699186370813c2ea6029f31e1ccac)"
+    }
+  ],
+  "families": [
+    "winner_removal",
+    "random_removal",
+    "shuffle",
+    "monte_carlo",
+    "parameter_neighbors",
+    "signal_cadence",
+    "price_perturbation",
+    "costs",
+    "other_markets",
+    "chronology"
+  ],
+  "robustness": {
+    "test_battery": {
+      "not_run": 10
+    }
+  },
+  "dated_trade_bins": [],
+  "visuals": {
+    "equity_curve": {
+      "view": "overview",
+      "selector": "#equity-chart",
+      "data": "series.equity"
+    },
+    "drawdown_curve": {
+      "view": "drawdowns",
+      "selector": "#dd-full",
+      "data": "series.drawdown"
+    },
+    "yearly_bars": {
+      "view": "calendar",
+      "selector": "#annual-chart",
+      "data": "calendar.yearly_table"
+    },
+    "monthly_heatmap": {
+      "view": "calendar",
+      "selector": ".heat",
+      "data": "calendar.monthly_returns"
+    }
+  },
+  "source_provenance": {},
+  "source_manifest_status": "not_supplied",
+  "provenance": {
+    "artifacts": [
+      {
+        "role": "standalone report",
+        "file": "capital-and-contracts.html",
+        "sha256": "bcfdb8b30b6743d419ef9a521c30f06dabc16f5dc2b57df4e0bd62e446743dbf"
+      },
+      {
+        "role": "canonical embedded JSON",
+        "selector": "#report-data",
+        "sha256": "8c3ca9e7522e9efecb36ba005db91f9bb90699186370813c2ea6029f31e1ccac"
+      }
+    ],
+    "code_version": {
+      "theme.js": "621af9ee06d7f82fc2647e1677c6cf27923bb12258fb9b5df23dbc41e78d67fd",
+      "metrics.js": "b65731d83676287042fd610b8c9d77953cfb7fb385bd59a0454265966d419f77",
+      "details.js": "f022d9ad0a5a23e4b861d71076df054cc748aa7ca28e319cd643c0815e833b3c",
+      "charts.js": "7f459e5c295a806a9593450e9821c321367476b029af3ddb866e3e705c369218",
+      "glossary.js": "a0f0ad875115e9a38a087d2844468fdbc58f6e470ade2d7effbd2fd58eabcc60",
+      "allocation.js": "e9ca294f319beb15712e711ffcc96b649512ab6954d5fe6b88de61c05fbcdc6a",
+      "app.js": "c9c4b628ae622ada78399b835264c4d7b8373694c0b089bae1e98b1f515c1b21",
+      "evidence.py": "ed1aec8f9883ef977c7af44bfdf001a517e2eb709878c49878abd08529f87aed",
+      "inputs.py": "d6a7360c05113a2b1068767f5c140ba04dcf4ceb726db5b607a98a92797916e6",
+      "activity.py": "0a65b8fa48fbccc2b866b88a503dcce6fec1f350331613fe75cf87769c5122fa"
+    },
+    "report_build": {
+      "schema": 1,
+      "skill": "performance-atlas-report",
+      "repository": "nishantpatel9999/performance-atlas-dashboard",
+      "channel": "main",
+      "version": "2026.11.28+577bc3d5eeb5",
+      "revision": "577bc3d5eeb54f9bc12780978453860f53062357",
+      "revision_utc": "2026-11-28T16:07:45Z",
+      "built_utc": "2026-11-28T16:07:45Z"
+    },
+    "run_command": "python atlas_release.py --revision 577bc3d5eeb54f9bc12780978453860f53062357 evidence --html capital-and-contracts.html --series two-sleeve-book",
+    "command_directory": "Report directory with the standalone atlas_release.py launcher."
+  }
+}
