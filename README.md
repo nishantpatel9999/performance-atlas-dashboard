@@ -1,272 +1,224 @@
 # Performance Atlas Dashboard
 
-**Performance Atlas Dashboard** is a complete systematic trading research system. It covers the full path from a trading idea to a verified performance report: a research pipeline run by AI agents, a shared research vault, a Python backtesting and analysis library, a portfolio construction process, and an interactive offline reporting layer with independent verification.
+Performance Atlas is a systematic trading research and reporting toolkit. It takes a strategy idea through data checks, backtesting, review, and portfolio construction. It also turns saved results from other backtest engines into interactive reports.
 
-AI coding assistant: **Kiro, Kiro Crew** (LLM: **Opus 5.5**).
+[Open the demo](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) · [Build a report](#build-a-report) · [Copy the AI agent prompt](#create-a-report-with-an-ai-agent) · [Research a strategy](#research-a-strategy) · [Size a portfolio](#construct-and-size-a-portfolio)
 
-[Copy the AI agent prompt](#create-a-report-with-an-ai-agent) · [Try the synthetic demo](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) · [Try the capital and contracts example](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/capital-and-contracts.html) · [Offline HTML](https://raw.githubusercontent.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) · [Reporting guide](docs/performance.md) · [Portfolio sizing guide](docs/portfolio-sizing.md) · [Example input manifest](examples/performance/report.json)
-
-![Interactive portfolio overview with the equity curve, total return, risk and capital details](docs/performance-preview.png)
+![Portfolio overview with an equity curve, return, risk, and capital details](docs/performance-preview.png)
 
 ## Start here
 
-| Your starting point | First action |
+| What you have | Where to start |
 | --- | --- |
-| I want to explore a report | [Open the synthetic demo](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html). Pick **Portfolio** or **Strategy**, select a name, then choose the dates. On a phone, open the navigation menu to change pages. |
-| I already have backtest results | [Copy the agent prompt](#create-a-report-with-an-ai-agent). Supply the saved strategy histories, portfolio records and the account currency. Include dated sizing decisions and position records for capital and contract analysis. |
-| I have a strategy idea | [Start with the research pipeline](#the-research-pipeline). The vault follows an idea through testing and the owner's portfolio decision. |
-| Someone sent me a report | Save the HTML attachment and open it in a browser. **Evidence and methods** identifies source assumptions. **Build details** identifies the reporting version. |
+| You want to see the dashboard | [Explore the synthetic demo](#explore-the-dashboard). |
+| You have saved backtest, paper, or live results | [Build a report](#build-a-report) or [give the task to an AI agent](#create-a-report-with-an-ai-agent). |
+| You have a strategy idea to test | [Follow the research workflow](#research-a-strategy). |
+| You have tested strategies to combine | [Construct and size a portfolio](#construct-and-size-a-portfolio). |
+| Someone sent you a report | Open the HTML file in your browser. Check **Evidence and methods** for data sources and **Build details** for the report version. |
 
-### Read the portfolio
+## Explore the dashboard
 
-On **Portfolio overview**, open the **Capital and contracts** section. Read the portfolio totals and the strategy rows below them. Select a strategy name for its own view. Identify the portfolio, the date, the currency and whether the figures are modeled or recorded. A strategy's sizing budget determines how much it may trade. In a shared cash pool, several strategies can use the same funds at different times. Compare budgets with the portfolio's deposits and marked equity. Check configured contract counts alongside the number actually open at one timestamp. The largest simultaneous count can be smaller than the sum of each strategy's individual peak.
+Choose **Portfolio** or **Strategy**, select a name, and set the date range. On a phone, use the navigation menu to change views. The [demo](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) uses synthetic results for four strategies, a funded portfolio, and a benchmark. For offline viewing, download the [standalone HTML](https://raw.githubusercontent.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html).
 
-Open **Activity and margin** to investigate a spike. Open **Comparisons** for member weights and correlations. For a single strategy's return in a particular month, switch to **Strategy**, select its name, and open **Calendar returns**. Read the selected page's export button before downloading. The calendar download contains monthly observations. The correlation download contains strategy pairs and matched counts.
-
-To share a report for offline reading, send the HTML file. It includes the underlying histories and source metadata. Share a synthetic example or an approved report. Send a CSV when the recipient needs only the exported records. Include the portfolio or strategy name and date range with the file.
-
-## What the system does
-
-The project has two halves that share one method: write what you expect before you look at the result.
-
-1. **The research pipeline** turns sources and ideas into tested strategies. AI agent seats read papers, write technique cards, propose ideas, check data, build strategies, attack them in review, and run sealed out-of-sample tests exactly once. Every run is logged, including the failures.
-2. **The reporting layer** turns saved results into one interactive HTML file per project: equity, drawdowns, rolling metrics, calendar returns, trade statistics, costs, correlations, activity and margin. Every visible number can be verified against the original records, and every series carries a machine-checkable evidence file.
-
-## Components
-
-| Component | What it holds |
+| View | What you can see |
 | --- | --- |
-| `vault/` | The shared memory of the research pipeline: reading notes, technique cards, idea journal, strategy sheets, research log, the portfolio book, and the toolbox of defaults and policies. Start with `vault/README.md`. |
-| `.claude/agents/` | The research seats: scout, reader, ideator, economist, critic, data, developer, analyst, red team and portfolio manager. One file per seat describes its job, tools and model. |
-| `.claude/skills/` | The procedures each seat loads: read a paper, write a technique card, judge an idea, check data, build a strategy, review it, red-team it, report it, construct the book. |
-| `.agents/skills/` | The reporting skill an AI coding agent uses to build, verify and evidence a performance report. |
-| `lab/` | The Python library: universe, signal, sizing, backtest, diagnostics, trials, sealed-test runner, strategy and book reports, and the performance report builder. Agents call it; they never rewrite it during a build. |
-| `data/` | Download scripts for market data. The data itself is built on each machine and read only. |
-| `strategies/`, `results/` | One file per strategy, and every saved run. |
-| `case-studies/` | Complete worked examples of the pipeline, from first idea to final report. |
-| `docs/` | The guides: reporting, report evidence, and portfolio capital and contract sizing. |
-| `examples/performance/` | A synthetic report example with its input manifest, CSV and overnight activity file. |
-| `scripts/atlas_release.py` | The standalone launcher that resolves, verifies and runs a pinned reporting release. |
+| **Overview** | Equity, total return, compound annual growth rate (CAGR), Sharpe, and maximum drawdown. For portfolios with the necessary records, review funding, strategy budgets, contract counts, and margin utilization alongside account equity. |
+| **Drawdowns and rolling metrics** | Losses from prior peaks, recovery times, and trailing return, volatility, Sharpe, Sortino, Calmar, and maximum drawdown. |
+| **Calendar returns** | Signed monthly returns, a compounded return for each year, and an average for each calendar month across complete matching periods. |
+| **Trades and costs** | Win rate, expectancy, profit factor, streaks, holding times, concentration, and recorded costs. |
+| **Activity and margin** | Strategy counts and, when supplied, intraday and overnight margin. Zoom and select a date or timestamp to inspect the strategies and contracts contributing to a spike. |
+| **Metric explorer** | Measures, source diagnostics, and distributions on one page. Change the shared rolling window or use a logarithmic count scale for skewed distributions. |
+| **Comparisons** | Benchmarks, correlations with matched observation counts, construction weights, and member contributions. |
+| **Evidence and methods** | Data sources, gaps, accounting assumptions, and research-test coverage. |
 
-When a connected Tailscale host has private Serve configured, the report builder also returns a verified private HTTPS link. Recipients can open it on a phone or computer with tailnet access. [Private report delivery](docs/performance.md#deliver-a-private-report-with-tailscale)
+In **Capital and contracts**, a strategy's sizing budget sets its permitted size. In a shared cash pool, several strategies can use the same funds at different times. Compare planned contracts with the number open at one time. Try the [capital and contracts example](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/capital-and-contracts.html).
 
-## The research pipeline
+The dashboard supports system, light, and dark themes, keyboard navigation, and a searchable glossary. Select an underlined term to see its definition. Use the page's export control to download the displayed data.
 
-```
-Library (run by hand):  Scout -> Reader -> Technique cards
-
-The desk (/desk):       Ideator -> Economist -> Data -> Developer (train gate)
-                        -> Critic -> Economist -> Developer (validation)
-                        -> Analyst + Red team -> [you approve the tests]
-                        -> sealed test -> Analyst -> report -> Portfolio manager
-```
-
-Each seat writes its output into a precise place in the vault, and the next seat reads it from there. The user steps in twice: the theme at the start, and one approval of the batch of sealed tests near the end. Everything else runs on the defaults in `vault/Toolbox/Defaults.md`.
-
-Four rules are not negotiable:
-
-1. The first pass of a strategy is written before any code is written for it.
-2. Every backtest run is saved and logged, especially the bad ones.
-3. The test period is opened once, only after approval.
-4. Entries, weights and exits of the portfolio book change only in the monthly slot, on the user's decision.
-
-## Portfolio construction and sizing
-
-The portfolio manager seat reviews candidates against the existing book and constructs new books from tested strategies. Its reports read correlations over time, hidden market exposures and stress episodes, computed the same way every time so two candidates are judged alike.
-
-For futures portfolios, [the portfolio sizing guide](docs/portfolio-sizing.md) defines how much capital stands behind each contract, when contract counts rise and fall, and how much capital the whole portfolio needs. It covers margin stress, drawdown reserves, siloed and pooled funding, concentration checks, deleveraging, micro contracts and the sizing evidence a report must show. The same method sizes the portfolio in the report and in the account, so the report stays an honest preview of the account.
-
-For a named capital-step budget benchmark, [construct and check the portfolio](docs/portfolio-sizing.md#construct-an-equal-target-futures-portfolio) before preparing its report. The worked example shows how two equal target budgets produce different whole-contract counts and achieved shares. It also shows how to identify an unfundable member, a breached reserve and the best feasible result among the budgets tested.
-
-Every portfolio has three hard maximums: 20% combined drawdown, 75% required margin divided by same-time account equity, and USD $300,000 in cumulative external deposits including opening funding. Withdrawals never restore deposit headroom. Trading gains may take account equity above $300,000. Apply tighter limits when specified. Withhold a full pass where intraday marks, broker requirements or deposit records are unverified. [Portfolio limits and evidence](docs/portfolio-sizing.md#hard-limits-for-every-portfolio)
-
-**“Build an equal-weight portfolio” triggers `sizing-search`.** It uses `equal_capital` with `maximize_assigned_equity` by default. Fund each strategy equally after the common reserve, then search the permitted quantities for the largest feasible share of opening cash deployed. Use `maximize_mean_utilization` only when the customer explicitly asks to optimize margin use. Keep unused cash with the strategy. Use `equal_equity` only for an explicitly requested equal deployed equity study. Other methods require their own explicit names. Source each member's minimum order, increment and cap, then search the affordable permitted sizes. Report a single permitted mix as **fixed-only**. Compare the selected book with the fixed baseline on later held-out dates. [Try the interactive sizing report](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/sizing-report.html) · [Open its configuration](examples/performance/sizing-report.json) · [Run the whole-contract search](docs/portfolio-sizing.md#optimize-a-whole-contract-portfolio)
-
-## The reporting layer
-
-One HTML file holds the data, calculations and charts. It opens from disk and works without a server. Each shareable file includes its underlying observations, trade records and source metadata. The views cover:
-
-- **Overview**: equity growth, CAGR, maximum drawdown and Sharpe, in source units or indexed.
-- **Drawdowns**: depth, duration and recovery of every loss episode, underwater curves and rolling windows.
-- **Rolling metrics**: trailing return, volatility, Sharpe, Sortino, Calmar and maximum drawdown.
-- **Activity and margin**: active strategy counts and overnight capital requirements per session, with drill-down to the positions and contributors at any spike.
-- **Calendar returns**: signed monthly and yearly percentage returns with full-history averages.
-- **Trades and costs**: profit factor, expectancy, streaks, holding times, concentration and recorded costs.
-- **Metric explorer**: every measure and custom diagnostic with distribution charts and export.
-- **Comparisons**: correlation matrices, beta, alpha, capture, rolling correlation, construction weights and reconciled member contributions.
-- **Evidence and methods**: capital basis, cost assumptions, timestamps, gaps, conventions and research-test coverage.
-
-Reports support system, light and dark themes, phone layouts, keyboard navigation, hover definitions and a searchable glossary.
+<details>
+<summary>Calendar, drawdown, and activity screenshots</summary>
 
 | Calendar returns | Drawdowns |
 | --- | --- |
-| ![Signed monthly and yearly calendar returns with full-history averages, from the synthetic demo](docs/calendar-preview.png) | ![Depth, duration and recovery of every drawdown episode, from the synthetic demo](docs/drawdowns-preview.png) |
+| ![Monthly and yearly returns with calendar-month averages](docs/calendar-preview.png) | ![Drawdown depth, duration, and recovery](docs/drawdowns-preview.png) |
 
-| Activity and margin | |
-| --- | --- |
-| ![Active strategy counts and overnight margin per session, with drill-down to the spike](docs/margin-preview.png) | |
+![Strategy counts and margin requirements with a date drill-down](docs/margin-preview.png)
 
-These screenshots come from the [synthetic demo report](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) included in this repository. Every number visible in them traces to `examples/performance/report.json` and its evidence files.
+</details>
+
+## Build a report
+
+The portable builder uses the Python 3.12+ standard library. Use the research environment for native backtest runs. Both paths produce the same standalone HTML format. [Inputs and native runs](docs/performance.md)
+
+1. Download the [example manifest](examples/performance/report.json) and its referenced files from the [example folder](examples/performance/). Adapt the manifest to your records. Give each portfolio, strategy, and benchmark a unique ID. Specify currency, sampling frequency, and periods per year.
+2. Supply equity or dated net profit and loss records. For a portfolio, use actual portfolio equity or reconcile the member contributions. Include cash flows where applicable. Add trades, benchmarks, sizing, positions, and margin files where you have records. Remove references to optional files you do not supply.
+3. Download the standalone launcher in your project directory. Resolve the current release once for this build.
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/nishantpatel9999/performance-atlas-dashboard/refs/heads/main/scripts/atlas_release.py -o atlas_release.py
+   python atlas_release.py resolve
+   ```
+
+4. Replace `FULL_SHA` with the 40-character `revision` returned by the launcher. Replace `CONFIG.json` with your manifest path. Build and open the HTML.
+
+   ```sh
+   python atlas_release.py --revision FULL_SHA build --config CONFIG.json --output results/performance-atlas/report.html
+   ```
+
+   To generate the synthetic demo yourself, use `build --demo --output results/performance-atlas/demo.html` with the same launcher and revision.
+
+5. Check ending equity and maximum drawdown against the source records. Verify the visible calendar against independently calculated monthly returns. Generate and check an evidence file for each portfolio and strategy. [Verification commands and acceptance checks](docs/report-coverage.md)
+
+**Build identity.** Each report records the full Git revision, the UTC build time, and a version in the form `YYYY.MM.DD+<first 12 SHA characters>`. Find them in **Build details** and the evidence manifest. Use the recorded revision to reproduce a saved report.
+
+**Delivery.** The HTML contains the underlying data and source metadata. Share only approved reports. When the project has private Tailscale Serve configured, verify the hosted copy and include its private HTTPS link. [Private delivery](docs/performance.md#deliver-a-private-report-with-tailscale)
+
+<a name="the-research-pipeline"></a>
+
+## Research a strategy
+
+Performance Atlas is a fork of [Quantreo/ai-quant-pod](https://github.com/Quantreo/ai-quant-pod). It retains Quantreo's research workflow. The roles and procedures live under `.claude/`. The [research vault](vault/README.md) holds the notes, decisions, and run history.
+
+1. **Read and propose.** The scout and reader turn sources into technique cards. The ideator and economist turn a theme into a testable strategy. Write the expected behavior and the first set of rules before coding.
+2. **Check data and run the backtest.** Check the inputs. Implement the rules and run the training and validation stages. Save and log every trial, including failed ones.
+3. **Review and test.** The analyst and red team challenge the result. Freeze the rules and wait for user approval before opening the sealed out-of-sample test. Run the approved test once.
+4. **Report and decide.** Publish the findings and evidence. The portfolio manager reviews fit, correlations, exposures, and stress results. The owner decides entries, exits, and weights in the monthly review.
+
+[Research roles and house rules](CLAUDE.md) · [Worked case studies](case-studies/README.md) · [Research-to-report acceptance](docs/research-to-report.md)
+
+<a name="portfolio-construction-and-sizing"></a>
+
+## Construct and size a portfolio
+
+**Equal weight means equal funded starting capital per strategy after the common reserve.** The whole-contract search fits each strategy's permitted quantities to its allowance. Contract counts may differ. Unused cash stays in that strategy's allowance.
+
+- **Default objective.** Maximize the share of starting capital deployed in permitted positions.
+- **Margin objective.** When explicitly requested, maximize average margin utilization across matched settlement observations.
+- **Other equality rules.** Use explicitly named methods for equal deployed equity, risk, drawdown, or a capital-step budget benchmark.
+
+| Portfolio limit | Hard maximum |
+| --- | ---: |
+| Peak-to-trough drawdown on combined equity adjusted for cash flows | 20% |
+| Required margin divided by account equity at the same time | 75% |
+| Cumulative external deposits, including starting funding | USD $300,000 |
+
+Apply any tighter operating limits. Withdrawals leave deposit headroom unchanged. Trading gains can take account equity above $300,000. Check applicable broker and regulatory requirements. Mark missing evidence as **unverified**. Settlement observations establish results only at the times they cover.
+
+Record the tested quantities, search coverage, effective limits, and source evidence. Label a single permitted combination **fixed-only**. When a later test is available, replay the selected quantities without reselecting them and compare with the baseline on the same dates.
+
+[Interactive sizing example](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/sizing-report.html) · [Sizing inputs](examples/performance/sizing-search.json) · [Whole-contract search](docs/portfolio-sizing.md#optimize-a-whole-contract-portfolio) · [Capital-step benchmark](docs/portfolio-sizing.md#construct-an-equal-target-futures-portfolio)
 
 ## Create a report with an AI agent
 
-Copy this prompt into an agent that can read your files and run commands. Replace the bracketed fields with your project and output locations.
+Copy the prompt into an agent that can read your files and run commands. Replace the bracketed fields with your paths.
 
 ```text
-Build an offline, interactive Performance Atlas report from [my project folder
-or attached results]. Save it in [output folder, default results/performance-atlas/
-inside my project].
+Build an interactive Performance Atlas report from [project folder or saved
+results]. Save it to [output folder, default results/performance-atlas/].
 
-1. For each new build or rebuild, resolve the current main
-   revision from GitHub once, even from main, an installed skill or a project pin.
-   If this operation already has that pin, continue with it. Otherwise, download
-   the standalone launcher and resolve the release.
+1. Resolve one release for this build.
    curl -fsSL https://raw.githubusercontent.com/nishantpatel9999/performance-atlas-dashboard/refs/heads/main/scripts/atlas_release.py -o atlas_release.py
    python atlas_release.py resolve
-   Use the returned immutable skill_url for SKILL.md below. Use the 40-character
-   revision for FULL_SHA and the following upstream references. Keep private inputs
-   local when fetching public release files. If lookup fails,
-   report that latest is unverified. Use a historical pin only if I request reproduction.
-   Read CLAUDE.md, .agents/skills/performance-atlas-report/SKILL.md,
-   docs/performance.md, docs/report-coverage.md and docs/portfolio-sizing.md.
-   Use the data-check, analyze-backtest, strategy-report and portfolio-manager skills under
-   .claude/skills/ as read-only references. For projects built with this research
-   pipeline, use vault/README.md to locate saved trials, reviews and stress tests.
 
-2. Follow docs/research-to-report.md to verify the portfolio identity, dated weights, frozen rules, trial history and exact approved test.
-   Identify the markets, dates, funding, cash flows, currencies, trading
-   sessions, sampling frequency and costs. Label live, paper and backtest
-   results. Distinguish training, validation and published out-of-sample
-   results. Keep unopened tests sealed. Use actual portfolio equity or
-   reconciled member contributions. If inputs are missing, show what you can
-   verify and name the exact files or columns needed.
+   Use the returned 40-character revision as FULL_SHA. Read the immutable
+   skill_url and these files at that same GitHub revision:
+   docs/performance.md, docs/report-coverage.md, docs/research-to-report.md,
+   and docs/portfolio-sizing.md. Start a new lookup for each separate build.
+   If lookup fails, report that the latest release is unverified. Use a
+   historical pin only if I ask to reproduce an earlier report.
 
-3. For each strategy and portfolio, show equity, total return, compound annual
-   growth rate (CAGR), mean return of complete calendar years, signed monthly
-   percentage returns, drawdown depth and recovery. Plot six-month rolling
-   maximum drawdown and rolling Sharpe, Sortino, Calmar and volatility. Include
-   win rate, expectancy, profit factor, costs, compatible benchmark comparisons
-   and a strategy correlation matrix with matched observation counts.
+2. Verify the inputs.
+   Identify every portfolio, member, benchmark, date range, account currency,
+   funding flow, session clock, sampling frequency, and cost basis.
+   Distinguish live, paper, and backtest records. Label training, validation,
+   and out-of-sample dates. Keep unopened tests sealed.
+   Use actual portfolio equity or reconcile the member contributions.
+   For native research runs, also read CLAUDE.md and vault/README.md.
+   Use the pinned engine with my project's data root and saved runs.
+   Follow the data-check, analyze-backtest, strategy-report, and
+   portfolio-manager procedures when applicable.
+   List the specific missing files or columns and show only supported results.
 
-4. For futures contract portfolios, state the funding model, capital step per
-   contract and margin evidence. Use siloed or pooled funding with documented
-   stress margins, drawdown reserves and utilization ceilings. Preserve the
-   hard limits and document any tighter operating limits.
+3. Apply the portfolio sizing rules.
+   Check the full history against the 20% portfolio drawdown, 75% required
+   margin/equity, and $300,000 gross external deposit limits. Count opening
+   cash and positive external deposits. Do not credit withdrawals against
+   the cap. Apply tighter limits. Verify broker and regulatory requirements.
+   Mark missing intraday, broker, or funding coverage unverified.
 
-   For an explicitly requested capital-step budget benchmark, freeze the included
-   IDs, total sizing budget and funding model. Give each member 1/N of the target. Use its own
-   capital per permitted order, rounding rule and order limit. Show target and
-   achieved dollars, whole contracts, achieved shares and percentage-point drift.
-   Label fractional paper comparisons and explicit one-order exceptions.
-   Replay concurrent margin, shared cash, drawdown reserve and same-time utilization.
-   State the objective and limits for a search, or identify a fixed rule.
-   Use the pinned equal-target gate for supported fixed-size constructions.
-   Verify the saved evidence.equalTarget against the gate or the dated account replay.
-   Keep blocked candidates and missing evidence visible. Never infer the deposit
-   from the most expensive contract or assume utilization reaches its ceiling.
+   For an equal-weight request, run sizing-search with equal_capital. Use
+   maximize_assigned_equity by default. Use maximize_mean_utilization when
+   I explicitly request margin optimization. Split funded capital equally
+   after the reserve. Fit each strategy's permitted whole orders to its
+   allowance. Keep the unused cash with that strategy.
+   Use equal_equity, risk, drawdown, or capital-step methods only when I
+   name that basis. Use the equal-target gate for an explicitly requested
+   capital-step benchmark. Record the budget, order rules, target and achieved
+   shares, and percentage-point drift. Label fractional paper comparisons and
+   any one-order exception. Reconcile saved evidence.equalTarget with the gate.
 
-   Apply the 20% portfolio drawdown, 75% margin/equity and USD $300,000 gross
-   external deposit limits to every portfolio, including opening funding. Use
-   tighter effective limits. Withdrawals leave deposit headroom unchanged.
-   Trading gains may raise equity above that amount. Mark missing intraday or
-   broker coverage unverified and withhold the full pass.
-   When I say “build an equal-weight portfolio”, run sizing-search. Use
-   equal_capital and maximize_assigned_equity by default. An omitted basis
-   or equal_weight selects equal_capital. An omitted objective in that mode
-   selects maximize_assigned_equity. Use maximize_mean_utilization only
-   when I explicitly ask to optimize margin use.
-   Reserve common cash, split funded starting capital equally, and fit sourced
-   deployment costs to each allowance. Keep unused cash with each strategy.
-   Use equal_equity only for explicitly equal deployed equity and name other
-   methods only when requested. Keep the mandate when evidence is missing.
+   Record pooled or separate funding, dated margin, stress cases, drawdown
+   reserves, contract data, sizing basis, objective, limits, candidate coverage,
+   and result status. Source each order minimum, increment,
+   limit, and cash amount per unit. Show target weights and achieved weights,
+   funded and deployed dollars, idle cash, and configured and observed
+   quantities. Report a single permitted mix as fixed-only.
+   Preserve a comparable baseline and record blocked candidates. Replay frozen
+   quantities on a later ledger when available. Use sizingSearchFile and an
+   explicit periodsPerYear in the report configuration. Add sizingHoldoutFile
+   for the later ledger. Use maxRiskBps only for a separate volatility limit.
 
-   Retain the fixed sizing rule as a comparison when available.
-   Follow the sizing-search method in docs/portfolio-sizing.md. Name the equality
-   basis, its denominator, and every binding limit. Source each member's
-   deployment equity per unit. Check per-security broker and statutory requirements.
-   Keep standalone risk and drawdown separate from their combined portfolio measures.
-   Supply the original input in sizingSearchFile and set periodsPerYear explicitly.
-   Add sizingHoldoutFile on that series for a later ledger. Show the search outcome,
-   its coverage and the frozen quantities' performance and breaches on held-out dates.
-   Source each member's minimum order, increment and cap. Search all permitted
-   sizes through affordability. Label a single permitted mix fixed-only. Omit
-   maxRiskBps unless a separate volatility cap is specified. Use the established
-   hard limits without asking for them again. Report the CLI status on failure.
-
-   For capital and contracts, show the portfolio funding model, dated deposits
-   and marked equity, each member's sizing budget and configured quantity, and
-   observed open contracts at matching timestamps. Use the portfolio overview
-   as the reader's entry point. Report missing evidence and include units and dates.
-
-5. Put all Metric Explorer charts on one page with one window selector. Use a
-   logarithmic count axis for skewed histograms and retain the raw counts.
-   Include hover definitions and system, light and dark themes. Where records
-   permit, chart daily active strategies and overlay intraday and overnight
-   margin in USD. Let me zoom and select a date to see active strategies and
-   contracts. At a spike, name contributors supported by that timestamp.
-   Label broker measurements, dated estimates and later-rate scenarios.
-   Show gaps for missing observations.
-
-6. Run these commands using my project's paths and IDs. Project-relative paths work.
-   For native research-pipeline runs, use the pinned engine with my actual project's data root.
-   Use Python 3.12+, Node.js, and Playwright with Chromium for verification.
+4. Build the report.
    python atlas_release.py --revision FULL_SHA build --config CONFIG --output HTML
 
-   Independently check ending equity and maximum drawdown against my ledgers.
-   Calculate monthly returns from those ledgers. Write a CSV with columns
-   series_id,month,return_fraction for every strategy and portfolio.
-   python atlas_release.py --revision FULL_SHA verify-calendar --html HTML --expected CSV --receipt RECEIPT
+   Include all portfolios in one selector. Show strategy and portfolio equity,
+   returns, CAGR, mean return across complete calendar years, signed monthly
+   and yearly returns, drawdown and recovery, six-month rolling drawdown,
+   rolling Sharpe, Sortino, Calmar and volatility, trade win rate, expectancy,
+   profit factor and costs, compatible benchmarks, and correlations with
+   matched observation counts.
+   Keep a shared window selector in Metric Explorer and preserve raw histogram
+   counts. Include light and dark themes and definitions for technical terms.
+   Show daily strategy activity, intraday and overnight margin where available,
+   and an Overview chart with separate utilization and account-equity axes.
+   Let readers zoom and inspect contributors at recorded timestamps.
+   Label broker records, dated estimates, and later-rate scenarios separately.
+   Show gaps in the source data.
 
-   Generate and verify a distinct evidence FILE for each strategy and portfolio ID.
+5. Verify the HTML and deliver it.
+   Check ending equity and maximum drawdown against source ledgers. Compute
+   monthly returns independently for every strategy and portfolio. Save a CSV
+   with columns series_id,month,return_fraction.
+
+   python atlas_release.py --revision FULL_SHA verify-calendar --html HTML --expected CSV --receipt RECEIPT
    python atlas_release.py --revision FULL_SHA evidence --html HTML --series ID --out FILE
    python atlas_release.py --revision FULL_SHA evidence --html HTML --series ID --check FILE
 
-   For large reports, this optional command reuses one verified snapshot for all strategies and checks.
-   python atlas_release.py --revision FULL_SHA batch STEPS.json
-   Supply a local JSON array of argument lists. Each starts with "build", "verify-calendar", "evidence" or "equal-target".
-
-Open the finished HTML. Select every portfolio in the same Portfolio dropdown.
-Check its equity, members and available evidence against my records. Repeat
-this check at the website address if hosted, including at phone width.
-Test date filters, chart drill-down and data export.
-Check the Build details footer against provenance.report_build in the evidence.
-Deliver the report, evidence files, full SHA, version, build time, rebuild command and a short summary of
-findings and data gaps. Make the first screen useful to a retail client. Verify chart selection,
-zoom, monthly results, and displayed currency or percentage values on a phone and desktop.
-When my connected Tailscale host has private Serve configured, serve the HTML on its project
-route and give me the verified HTTPS link. Keep the underlying inputs local. If private
-delivery is unavailable, give me the local HTML and explain why.
+   Use Python 3.12+, Node.js, and Playwright with Chromium for verification.
+   Use a separate evidence file for every ID. Test selectors, date filters,
+   chart zoom and drill-down, values, units, and export on phone and desktop.
+   Compare Build details with provenance.report_build in the evidence.
+   Return the HTML, evidence files, version, full SHA, UTC build time,
+   rebuild command, and a short summary of results and data gaps.
+   If private Tailscale Serve is configured and available, verify the hosted
+   report on the project's private route and give me its HTTPS link. If private
+   hosting is unavailable, return the local HTML and explain why. Keep private
+   inputs local and share the report only with the requested recipients.
 ```
 
-**Report version.** `YYYY.MM.DD+<first 12 SHA>` uses the UTC committer date and needs no tag or manual bump. **Build details** records the release and the UTC report build time. The input records supply the data dates. A legacy report without build identity has an unknown release. Saved HTML stays readable offline.
+Use Node.js and Playwright with Chromium for browser verification. For larger reports, [batch multiple operations against one pinned release](docs/performance.md#report-build-identity).
 
-## Open the example
+## Repository and guides
 
-Open the [rendered demo](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) or save the [standalone HTML](https://raw.githubusercontent.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) to read it offline. On the first visit, select **Open the page** on the preview service. Open Build details to see the source version and UTC build date. The charts, settings and data are in that file. To build a fresh copy, use Python 3.12 or later and the FULL_SHA resolved in step 1.
+| Path | What it contains |
+| --- | --- |
+| [`lab/`](lab/) and [`strategies/`](strategies/) | The Python backtester, analysis, sizing, report builder, and strategy examples. |
+| [`vault/`](vault/) and [`case-studies/`](case-studies/) | Research notes, operating policies, and worked examples. |
+| [`.claude/`](.claude/) and [`.agents/skills/`](.agents/skills/) | Research roles and procedures, plus the report-building skill for coding agents. |
+| [`data/`](data/) | Download scripts for market data. |
+| [`examples/performance/`](examples/performance/) | Synthetic reports, input records, and evidence examples. |
+| [`scripts/atlas_release.py`](scripts/atlas_release.py) | Resolves, verifies, and runs a pinned release. |
 
-```sh
-python atlas_release.py --revision FULL_SHA build --demo --output results/performance/report.html
-```
+[Reporting guide](docs/performance.md) · [Portfolio sizing](docs/portfolio-sizing.md) · [Report evidence](docs/report-coverage.md) · [Research evidence](docs/research-evidence.md)
 
-The demo contains four synthetic strategy histories, their funded portfolio and a synthetic benchmark. Open **Activity and margin** to inspect strategy counts and modeled overnight capital for each session. Open **Comparisons** on a strategy to inspect its return correlations with peers. Hover or tap an underlined term for its definition, or search **Glossary**. The appearance menu follows your system by default and also offers **Light** and **Dark**. Each shareable HTML file includes its underlying observations, trade records and source metadata.
-
-## Use your own results
-
-1. Copy the example manifest, its CSV, and the optional [overnight activity example](examples/performance/overnight.json). Give each strategy, portfolio and benchmark a unique ID. Remove the `activityFile` entry to use only equity histories.
-2. Supply a performance history, currency, return sampling interval and periods per year for each series. A portfolio accepts the actual portfolio equity or its dated net P&L stream.
-3. Use the FULL_SHA from step 1 of the agent prompt to build the report. Open the HTML file in a browser.
-
-```sh
-python atlas_release.py --revision FULL_SHA build --config examples/performance/report.json --output results/my-report.html
-```
-
-The portable builder uses the Python standard library. The native research-pipeline adapters use the research environment. Both routes produce the same interface. The report also accepts optional benchmark, trade, cost, exposure and custom metric data. [Inputs, native commands and calculation methods](docs/performance.md)
-
-## Documentation map
-
-- [Reporting guide](docs/performance.md): inputs, views, calculation methods, activity and margin, native pipeline runs.
-- [Report evidence and coverage](docs/report-coverage.md): evidence files, verification commands, acceptance checks.
-- [Portfolio capital and contract sizing](docs/portfolio-sizing.md): capital steps, funding models, margin stress, deleveraging, sizing evidence.
-- [Vault README](vault/README.md): the research vault and its folders.
-- [CLAUDE.md](CLAUDE.md): the research seats, the pipeline and the house rules.
-- [Case studies](case-studies/README.md): complete worked examples.
+AI coding assistant: **Kiro, Kiro Crew** (LLM: **Opus 5.5**).
