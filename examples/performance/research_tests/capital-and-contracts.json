@@ -872,7 +872,7 @@
       {
         "role": "standalone report",
         "file": "capital-and-contracts.html",
-        "sha256": "550353747662399df46e31aefcdb72c3a3a1d555a17ff5d2662e6d6fb41563d8"
+        "sha256": "611d8f11d77b6f4e5df16dbc8271b767d1edb31ab56863af7a0636caae2ae8fc"
       },
       {
         "role": "canonical embedded JSON",
@@ -899,12 +899,12 @@
       "skill": "performance-atlas-report",
       "repository": "nishantpatel9999/performance-atlas-dashboard",
       "channel": "main",
-      "version": "2026.11.28+075560341638",
-      "revision": "0755603416389a5742006aa762d549c4eb96b5b0",
-      "revision_utc": "2026-11-28T16:57:26Z",
-      "built_utc": "2026-11-28T16:57:26Z"
+      "version": "2026.11.28+22ce2d64a67f",
+      "revision": "22ce2d64a67f716f29187f93accc97ca7254ad4a",
+      "revision_utc": "2026-11-28T17:01:43Z",
+      "built_utc": "2026-11-28T17:01:43Z"
     },
-    "run_command": "python atlas_release.py --revision 0755603416389a5742006aa762d549c4eb96b5b0 evidence --html capital-and-contracts.html --series two-sleeve-book",
+    "run_command": "python atlas_release.py --revision 22ce2d64a67f716f29187f93accc97ca7254ad4a evidence --html capital-and-contracts.html --series two-sleeve-book",
     "command_directory": "Report directory with the standalone atlas_release.py launcher."
   }
 }
