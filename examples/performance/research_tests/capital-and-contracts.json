@@ -928,7 +928,7 @@
       {
         "role": "standalone report",
         "file": "capital-and-contracts.html",
-        "sha256": "3be177ddea431e3787bccc30eb352f825444fe8fb94105a0a969210b8b472dca"
+        "sha256": "df40e55e9a7ee85235dd3d4d98a667d8c6bdbb47c31e295fc99ae240f1541ccd"
       },
       {
         "role": "canonical embedded JSON",
@@ -937,16 +937,17 @@
       }
     ],
     "code_version": {
-      "theme.js": "621af9ee06d7f82fc2647e1677c6cf27923bb12258fb9b5df23dbc41e78d67fd",
-      "portfolio-policy.js": "5b6fa08aa70d66adc63ee6097c207d86f0869be871171b75a4edc3b96ee12f9b",
+      "theme.js": "ae744a68b62df4851d6afef45039a97d92a1ac79ebf397dce5c6fd7b597b543d",
+      "portfolio-policy.js": "383f409522c9e8a8b741f9b4c8b661c10049e6eb6361f3dee54b0233f456ce06",
       "overview-stats.js": "5dd3bd7c268431e7ac56e3ec37aac9fdeb76bdc04dfbe41607e186cebf5cfd0c",
       "metrics.js": "c3f7ebd204ce976ade6d074c32bd2a837031cef937b0c1cdb9d0712a635cbe0c",
       "details.js": "427f76ab5da72fd8608041d0a7d756faf465acde1296db7e3b5026fb667cd879",
-      "charts.js": "b60fc86fe0e6414ad3654f7fc868b7dd69b3a33220b016bae81dd0989162e9ff",
+      "charts.js": "2b1732f88741d57fea52bf458fe28f602863b2ab1771f4423c60b0e96a39e2ae",
       "glossary.js": "03c701f08e09bb2a0a3a6e5d01d4af777ac90a466f598307e0e95f93f8ce94d7",
       "source-findings.js": "d7303f19708a3fb3add70bb468d5d5e15e0cac6f69b275fa1624c1ed0fb813b1",
       "allocation.js": "381582992b2b6c544b1d26faae950ba3fdfc5ff98a54143e436403c8bdf74c40",
-      "app.js": "f82c04a99ce1df7dcb575e414765609e6b2c4dfd2a77c257ae116f81df038b7d",
+      "report-finder.js": "a4d26c45d8f1c76d21d10e8c8b4358c0f371d569ba17d21c1f50e94b7f4f2cdd",
+      "app.js": "d1b97f83890f2d796804cc34dc855408eb42280646e4c5a1e11d8cb4b5b7535c",
       "evidence.py": "77ecd7c7ebe963bf91ae7cdbf90279810f4c7404b9aa5f859a96e625230098a4",
       "inputs.py": "94657edaff4ecb7050f90551d345b03c533ef6f924bde5ec42dfd46194b2bbba",
       "activity.py": "0a65b8fa48fbccc2b866b88a503dcce6fec1f350331613fe75cf87769c5122fa"
@@ -956,12 +957,12 @@
       "skill": "performance-atlas-report",
       "repository": "nishantpatel9999/performance-atlas-dashboard",
       "channel": "main",
-      "version": "2026.11.28+eb4c46c07308",
-      "revision": "eb4c46c07308bf102480f562814fce6c25858542",
-      "revision_utc": "2026-11-28T17:43:35Z",
-      "built_utc": "2026-11-28T17:43:35Z"
+      "version": "2026.11.28+e2c78a20bfe2",
+      "revision": "e2c78a20bfe2d73954f41eed152e2b469becaafa",
+      "revision_utc": "2026-11-28T20:53:51Z",
+      "built_utc": "2026-11-28T20:53:51Z"
     },
-    "run_command": "python atlas_release.py --revision eb4c46c07308bf102480f562814fce6c25858542 evidence --html capital-and-contracts.html --series two-sleeve-book",
+    "run_command": "python atlas_release.py --revision e2c78a20bfe2d73954f41eed152e2b469becaafa evidence --html capital-and-contracts.html --series two-sleeve-book",
     "command_directory": "Report directory with the standalone atlas_release.py launcher."
   }
 }

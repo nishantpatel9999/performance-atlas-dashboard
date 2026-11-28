@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>Performance Atlas Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%227%22%20fill%3D%22%2318263c%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fffaf0%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2220%22%20stroke-width%3D%221.6%22%20%2F%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2224%22%20rx%3D%2210%22%20ry%3D%2220%22%20stroke-width%3D%221%22%20%2F%3E%3Cpath%20d%3D%22M5%2019h38M5%2029h38M24%204v40%22%20stroke-width%3D%221%22%20%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22m33%2010-6%2017-12%2011%206-17Z%22%20fill%3D%22%2318263c%22%20stroke%3D%22%23fffaf0%22%20stroke-width%3D%221.6%22%20%2F%3E%3Cpath%20d%3D%22m33%2010-9%2014-3-3Z%22%20fill%3D%22%23fffaf0%22%20%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%221.8%22%20fill%3D%22%23adc4ff%22%20%2F%3E%3C%2Fsvg%3E" />
+    <meta name="theme-color" content="#18263c" />
     <script>
 /* Apply the stored preference before painting the report. */
 (() => {
@@ -22,6 +24,8 @@
   function apply() {
     const theme = mode === "auto" ? (system.matches ? "dark" : "light") : mode;
     document.documentElement.dataset.theme = theme;
+    const chrome = document.querySelector('meta[name="theme-color"]');
+    if (chrome) chrome.content = theme === "dark" ? "#101d30" : "#18263c";
     const menu = document.getElementById("report-theme");
     if (menu) menu.value = mode;
     window.dispatchEvent(
@@ -38,6 +42,35 @@
     apply();
   });
   document.addEventListener("DOMContentLoaded", () => {
+    const nav = document.getElementById("navigation");
+    const masthead = document.querySelector(".topbar");
+    const sidebar = document.getElementById("sidebar");
+    const scrim = document.getElementById("scrim");
+    if (nav && masthead && sidebar && scrim) {
+      // Keep the same route buttons. The open phone drawer lives outside the inert frame.
+      const compact = window.matchMedia("(max-width: 760px)");
+      function placeNavigation() {
+        if (compact.matches) scrim.before(sidebar);
+        else masthead.after(sidebar);
+      }
+      compact.addEventListener("change", placeNavigation);
+      placeNavigation();
+
+      // Keep URL changes and keyboard navigation visible in the scrollable band.
+      function revealRoute() {
+        const active = nav.querySelector('[aria-current="page"]');
+        if (!active || nav.scrollWidth <= nav.clientWidth) return;
+        const item = active.getBoundingClientRect();
+        const band = nav.getBoundingClientRect();
+        if (item.left < band.left) nav.scrollLeft += item.left - band.left - 4;
+        else if (item.right > band.right) nav.scrollLeft += item.right - band.right + 4;
+      }
+      new MutationObserver(revealRoute).observe(nav, {
+        attributes: true, attributeFilter: ["aria-current", "hidden"], subtree: true,
+      });
+      new ResizeObserver(revealRoute).observe(nav);
+      revealRoute();
+    }
     const menu = document.getElementById("report-theme");
     menu.value = mode;
     menu.addEventListener("change", () => {
@@ -62,35 +95,35 @@
 </style>
 <style>:root {
   color-scheme: light;
-  --signal: #f2ce81;
-  --paper: #f6f5f2;
-  --panel: #ffffff;
-  --ink: #202838;
-  --muted: #4e596b;
-  --soft: #606b79;
-  --line: #d6d9de;
-  --faint: #eff1f5;
-  --brand: #225ca6;
-  --brand-soft: #e6effc;
-  --gain: #00735f;
-  --gold: #965700;
-  --loss: #ad4039;
-  --loss-soft: #fcecea;
+  --signal: #adc4ff;
+  --paper: #f5f2ea;
+  --panel: #fffdf7;
+  --ink: #172437;
+  --muted: #475465;
+  --soft: #596372;
+  --line: #d5d2c8;
+  --faint: #efede5;
+  --brand: #344eaa;
+  --brand-soft: #e6eafa;
+  --gain: #00685d;
+  --gold: #825309;
+  --loss: #a93f36;
+  --loss-soft: #fae8e2;
   --activity: #006f80;
   --overnight: #80600b;
   --margin: #7546ab;
   --intraday: #ad501c;
-  --grid: #dce3ed;
-  --action: #2c4068;
+  --grid: #d9d7d0;
+  --action: #354cac;
   --action-text: #ffffff;
-  --action-hover: #172f5d;
-  --focus: #386dcc;
-  --rail: #222a3c;
-  --rail-text: #f3f6fb;
-  --rail-sub: #cbd1de;
-  --rail-active: #39445c;
-  --rail-hover: #303a50;
-  --rail-line: #40516a;
+  --action-hover: #253882;
+  --focus: #496cda;
+  --rail: #18263c;
+  --rail-text: #fffcf2;
+  --rail-sub: #c8d2e2;
+  --rail-active: #304578;
+  --rail-hover: #243652;
+  --rail-line: #43536a;
   --rail-icon: var(--signal);
   --serif: "Iowan Old Style", "Baskerville", "Georgia", serif;
   --sans:
@@ -1475,29 +1508,29 @@ dialog select {
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #131720;
-  --panel: #1f2532;
-  --ink: #f1f2f6;
-  --muted: #c0c7d5;
-  --soft: #aeb7c7;
-  --line: #3a4253;
-  --faint: #252e40;
-  --brand: #8dbbff;
-  --brand-soft: #293e60;
-  --gain: #6cddc1;
-  --gold: #f4c476;
-  --loss: #ff9e94;
-  --loss-soft: #432f35;
+  --paper: #101923;
+  --panel: #192531;
+  --ink: #f4eee2;
+  --muted: #bec7d3;
+  --soft: #a8b5c5;
+  --line: #394957;
+  --faint: #21303f;
+  --brand: #a3b5ff;
+  --brand-soft: #2c395e;
+  --gain: #75dbbd;
+  --gold: #efc38a;
+  --loss: #ffab96;
+  --loss-soft: #482e30;
   --activity: #5ed5df;
   --overnight: #f2cb71;
   --margin: #c0a0ff;
   --intraday: #ffab79;
-  --grid: #354255;
-  --action: #a9caff;
-  --action-text: #152944;
-  --action-hover: #c6dbff;
-  --focus: #9bcaff;
-  --rail: #191f2d;
+  --grid: #394955;
+  --action: #aabaff;
+  --action-text: #13223d;
+  --action-hover: #c8d2ff;
+  --focus: #b4c8ff;
+  --rail: #101d30;
 }
 @media print {
   .rail,
@@ -2174,6 +2207,372 @@ h1 { font-size: clamp(35px, 3.55vw, 56px); letter-spacing: -.05em; }
 }
 .session-digest p { margin: .45rem 0; font-variant-numeric: tabular-nums; }
 .session-samples time { white-space: normal; }
+
+/* Report masthead, route index and two-page overview spread. */
+:root {
+  --gutter: clamp(18px, 4.4vw, 80px);
+  --rule: color-mix(in srgb, var(--ink) 36%, var(--line));
+  --folio: #203658;
+  --folio-text: #fff9ec;
+  --folio-sub: #d4dbe8;
+  --folio-gain: #a1efd2;
+  --folio-loss: #ffb6a3;
+}
+:root[data-theme="dark"] { --folio: #24385d; }
+.frame { margin: 0; }
+.topbar {
+  height: auto;
+  min-height: 72px;
+  padding: 10px max(var(--gutter), calc((100vw - 1500px) / 2));
+  background: var(--rail);
+  color: var(--rail-text);
+  border: 0;
+}
+.topbar .brand {
+  margin: 0;
+  gap: 9px;
+  color: var(--rail-text);
+  white-space: nowrap;
+}
+.brand-mark { color: var(--rail-text); width: 36px; height: 36px; }
+.brand span, .brand strong {
+  font: 500 clamp(22px, 2.1vw, 34px)/1 var(--serif);
+  letter-spacing: -.045em;
+}
+.brand strong { font-style: italic; }
+.topbar .breadcrumbs { gap: clamp(12px, 1.8vw, 32px); }
+.mast-source {
+  min-width: 0;
+  border-inline-start: 1px solid var(--rail-line);
+  padding-inline-start: clamp(12px, 1.8vw, 32px);
+}
+#breadcrumb, #dataset-count {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#breadcrumb { color: var(--rail-text); font-size: 13px; }
+#dataset-count { color: var(--rail-sub); font: 500 11px/1.5 var(--sans); }
+.topbar .actions { gap: 5px; }
+.topbar :is(.quiet-button, .theme-picker, .mobile-menu) { color: var(--rail-text); }
+.topbar .theme-picker select {
+  border-radius: 3px; background: var(--rail); color: var(--rail-text); border-color: var(--rail-line);
+}
+.topbar :is(.quiet-button, .mobile-menu):hover { background: var(--rail-hover); }
+.topbar .export-button { background: var(--rail-text); color: var(--rail); border-radius: 3px; }
+.topbar .export-button:hover { background: var(--signal); }
+.topbar :focus-visible, .rail :focus-visible { outline-color: var(--signal); }
+main { max-width: calc(1500px + 2 * var(--gutter)); padding: clamp(22px, 2.6vw, 40px) var(--gutter) 22px; }
+.heading-row { align-items: flex-end; }
+.heading-row > div { min-width: 0; }
+.heading-row h1 {
+  font: 500 clamp(35px, 3.75vw, 64px)/1.02 var(--serif);
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+#range-summary { margin-top: 7px; font: 500 12px/1.5 var(--sans); font-variant-numeric: tabular-nums; }
+.filterbar { border-block-color: var(--rule) var(--line); }
+.scope, .ranges, .segmented, .series-picker-trigger { border-radius: 3px; }
+.ranges button[aria-pressed="true"] { color: var(--brand); box-shadow: inset 0 -2px var(--brand); }
+.panel h2, .section-title h2 {
+  font: 500 clamp(20px, 1.7vw, 29px)/1.18 var(--serif);
+  letter-spacing: -.035em;
+}
+#view .panel, #report-notes {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0;
+}
+#view .panel:not(.standalone) { margin: 0; }
+#view .overview-stat { border: 0; border-radius: 0; border-top: 1px solid var(--line); background: transparent; }
+#view .overview-stat-grid { padding-inline: 0; column-gap: 1.5rem; }
+#view .grid-two, #view .grid-three { column-gap: clamp(16px, 2.4vw, 40px); }
+#report-notes { border-bottom: 1px solid var(--line); }
+#view .table-wrap th { background: var(--faint); }
+#view .table-wrap tbody tr:hover { background: var(--brand-soft); }
+footer { border-top: 3px double var(--rule); }
+
+/* Total return and its curve share a spread. The lower strip carries the readings. */
+#view .overview-hero {
+  grid-template: "total curve" minmax(0, auto) "supporting supporting" auto / minmax(0, .9fr) minmax(0, 2fr);
+  gap: 0;
+  border-block: 2px solid var(--ink);
+  background: var(--panel);
+  margin-block-end: clamp(20px, 2.2vw, 36px);
+}
+#view .overview-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  padding: clamp(20px, 2.6vw, 44px);
+  border: 0;
+  border-radius: 0;
+  color: var(--folio-text);
+  background-color: var(--folio);
+  background-image: repeating-radial-gradient(ellipse at 100% 110%, transparent 0 18px, #cadbff13 19px, transparent 20px 31px);
+}
+.overview-total .kpi { max-width: 100%; }
+#view .overview-total .kpi { display: block; border: 0; padding: 0; }
+#view .overview-total .kpi-label { color: var(--folio-text); font-size: 14px; }
+#view .overview-total .kpi-value {
+  margin: 8px 0;
+  font: 500 clamp(40px, 4.65vw, 82px)/1.04 var(--serif);
+  letter-spacing: -.045em;
+  color: var(--folio-text);
+}
+#view .overview-total .kpi-value.positive { color: var(--folio-gain); }
+#view .overview-total .kpi-value.negative { color: var(--folio-loss); }
+#view .overview-total .kpi-foot { display: block; color: var(--folio-sub); }
+#view .overview-total .small-button {
+  margin: 0;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--folio-sub);
+  color: var(--folio-text);
+  background: transparent;
+}
+#view .overview-total :focus-visible { outline-color: var(--signal); }
+#view .overview-hero > .panel { padding: clamp(16px, 2vw, 32px); border: 0; }
+#view .overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 0;
+  background: var(--panel);
+}
+#view .overview-metrics .kpi {
+  display: block;
+  padding: 14px clamp(12px, 2vw, 32px);
+  border: 0;
+}
+#view .overview-metrics .kpi + .kpi { border-left: 1px solid var(--line); }
+#view .overview-metrics .kpi-value {
+  margin: 4px 0 0;
+  font: 500 clamp(24px, 2.25vw, 39px)/1.1 var(--serif);
+  letter-spacing: -.035em;
+}
+.kpi-value, .chart-reading strong, .metric-list dd { font-variant-numeric: lining-nums tabular-nums; }
+
+@media screen and (min-width: 761px) {
+  #sidebar {
+    position: static;
+    display: block;
+    width: 100%;
+    padding: 0 max(var(--gutter), calc((100vw - 1500px) / 2));
+    border-bottom: 1px solid var(--rule);
+    overflow: visible;
+    background: var(--panel);
+    color: var(--ink);
+  }
+  .drawer-heading, .rail-bottom { display: none; }
+  #navigation {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) var(--panel);
+  }
+  .nav-group {
+    flex: auto;
+    display: flex;
+    gap: 0;
+    padding: 0;
+    align-items: stretch;
+  }
+  .nav-group + .nav-group { border-inline-start: 1px solid var(--line); }
+  #sidebar .rail-label { display: none; color: var(--muted); }
+  #navigation .nav-link {
+    flex: 1 0 auto;
+    min-height: 46px;
+    width: auto;
+    padding: 0 clamp(8px, .7vw, 16px);
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: clamp(12px, .9vw, 14px);
+    white-space: nowrap;
+  }
+  #navigation .nav-link:hover { background: var(--faint); color: var(--ink); }
+  #navigation .nav-link[aria-current="page"] {
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 650;
+    box-shadow: inset 0 -3px var(--brand);
+  }
+  #navigation .nav-link .icon { width: 15px; height: 15px; color: currentColor; }
+  #navigation .nav-link:focus-visible { outline-color: var(--focus); outline-offset: -4px; }
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  #navigation .nav-link { padding-inline: 14px; }
+}
+@media (min-width: 611px) and (max-width: 1060px) {
+  .topbar :is(#open-glossary, #open-settings, #export) { width: 42px; height: 42px; padding: 0; }
+  .topbar :is(#open-glossary, #open-settings, #export) span { display: none; }
+}
+@media (max-width: 760px) {
+  .topbar { min-height: 52px; padding: 4px clamp(7px, 2.4vw, 16px); }
+  .topbar .brand, .mast-source { display: none; }
+  #open-navigation { width: auto; min-height: 44px; gap: 5px; padding: 0 4px; }
+  #open-navigation span { font: italic 23px/1 var(--serif); letter-spacing: -.04em; }
+  #sidebar { width: min(20rem, 88vw); padding-top: max(16px, env(safe-area-inset-top)); }
+  .drawer-heading {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--rail-line);
+    font: 500 25px/1 var(--serif);
+  }
+  #close-navigation { display: inline-flex; width: 44px; height: 44px; margin: 0; }
+  main { padding: 18px 14px; }
+  .heading-row { align-items: stretch; }
+  .drawer-heading + nav { padding-bottom: 18px; }
+  .rail-label { color: var(--rail-sub); }
+  #sidebar .rail-bottom { margin-top: auto; }
+  .range-control .ranges button { min-height: 40px; }
+}
+@media (max-width: 640px) {
+  #view .overview-hero { grid-template: "total" auto "curve" auto "supporting" auto / minmax(0, 1fr); }
+  #view .overview-total { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 16px; }
+  #view .overview-total .kpi-value { font-size: clamp(36px, 9vw, 52px); margin-block: 3px; }
+  #view .overview-total .small-button { flex: none; }
+  #view .overview-metrics .kpi { padding: 10px 8px; }
+  #view .overview-metrics .kpi-label { font-size: 11px; }
+  #view .overview-metrics .kpi-value { font-size: 23px; }
+}
+@media (max-width: 355px) {
+  .topbar .actions { gap: 2px; }
+  #open-navigation span { display: none; }
+}
+@media print {
+  .frame, main { margin: 0; padding: 0; }
+  #view .overview-hero { display: block; }
+}
+
+/* Plot marks and inspection controls */
+.chart svg text {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.chart .plot-grid {
+  stroke-dasharray: none;
+  stroke-opacity: .76;
+}
+.chart .plot-zero {
+  stroke: var(--soft);
+  stroke-opacity: .85;
+}
+.chart .time-notch { stroke: var(--line); }
+.chart .line-end, .chart .inspection-dot {
+  stroke: var(--panel);
+  stroke-width: 1.75px;
+}
+.chart .inspection-dot {
+  stroke-width: 2px;
+  filter: drop-shadow(0 0 1px var(--ink));
+}
+.chart .crosshair {
+  stroke: var(--ink);
+  stroke-dasharray: 2 3;
+}
+.chart .timeline-footer {
+  margin-top: .45rem;
+  border-top: 1px solid var(--line);
+  padding-top: .45rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem .8rem;
+}
+.chart .timeline-reading {
+  flex: 1 1 15rem;
+  margin: 0;
+  line-height: 1.5;
+}
+.chart .timeline-reading[data-inspecting] {
+  border-inline-start: 3px solid var(--brand);
+  padding-inline-start: .55rem;
+  color: var(--ink);
+}
+.chart .timeline-footer .chart-actions { gap: .25rem; }
+.chart .timeline-footer button {
+  min-width: 32px;
+  min-height: 32px;
+  font-weight: 600;
+}
+.chart .timeline-footer button[aria-pressed="true"] {
+  background: var(--brand-soft);
+}
+.chart .timeline-footer .chart-actions span {
+  overflow-wrap: anywhere;
+}
+.chart-tip {
+  border: 1px solid var(--line);
+  padding: .5rem .7rem;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  max-width: min(calc(100% - 4px), 19rem);
+  overflow-wrap: anywhere;
+}
+.chart-tip strong { margin-bottom: .15rem; }
+.chart svg .bar-axis-title, .chart .bar-domain {
+  font: 600 11px/1.4 var(--sans);
+  fill: var(--muted);
+  color: var(--muted);
+}
+.chart .bar-domain {
+  text-align: end;
+  overflow-wrap: anywhere;
+  margin: .1rem .15rem .4rem;
+}
+.chart .bar-target { cursor: pointer; }
+.chart .bar-column [data-bar-index] { fill-opacity: .74; }
+.chart .bar-cap { stroke-width: 1.8px; }
+.chart .bar-column:is(:hover, :focus-within) .bar-target,
+.chart .bar-column:has([data-selected]) .bar-target {
+  fill: var(--brand-soft);
+}
+.chart .bar-column:is(:hover, :focus-within) [data-bar-index],
+.chart .bar-column [data-selected] { fill-opacity: 1; }
+.chart .bar-column:focus-within .bar-target {
+  stroke: var(--focus);
+  stroke-width: 2px;
+}
+.heat[data-monthly-returns] { border-spacing: 3px 4px; }
+.heat[data-monthly-returns] thead th { color: var(--ink); font-size: 11px; }
+.heat[data-monthly-returns] .heat-value { font-size: 12px; font-weight: 650; }
+.heat[data-monthly-returns] small { font-size: 10px; font-weight: 450; }
+.heat[data-monthly-returns] td:not([data-return]) {
+  color: var(--muted);
+  background: repeating-linear-gradient(135deg, var(--panel) 0 4px, var(--faint) 4px 6px);
+}
+.heat[data-monthly-returns] button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--panel);
+}
+@media (pointer: coarse) {
+  .chart .timeline-footer button, .chart .count-scale {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+.chart .timeline-reading strong, .chart .timeline-reading span {
+  display: inline-block;
+  margin-inline-end: .45rem;
+}
+.chart .timeline-reading strong { color: var(--muted); font-size: 11px; }
+.chart .timeline-reading span { font-weight: 600; }
 </style>
 <style>.overview-stat-grid {
   display: grid;
@@ -2597,37 +2996,101 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
   .alloc-tile dd { max-width: 38vw; white-space: normal; overflow-wrap: anywhere; }
 }
 </style>
+<style>#report-find { gap: .4rem; }
+#report-find .icon { width: 18px; height: 18px; }
+@media(max-width:820px){ #report-find span {display:none} }
+#report-finder { padding: 0; width: min(34rem, calc(100% - 1.25rem)); max-height: 86dvh; background:var(--panel); color:var(--ink); }
+#report-finder[open] { display:flex; flex-direction:column; }
+.find-head {display:flex; align-items:center; justify-content:space-between; padding:1rem 1.25rem .25rem; gap:1rem}
+.find-head h2 { margin:0; font:500 1.55rem/1.15 var(--serif); }
+.find-field { padding:.4rem 1.25rem .75rem; }
+#report-finder input {width:100%; font-size:1rem; margin:0}
+.find-results { overflow:auto; overscroll-behavior:contain; padding:0 1.25rem .4rem; }
+.find-results h3 { font-size:.78rem; color:var(--muted); margin:.8rem 0 .2rem; }
+.find-results button { display:block; text-align:left; color:var(--ink); background:none; border:0; border-bottom:1px solid var(--line); padding:.65rem .25rem; width:100%; min-height:44px; }
+.find-results button:is(:hover,:focus-visible) { background:var(--faint); color:var(--brand); }
+#report-finder [role=status] { margin:0; border-top:1px solid var(--line); padding:.55rem 1.25rem; font-size:.8rem; color:var(--muted) }
+#view .portfolio-policy { background:var(--panel); padding:clamp(1rem,2vw,1.55rem); border:1px solid var(--line); margin:1rem 0; color:var(--ink); }
+.portfolio-policy header {display:flex;justify-content:space-between;align-items:start;gap:.6rem}
+.portfolio-policy header h2 {font-size:1.16rem}
+.portfolio-policy p,.limit-cell dd span {color:var(--muted)}
+.limit-status {font-size:.75rem; padding:.2rem .55rem; border:1px solid currentColor; border-radius:3px}
+[data-portfolio-policy] [data-state=failed] {--limit-color:var(--loss)}
+[data-portfolio-policy] [data-state=verified] {--limit-color:var(--gain)}
+[data-portfolio-policy] [data-state=unverified] {--limit-color:var(--muted)}
+.limit-status,.limit-cell summary {color:var(--limit-color)}
+.portfolio-policy dl {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:.9rem 0 0;gap:1.2rem}
+.limit-cell {min-width:0; padding-inline-end:.8rem}
+.limit-cell:not(:last-child){border-inline-end:1px solid var(--line)}
+.limit-cell dt {font-weight:600; font-size:.85rem}
+.limit-cell dd {margin:.3rem 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.limit-cell dd strong {font-size:1.2rem} .limit-cell dd span {font-size:.8rem}
+.limit-track {height:4px; background:var(--line); border-inline-end:2px solid var(--muted); margin:.5rem 0}
+.limit-track i {display:block;height:100%;background:var(--limit-color)}
+.limit-cell summary {font-size:.8rem;cursor:pointer;width:fit-content;padding:.24rem 0}
+.limit-cell details p {font-size:.82rem;line-height:1.5}
+@media(max-width:640px) {
+  .portfolio-policy dl {grid-template-columns:1fr;gap:.65rem}
+  .limit-cell:not(:last-child){border-inline-end:0;border-bottom:1px solid var(--line);padding-bottom:.6rem}
+  .limit-cell {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:.5rem;padding-inline-end:0}
+  .limit-cell dd {text-align:right;} .limit-cell dd strong,.limit-cell dd span{display:block}
+  .limit-cell .limit-track,.limit-cell details {grid-column:1/-1}
+}
+#view .reader-summary {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.35rem 1.3rem;
+  margin:1.15rem 0; padding:clamp(1rem,2.2vw,1.65rem); border:0;
+  border-inline-start:4px solid var(--brand); border-radius:0;
+  background:color-mix(in srgb,var(--brand) 7%,var(--panel)); overflow-wrap:anywhere;
+}
+.reader-summary .reader-scope { grid-column:1/-1; margin:0; color:var(--muted); font-family:var(--mono); font-size:.72rem; }
+.reader-summary .reader-observation { margin:0; font:500 clamp(1.22rem, 1.75vw, 1.68rem)/1.26 var(--serif); text-wrap:pretty; }
+.reader-summary .reader-disclosure { grid-column:1; margin:.1rem 0 0; max-width:90ch; font-size:.86rem; line-height:1.5; color:var(--muted); }
+.reader-summary .small-button { grid-column:2;grid-row:2/4; }
+@media(max-width:760px){
+  #view .reader-summary {display:block}
+  .reader-summary .reader-observation {margin:.4rem 0}
+  .reader-summary .small-button {margin-top:.6rem}
+}
+.limit-alert { width:fit-content; display:inline-flex; align-items:center; gap:.35rem; text-align:start; color:var(--loss); background:var(--loss-soft); border:1px solid color-mix(in srgb,var(--loss) 50%,var(--line)); border-radius:4px; font-size:.78rem; line-height:1.4; padding:.3rem .55rem; }
+.limit-alert .icon {flex:none; width:.85rem; height:.85rem}
+@media(max-width:820px) { #report-find {width:40px; min-width:40px; height:40px; padding:0;justify-content:center} }
+@media(max-width:760px) { #view .overview-total:has(.limit-alert) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem} #view .overview-total .limit-alert {grid-column:1/-1;grid-row:2;justify-self:start} }
+</style>
   </head>
   <body>
     <a href="#view" class="skip">Skip to report results</a>
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
+        <symbol id="i-atlas" viewBox="0 0 48 48">
+          <g fill="none" stroke="currentColor">
+            <circle cx="24" cy="24" r="20" stroke-width="1.6" />
+            <ellipse cx="24" cy="24" rx="10" ry="20" stroke-width="1" />
+            <path d="M5 19h38M5 29h38M24 4v40" stroke-width="1" />
+          </g>
+          <path d="m33 10-6 17-12 11 6-17Z" fill="var(--rail)" stroke="currentColor" stroke-width="1.6" />
+          <path d="m33 10-9 14-3-3Z" fill="currentColor" />
+          <circle cx="24" cy="24" r="1.8" fill="var(--signal)" />
+        </symbol>
         <symbol id="i-grid" viewBox="0 0 24 24">
-          <rect x="3" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="3" width="7" height="7" rx="1.5" />
-          <rect x="3" y="14" width="7" height="7" rx="1.5" />
-          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          <path d="M3.5 4.5h17v15h-17zM3.5 9.5h17M10 9.5v10" />
         </symbol>
         <symbol id="i-drawdown" viewBox="0 0 24 24">
-          <path d="M3 4v16h18M5 7l5 5 3-3 6 7m-4 0h4v-4" />
+          <path d="M3.5 4v16h17M6 7l5 5 3-2 6 7m-5-.5 5 .5-.5-5" />
         </symbol>
         <symbol id="i-wave" viewBox="0 0 24 24">
-          <path d="M2 14c3 0 3-8 6-8s4 13 7 13 4-10 7-10" />
+          <path d="M2 13h3c2 0 2-8 5-8s3 14 6 14 2-8 5-8h1" />
         </symbol>
         <symbol id="i-calendar" viewBox="0 0 24 24">
-          <rect x="3" y="5" width="18" height="16" rx="3" />
-          <path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3" />
+          <path d="M4 5.5h16v15H4zM4 10h16M8 3v5m8-5v5M7.5 14h2m3 0h2m-7 3h2" />
         </symbol>
         <symbol id="i-trades" viewBox="0 0 24 24">
-          <path d="M4 7h16m-4-4 4 4-4 4m4 6H4m4-4-4 4 4 4" />
+          <path d="M3 7h16l-4-4m4 4-4 4M21 17H5l4-4m-4 4 4 4" />
         </symbol>
         <symbol id="i-compare" viewBox="0 0 24 24">
-          <path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-8h4v8z" />
+          <path d="M3 20h18M5 17V9h3v8m3 0V4h3v13m3 0v-6h3v6" />
         </symbol>
         <symbol id="i-book" viewBox="0 0 24 24">
-          <path
-            d="M3 4c4-.7 6-.1 9 2 3-2.1 5-2.7 9-2v15c-4-.7-6-.1-9 2-3-2.1-5-2.7-9-2zm9 2v15"
-          />
+          <path d="M3.5 4.5C7 4 9.5 5 12 7c2.5-2 5-3 8.5-2.5v14c-3.5-.5-6 .5-8.5 2.5-2.5-2-5-3-8.5-2.5ZM12 7v14" />
         </symbol>
         <symbol id="i-portfolio" viewBox="0 0 24 24">
           <rect x="3" y="7" width="18" height="14" rx="3" />
@@ -2636,7 +3099,7 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
           />
         </symbol>
         <symbol id="i-strategy" viewBox="0 0 24 24">
-          <path d="M4 18l6-8 4 3 6-9m-5 0h5v5" />
+          <path d="M3 20h5v-5h5v-5h6V5m-5 0h5v5" />
         </symbol>
         <symbol id="i-settings" viewBox="0 0 24 24">
           <path d="M3 7h6m4 0h8M3 17h10m4 0h4" />
@@ -2653,49 +3116,16 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
           <path d="m6 9 6 6 6-6" />
         </symbol>
         <symbol id="i-menu" viewBox="0 0 24 24">
-          <path d="M3 6h18M3 12h18M3 18h18" />
+          <path d="M3 4.5h18v15H3zM9 4.5v15M5.5 8h1M5.5 11h1" />
         </symbol>
         <symbol id="i-close" viewBox="0 0 24 24">
           <path d="m6 6 12 12m0-12L6 18" />
         </symbol>
         <symbol id="i-layers" viewBox="0 0 24 24">
-          <path
-            d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 9 9 5 9-5"
-            transform="translate(0 -1) scale(1 .94)"
-          />
+          <path d="m3 8 9-5 9 5-9 5Zm0 5 9 5 9-5M3 17l9 5 9-5" />
         </symbol>
       </defs>
     </svg>
-    <aside id="sidebar" class="rail" aria-label="Report navigation">
-      <a class="brand" href="#overview" aria-label="Performance Atlas Dashboard overview">
-        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <rect x="0" y="0" width="40" height="40" rx="11" fill="var(--signal)" />
-          <g
-            fill="none"
-            stroke="#242b3c"
-            stroke-width="2.3"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="m7 26 10-16 4 6 3-4 9 14" />
-            <path d="m12 26 5-8 4 6 3-4 4 6" />
-          </g>
-        </svg>
-        <span>Performance<br /><strong>Atlas</strong></span>
-      </a>
-      <button type="button" id="close-navigation" class="small-button">Close menu</button>
-      <nav id="navigation" aria-label="Report pages"></nav>
-      <div class="rail-bottom">
-        <span class="rail-label">Report source</span>
-        <div class="rail-source">
-          <svg class="icon"><use href="#i-layers" /></svg>
-          <div>
-            <strong id="dataset-name">Report dataset</strong
-            ><small id="dataset-count"></small>
-          </div>
-        </div>
-      </div>
-    </aside>
     <button
       id="scrim"
       class="scrim"
@@ -2713,10 +3143,15 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
             aria-expanded="false"
             aria-controls="sidebar"
           >
-            <svg class="icon"><use href="#i-menu" /></svg></button
-          ><span id="breadcrumb">Performance Atlas</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg><span>Atlas</span>
+          </button>
+          <a class="brand" href="#overview" aria-label="Performance Atlas Dashboard overview">
+            <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-atlas" /></svg>
+            <span>Performance <strong>Atlas</strong></span>
+          </a>
+          <div class="mast-source"><strong id="breadcrumb">Performance Atlas</strong><small id="dataset-count"></small></div>
         </div>
-        <div class="actions">
+        <div class="actions"><button type="button" id="report-find" class="quiet-button" aria-label="Find in report" aria-haspopup="dialog" aria-controls="report-finder" title="Find in report (Ctrl or Command + K)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor"/><path d="m15 15 6 6" stroke="currentColor"/></svg><span>Find</span></button>
           <label class="theme-picker" title="Report appearance">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="8" />
@@ -2754,6 +3189,25 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
           </button>
         </div>
       </header>
+    <aside id="sidebar" class="rail" aria-label="Report navigation">
+      <div class="drawer-heading">
+        <span>Report pages</span>
+        <button type="button" id="close-navigation" class="icon-button" aria-label="Close menu">
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <nav id="navigation" aria-label="Report pages"></nav>
+      <div class="rail-bottom">
+        <span class="rail-label">Report source</span>
+        <div class="rail-source">
+          <svg class="icon"><use href="#i-layers" /></svg>
+          <div>
+            <strong id="dataset-name">Report dataset</strong
+            >
+          </div>
+        </div>
+      </div>
+    </aside>
       <main id="content" tabindex="-1">
         <div class="heading-row">
           <div>
@@ -2825,7 +3279,7 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
         </details>
         <footer>
           <span>Performance Atlas Dashboard</span><span id="footer-source"></span>
-          <details id="atlas-build-info"><summary>Build details · 2026.11.28+eb4c46c07308</summary><dl><dt>Skill version</dt><dd>2026.11.28+eb4c46c07308</dd><dt>Source updated</dt><dd><time datetime="2026-11-28T17:43:35Z">2026-11-28 17:43:35 UTC</time></dd><dt>Git commit</dt><dd><a href="https://github.com/nishantpatel9999/performance-atlas-dashboard/commit/eb4c46c07308bf102480f562814fce6c25858542"><code>eb4c46c07308bf102480f562814fce6c25858542</code></a></dd><dt>Report built</dt><dd><time datetime="2026-11-28T17:43:35Z">2026-11-28 17:43:35 UTC</time></dd></dl></details><script id="atlas-build" type="application/json">{"built_utc":"2026-11-28T17:43:35Z","channel":"main","repository":"nishantpatel9999/performance-atlas-dashboard","revision":"eb4c46c07308bf102480f562814fce6c25858542","revision_utc":"2026-11-28T17:43:35Z","schema":1,"skill":"performance-atlas-report","version":"2026.11.28+eb4c46c07308"}</script>
+          <details id="atlas-build-info"><summary>Build details · 2026.11.28+e2c78a20bfe2</summary><dl><dt>Skill version</dt><dd>2026.11.28+e2c78a20bfe2</dd><dt>Source updated</dt><dd><time datetime="2026-11-28T20:53:51Z">2026-11-28 20:53:51 UTC</time></dd><dt>Git commit</dt><dd><a href="https://github.com/nishantpatel9999/performance-atlas-dashboard/commit/e2c78a20bfe2d73954f41eed152e2b469becaafa"><code>e2c78a20bfe2d73954f41eed152e2b469becaafa</code></a></dd><dt>Report built</dt><dd><time datetime="2026-11-28T20:53:51Z">2026-11-28 20:53:51 UTC</time></dd></dl></details><script id="atlas-build" type="application/json">{"built_utc":"2026-11-28T20:53:51Z","channel":"main","repository":"nishantpatel9999/performance-atlas-dashboard","revision":"e2c78a20bfe2d73954f41eed152e2b469becaafa","revision_utc":"2026-11-28T20:53:51Z","schema":1,"skill":"performance-atlas-report","version":"2026.11.28+e2c78a20bfe2"}</script>
         </footer>
       </main>
     </div>
@@ -2906,27 +3360,39 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
       ><p>Enable JavaScript to use the local charts and filters.</p></noscript
     >
     <script id="report-data" type="application/json">{"description":"A small synthetic dataset that illustrates the CSV input format.","series":[{"accounting":"Sum of two funded sleeves with no external cash flows.","activity":{"rows":[{"active":2,"activePositions":[{"account":"example","closeQty":2,"strategyId":"trend","symbol":"FUT-A"},{"account":"example","closeQty":10,"strategyId":"carry","symbol":"STOCK-B"}],"date":"2023-12-22","intradayMargin":[{"marginBasis":"broker_requirement","marginUsd":0,"time":1703199600000},{"marginBasis":"broker_requirement","marginUsd":300,"time":1703258100000}],"marginBasis":"schedule_estimate","marginDetails":{"components":[{"account":"example","currency":"CAD","marginUsd":150.0,"method":"per_contract","netQty":2.0,"rate":100,"ruleId":"cad-contract","side":"long","symbol":"FUT-A","usdPerUnit":0.75,"validFrom":"2023-12-22","validTo":"2023-12-29"},{"account":"example","currency":"USD","marginUsd":168.0,"method":"notional_fraction","multiplier":1,"netQty":10.0,"price":40,"rate":0.42,"ruleId":"stock-value","side":"long","symbol":"STOCK-B","usdPerUnit":1,"validFrom":"2023-12-22","validTo":"2023-12-29"}]},"marginUsd":318.0,"overnight":2},{"active":2,"activePositions":[{"account":"example","closeQty":2,"strategyId":"trend","symbol":"FUT-A"},{"account":"example","closeQty":0,"heldDuring":true,"strategyId":"carry","symbol":"STOCK-B"}],"date":"2023-12-26","gaps":{"marginUsd":"Missing same-session CAD-to-USD FX for example/FUT-A."},"intradayMargin":[{"contributors":[{"marginUsd":250,"quantity":2,"strategyId":"trend","symbol":"FUT-A"}],"marginBasis":"schedule_scenario","marginUsd":250,"time":1703545200000},{"marginBasis":"schedule_scenario","marginUsd":null,"time":1703602800000}],"marginBasis":"unknown","marginUsd":null,"overnight":1},{"active":1,"activePositions":[{"account":"example","closeQty":1,"strategyId":"trend","symbol":"OPTION-C"}],"date":"2023-12-27","marginBasis":"broker_requirement","marginDetails":{"accounts":[{"account":"example","marginUsd":1200}]},"marginUsd":1200.0,"overnight":1},{"active":1,"activePositions":[{"account":"example","closeQty":10,"heldDuring":true,"strategyId":"carry","symbol":"STOCK-B"}],"date":"2023-12-28","marginBasis":"required_equity","marginUsd":1600,"overnight":1,"overnightScenarioUsd":1800},{"active":1,"activePositions":[{"account":"example","closeQty":0,"heldDuring":true,"strategyId":"trend","symbol":"OPTION-C"}],"date":"2023-12-29","intradayMargin":[{"marginBasis":"broker_requirement","marginUsd":1200,"time":1703860200000},{"marginBasis":"broker_requirement","marginUsd":0,"time":1703883000000}],"marginBasis":"broker_requirement","marginDetails":{"accounts":[{"account":"example","marginUsd":0}]},"marginUsd":0.0,"overnight":0}],"source":"Five synthetic sessions with invented rates and broker figures. The second session has no CAD exchange rate. Its intraday scenario applies an illustrative 2026 rate of USD 125 per contract to two contracts. The closing requirement for that session is unknown.","timeZone":"America/New_York"},"allocation":{"cashModel":"separate","currency":"USD","fundingDate":"2021-12-31","observationBasis":"modeled","observations":[{"byStrategy":{"carry":0,"trend":2},"date":"2023-12-22","grossContracts":2,"time":1703278800000},{"byStrategy":{"carry":0,"trend":2},"date":"2023-12-26","grossContracts":2,"time":1703624400000},{"byStrategy":{"carry":0,"trend":1},"date":"2023-12-27","grossContracts":1,"time":1703710800000},{"byStrategy":{"carry":0,"trend":0},"date":"2023-12-28","grossContracts":0,"time":1703797200000},{"byStrategy":{"carry":0,"trend":0},"date":"2023-12-29","grossContracts":0,"time":1703883600000}],"snapshots":[{"accountEquity":100000,"cumulativeDeposits":100000,"date":"2021-12-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":101050,"cumulativeDeposits":100000,"date":"2022-01-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":99745,"cumulativeDeposits":100000,"date":"2022-02-28","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":102760,"cumulativeDeposits":100000,"date":"2022-03-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":102300,"cumulativeDeposits":100000,"date":"2022-04-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":104310,"cumulativeDeposits":100000,"date":"2022-05-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":103430,"cumulativeDeposits":100000,"date":"2022-06-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":101110,"cumulativeDeposits":100000,"date":"2022-07-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":101730,"cumulativeDeposits":100000,"date":"2022-08-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":99875,"cumulativeDeposits":100000,"date":"2022-09-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":101760,"cumulativeDeposits":100000,"date":"2022-10-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":103240,"cumulativeDeposits":100000,"date":"2022-11-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":104250,"cumulativeDeposits":100000,"date":"2022-12-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":105490,"cumulativeDeposits":100000,"date":"2023-01-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":105330,"cumulativeDeposits":100000,"date":"2023-02-28","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":106835,"cumulativeDeposits":100000,"date":"2023-03-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":109200,"cumulativeDeposits":100000,"date":"2023-04-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":107515,"cumulativeDeposits":100000,"date":"2023-05-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":109550,"cumulativeDeposits":100000,"date":"2023-06-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":112113,"cumulativeDeposits":100000,"date":"2023-07-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":109460,"cumulativeDeposits":100000,"date":"2023-08-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":111860,"cumulativeDeposits":100000,"date":"2023-09-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":113440,"cumulativeDeposits":100000,"date":"2023-10-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":113335,"cumulativeDeposits":100000,"date":"2023-11-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":115610,"cumulativeDeposits":100000,"date":"2023-12-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]}],"startingFunding":100000,"version":1},"assetClass":"Multi-asset","currency":"USD","equity":[100000.0,101050.0,99745.0,102760.0,102300.0,104310.0,103430.0,101110.0,101730.0,99875.0,101760.0,103240.0,104250.0,105490.0,105330.0,106835.0,109200.0,107515.0,109550.0,112113.0,109460.0,111860.0,113440.0,113335.0,115610.0],"evidence":{"attribution":{"basis":"funded_equity","members":["trend","carry"]},"historicalPolicy":{"baseline":true,"deposits":{"limit":300000,"reason":"Observed USD funding only. Full inception-to-end gross deposit ledger unconfirmed.","status":"unverified","time":"2021-12-31","value":100000},"drawdown":{"limit":0.2,"peakTime":1653955200000,"reason":"Raw equity baseline. Cash-flow-adjusted drawdown unverified.","status":"unverified","time":1664496000000,"value":0.042517495925606365},"margin":{"limit":0.75,"reason":"Only matched broker requirements count. Intraday coverage unconfirmed.","status":"unverified","time":null,"value":null},"policyId":"atlas-firm-limits-v1","status":"unverified"},"markFxConverted":false,"markMode":"equity","type":"synthetic"},"frequency":"monthly","id":"two-sleeve-book","kind":"portfolio","name":"Two-sleeve portfolio","periodsPerYear":12,"source":"monthly-marks.csv","status":"Synthetic example","times":[1640908800000,1643587200000,1646006400000,1648684800000,1651276800000,1653955200000,1656547200000,1659225600000,1661904000000,1664496000000,1667174400000,1669766400000,1672444800000,1675123200000,1677542400000,1680220800000,1682812800000,1685491200000,1688083200000,1690761600000,1693440000000,1696032000000,1698710400000,1701302400000,1703980800000]},{"accounting":"Supplied net equity marks","assetClass":"Futures","currency":"USD","equity":[60000.0,60800.0,59620.0,62400.0,61390.0,63650.0,62670.0,60120.0,60400.0,58750.0,60210.0,61830.0,62450.0,63410.0,62560.0,64345.0,66000.0,64300.0,66950.0,68203.0,65900.0,67860.0,69560.0,68990.0,70940.0],"evidence":{"method":"Supplied net equity marks","type":"imported"},"family":"Trend following","frequency":"monthly","id":"trend","kind":"strategy","name":"Trend sleeve","periodsPerYear":12,"source":"monthly-marks.csv","status":"Synthetic example","times":[1640908800000,1643587200000,1646006400000,1648684800000,1651276800000,1653955200000,1656547200000,1659225600000,1661904000000,1664496000000,1667174400000,1669766400000,1672444800000,1675123200000,1677542400000,1680220800000,1682812800000,1685491200000,1688083200000,1690761600000,1693440000000,1696032000000,1698710400000,1701302400000,1703980800000]},{"accounting":"Supplied net equity marks","assetClass":"Currencies","currency":"USD","equity":[40000.0,40250.0,40125.0,40360.0,40910.0,40660.0,40760.0,40990.0,41330.0,41125.0,41550.0,41410.0,41800.0,42080.0,42770.0,42490.0,43200.0,43215.0,42600.0,43910.0,43560.0,44000.0,43880.0,44345.0,44670.0],"evidence":{"method":"Supplied net equity marks","type":"imported"},"family":"Carry","frequency":"monthly","id":"carry","kind":"strategy","name":"Carry sleeve","periodsPerYear":12,"source":"monthly-marks.csv","status":"Synthetic example","times":[1640908800000,1643587200000,1646006400000,1648684800000,1651276800000,1653955200000,1656547200000,1659225600000,1661904000000,1664496000000,1667174400000,1669766400000,1672444800000,1675123200000,1677542400000,1680220800000,1682812800000,1685491200000,1688083200000,1690761600000,1693440000000,1696032000000,1698710400000,1701302400000,1703980800000]}],"title":"Monthly sleeve example","version":1}</script>
+    <dialog id="report-finder" aria-labelledby="find-title">
+      <div class="find-head"><h2 id="find-title">Find in report</h2><button type="button" class="small-button find-close">Close</button></div>
+      <div class="find-field"><input type="search" aria-label="Search pages, charts and histories" placeholder="Search pages, charts and histories" autocomplete="off"></div>
+      <div class="find-results"></div><p role="status"></p>
+    </dialog>
     <script>
 (() => {
   "use strict";
-  const labels = {failed: "Failed", unverified: "Unverified", verified: "Verified"};
-  const percent = new Intl.NumberFormat("en-US", {style: "percent", maximumFractionDigits: 4});
-  const usd = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD", maximumFractionDigits: 2});
+  const labels = {failed:"Failed", verified:"Verified", unverified:"Unverified"};
+  const percent = new Intl.NumberFormat("en-US", {style:"percent",maximumFractionDigits:4});
+  const money = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2,minimumFractionDigits:0});
+  const dates = new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"UTC"});
   function render(series, escape) {
     const policy = series.evidence.historicalPolicy;
-    const rows = [["drawdown", "Portfolio drawdown", percent], ["margin", "Required margin / equity", percent],
-      ["deposits", "Gross external deposits", usd]].map(([key, label, format]) => {
+    const checks = [["drawdown","Portfolio drawdown",percent],["margin","Required margin / equity",percent],["deposits","Gross external deposits",money]];
+    const rows = checks.map(([key,label,format]) => {
       const row = policy[key];
-      const value = row.value === null ? "Unavailable" : format.format(row.value);
-      const when = stamp => typeof stamp === "number" ? new Date(stamp).toISOString() : stamp;
-      const dates = [row.peakTime != null && "Peak " + when(row.peakTime), row.time != null && "Observed " + when(row.time)].filter(Boolean);
-      return '<div><dt>' + label + ' · ' + escape(format.format(row.limit)) + ' limit</dt><dd><strong>' +
-        escape(value) + '</strong> · ' + labels[row.status] + '</dd><small>' +
-        escape([row.reason, ...dates].join(" ")) + '</small></div>';
-    });
-    return '<section class="portfolio-policy" data-portfolio-policy aria-label="Historical portfolio policy"><h2>Historical portfolio policy · ' +
-      labels[policy.status] + '</h2><p>Full history' + (policy.baseline ? ' · Modeled baseline' : '') +
-      '</p><dl>' + rows.join("") + '</dl></section>';
+      const known = Number.isFinite(row.value);
+      const value = known ? format.format(row.value) : "Unavailable";
+      const date = t => typeof t === "number" ? dates.format(t) + " UTC" : t;
+      const notes = [row.reason];
+      if (row.peakTime != null) notes.push("Peak " + date(row.peakTime));
+      if (row.time != null) notes.push("Observed " + date(row.time));
+      const ratio = known && row.limit > 0 ? Math.max(0,row.value / row.limit) : null;
+      const track = ratio === null ? "" : '<div class="limit-track" aria-hidden="true"><i style="width:' +
+        Math.min(100,ratio * 100) + '%"></i></div>';
+      return '<div class="limit-cell" data-state="' + row.status + '"><dt>' + label + '</dt><dd><strong>' +
+        escape(value) + '</strong><span> of ' + escape(format.format(row.limit)) + ' limit</span></dd>' + track +
+        '<details><summary>' + labels[row.status] + '</summary><p>' + escape(notes.filter(Boolean).join(" · ")) + '</p></details></div>';
+    }).join("");
+    return '<section class="portfolio-policy" data-portfolio-policy aria-label="Historical portfolio policy"><header><div>' +
+      '<h2>Portfolio limits</h2><p>Full history' + (policy.baseline ? ' · Modeled baseline' : '') + '</p></div>' +
+      '<strong class="limit-status" data-state="' + policy.status + '">' + labels[policy.status] + '</strong></header><dl>' + rows + '</dl></section>';
   }
   window.PortfolioPolicy = {render};
 })();
@@ -4873,6 +5339,7 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
           x2: f.right,
           y1: pos,
           y2: pos,
+          class: tick === 0 ? "plot-zero" : "plot-grid",
           stroke: "var(--grid)",
           "stroke-dasharray": tick ? "3 4" : "none",
         }),
@@ -4888,32 +5355,57 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     return y;
   }
   function timeTicks(f, min, max, x) {
-    const span = (max - min) / DAY;
-    const count = Math.max(2, Math.min(7, Math.floor((f.right - f.left) / 73)));
-    const opts =
-      span < 2
-        ? { hour: "2-digit", minute: "2-digit", hour12: false }
-        : span < 120
-          ? { month: "short", day: "numeric" }
-          : { month: "short", year: "2-digit" };
-    const formatter = new Intl.DateTimeFormat("en-GB", {
-      ...opts,
-      timeZone: "UTC",
-    });
-    for (let i = 0; i < (min === max ? 1 : count); i++) {
-      const t = min + ((max - min) * i) / (count - 1);
-      f.svg.append(
-        svgElement(
-          "text",
-          {
-            x: x(t),
-            y: f.height - 5,
-            "text-anchor":
-              i === 0 ? "start" : i === count - 1 ? "end" : "middle",
-          },
-          formatter.format(t),
-        ),
-      );
+    const span = max - min;
+    const target = span / Math.max(1, Math.min(9, (f.right - f.left) / 72));
+    const minute = 60000, hour = 60 * minute;
+    const intervals = [1, 2, 5, 10, 20, 50, 100, 250, 500, 1000, 5000, 15000, 30000,
+      minute, 5 * minute, 15 * minute, 30 * minute, hour, 3 * hour, 6 * hour, 12 * hour,
+      DAY, 2 * DAY, 7 * DAY, 14 * DAY];
+    const step = intervals.find(value => value >= target);
+    const ticks = [];
+    let options;
+    if (step) {
+      // Monday is four days after the Unix epoch.
+      const offset = step >= 7 * DAY ? 4 * DAY : 0;
+      for (let t = offset + Math.ceil((min - offset) / step) * step; t <= max; t += step) ticks.push(t);
+      options = step >= DAY ? {month: "short", day: "numeric"} : {hour: "2-digit", minute: "2-digit"};
+      if (step < DAY) options.timeZoneName = "short";
+      if (step < minute) options.second = "2-digit";
+      if (step < 1000) options.fractionalSecondDigits = 3;
+      if (step < DAY && Math.floor(min / DAY) !== Math.floor(max / DAY)) {
+        options.day = "2-digit";
+        options.month = "short";
+      }
+    } else {
+      const months = [1, 3, 6, 12, 24, 60, 120].find(n => n * 30.44 * DAY >= target)
+        || 120 * Math.ceil(target / (3652.5 * DAY));
+      const date = new Date(min);
+      const index = date.getUTCFullYear() * 12 + date.getUTCMonth();
+      date.setUTCHours(0, 0, 0, 0);
+      date.setUTCFullYear(0, Math.floor(index / months) * months, 1);
+      for (; date.getTime() <= max; date.setUTCMonth(date.getUTCMonth() + months)) {
+        if (date.getTime() >= min) ticks.push(date.getTime());
+      }
+      options = months >= 12 ? {year: "numeric"} : {month: "short", year: "2-digit"};
+    }
+    if (!span) {
+      options = min % DAY === 0 ? {day: "numeric", month: "short", year: "numeric"}
+        : {...options, day: "numeric", month: "short", year: "numeric"};
+    }
+    if (!ticks.length) ticks.push(min);
+    const formatter = new Intl.DateTimeFormat("en-GB", {...options, hourCycle: "h23", timeZone: "UTC"});
+    let lastEdge = -Infinity;
+    for (const t of ticks) {
+      const px = x(t);
+      const label = svgElement("text", {class: "time-label", y: f.height - 5}, formatter.format(t));
+      f.svg.append(label);
+      const width = label.getComputedTextLength();
+      const left = Math.max(0, Math.min(f.width - width, px - width / 2));
+      if (left < lastEdge + 6) { label.remove(); continue; }
+      label.setAttribute("x", left);
+      lastEdge = left + width;
+      f.svg.append(svgElement("line", {class: "time-notch", x1: px, x2: px,
+        y1: f.bottom + 2, y2: f.bottom + 6}));
     }
   }
 
@@ -5064,7 +5556,8 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
       }
       tip.hidden = false;
       tip.style.left =
-        Math.max(2, Math.min(f.width - tip.offsetWidth - 2, x + 10)) + "px";
+        Math.max(2, Math.min(f.width - tip.offsetWidth - 2,
+          x + 12 + tip.offsetWidth <= f.width ? x + 12 : x - tip.offsetWidth - 12)) + "px";
       tip.style.top = "8px";
     }
     return {
@@ -5092,7 +5585,9 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     const f = frame(host, options.title || "Time series", options.height || 235, 30);
     const plot = svgElement("g", {});
     f.svg.append(plot);
+    let project;
     function draw(tMin, tMax) {
+      project = {};
       plot.replaceChildren();
       const limits = {left:[Infinity, -Infinity], right:[Infinity, -Infinity]};
       for (const s of seriesWithData) {
@@ -5123,7 +5618,6 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
         if (side === "left") f.left = frame.left = gutter;
         else f.right = frame.right = f.width - gutter;
       }
-      const project = {};
       for (const [side, axis] of Object.entries(axes))
         project[side] = grid(frame, axis.scale, axis.labels, side);
       timeTicks(frame, tMin, tMax, x);
@@ -5145,12 +5639,12 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
             svgElement("stop", {
               offset: "0%",
               "stop-color": color,
-              "stop-opacity": s.area === "under" ? 0.04 : 0.21,
+              "stop-opacity": s.area === "under" ? 0.015 : 0.29,
             }),
             svgElement("stop", {
               offset: "100%",
               "stop-color": color,
-              "stop-opacity": s.area === "under" ? 0.24 : 0.025,
+              "stop-opacity": s.area === "under" ? 0.27 : 0.015,
             }),
           );
           const defs = svgElement("defs", {});
@@ -5205,12 +5699,17 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
                 d: path,
                 fill: "none",
                 stroke: color,
-                "stroke-width": s.width || 1.9,
+                "stroke-width": s.width || 2.25,
                 "stroke-linejoin": "round",
                 "stroke-linecap": "round",
                 "stroke-dasharray": s.dash || "none",
               }),
             );
+        }
+        const last = boundary(s.times, tMax, true) - 1;
+        if (s.times[last] >= tMin && Number.isFinite(s.values[last])) {
+          plot.append(svgElement("circle", {class: "line-end", cx: x(s.times[last]),
+            cy: y(s.values[last]), r: 3, fill: color, "aria-hidden": "true"}));
         }
       }
     }
@@ -5227,7 +5726,10 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     const reset = button("Reset chart view", () => group.reset(), "Reset");
     const windowLabel = document.createElement("span");
     tools.append(pin, zoomIn, zoomOut, reset, windowLabel);
-    host.append(reading, tools);
+    const footer = document.createElement("div");
+    footer.className = "timeline-footer";
+    footer.append(reading, tools);
+    host.append(footer);
     host.tabIndex = 0;
     host.setAttribute("role", "group");
     host.setAttribute("aria-label", (options.title || "Time series") +
@@ -5236,7 +5738,15 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     const cursor = svgElement("line", {y1: f.top, y2: f.bottom, class: "crosshair", visibility: "hidden"});
     const brush = svgElement("rect", {y: f.top, height: f.bottom - f.top, fill: "var(--brand)",
       "fill-opacity": .16, "pointer-events": "none", visibility: "hidden"});
-    f.svg.append(brush, cursor);
+    const dots = svgElement("g", {"aria-hidden": "true", "pointer-events": "none"});
+    const markers = series.map(s => {
+      if (s.detailOnly) return null;
+      const dot = svgElement("circle", {class: "inspection-dot", r: 4, fill: s.color || primary,
+        visibility: "hidden"});
+      dots.append(dot);
+      return dot;
+    });
+    f.svg.append(brush, cursor, dots);
     let lastSeen = null;
     let from, to, drag = null, pending = 0, pointerTime;
     const x = t => f.left + (from === to ? .5 : (t - from) / (to - from)) * (f.right - f.left);
@@ -5260,6 +5770,9 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     }
     function read(at, stamp, active, pinned, zoomed) {
       const visible = at !== null && at >= from && at <= to;
+      if (!visible) {
+        for (const dot of dots.children) dot.setAttribute("visibility", "hidden");
+      }
       cursor.setAttribute("visibility", visible ? "visible" : "hidden");
       pin.setAttribute("aria-pressed", String(pinned));
       pin.textContent = pinned ? "Unpin" : "Pin";
@@ -5271,6 +5784,7 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
       if (!visible) {
         options.onInspect?.(null);
         if (lastSeen < from || lastSeen > to) lastSeen = null;
+        reading.removeAttribute("data-inspecting");
         reading.textContent = "Tap to pin · Drag to zoom · Arrows to inspect";
         tip.hide();
         return;
@@ -5281,12 +5795,29 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
       cursor.setAttribute("x2", px);
       const rows = series.map((s, n) => {
         const i = boundary(s.times, at);
+        const y = project[s.axis || "left"];
+        if (markers[n]) {
+          const measured = s.times[i] === at && Number.isFinite(s.values[i]) && y;
+          markers[n].setAttribute("visibility", measured ? "visible" : "hidden");
+          if (measured) {
+            markers[n].setAttribute("cx", px);
+            markers[n].setAttribute("cy", y(s.values[i]));
+          }
+        }
         const value = s.times[i] !== at ? "No observation" : Number.isFinite(s.values[i])
           ? (s.detailFormat || options.detailFormat || format)(s.values[i]) : "Missing";
         if (n === 0) options.onInspect?.({stamp, value, pinned});
         return s.label + "  " + value;
       });
-      reading.textContent = (pinned ? "Pinned · " : "") + stamp + " · " + rows.join(" · ");
+      reading.setAttribute("data-inspecting", "");
+      const date = document.createElement("strong");
+      date.textContent = (pinned ? "Pinned · " : "") + stamp;
+      reading.replaceChildren(date);
+      for (const row of rows) {
+        const entry = document.createElement("span");
+        entry.textContent = row;
+        reading.append(" ", entry);
+      }
       if (active) tip.show(px, stamp, rows);
       else tip.hide();
     }
@@ -5734,7 +6265,6 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     detail.className = "bar-inspection";
     detail.hidden = true;
     host.append(choices, detail);
-    let selected = null;
     function table(headers, description) {
       const wrap = document.createElement("div");
       wrap.className = "table-wrap";
@@ -5753,18 +6283,22 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     }
     function inspect(i, focus = true) {
       const item = data[i];
-      if (selected !== null) host.querySelector('[data-bar-index="' + selected + '"]')?.removeAttribute("data-selected");
-      selected = i;
+      const previous = host.querySelector('[aria-selected="true"]');
+      if (previous) {
+        previous.removeAttribute("data-selected");
+        previous.setAttribute("aria-selected", "false");
+      }
       barSelections.set(host, {data, i});
-      host.querySelector('[data-bar-index="' + i + '"]')?.setAttribute("data-selected", "");
+      const bar = host.querySelector('[data-bar-index="' + i + '"]');
+      bar.setAttribute("data-selected", "");
+      bar.setAttribute("aria-selected", "true");
       const heading = document.createElement("strong");
       heading.tabIndex = -1;
       heading.textContent = item.label + " · " + (item.detail || format(item.value));
       const close = button("Close bar details", () => {
         detail.hidden = true;
-        const bar = host.querySelector('[data-bar-index="' + i + '"]');
         bar.removeAttribute("data-selected");
-        selected = null;
+        bar.setAttribute("aria-selected", "false");
         barSelections.delete(host);
         bar.focus();
       }, "Close");
@@ -5861,16 +6395,23 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
       scale.ticks = scale.ticks.filter(Number.isInteger);
     }
     const labels = tickLabels(scale, format);
+    const axisTitle = isCount ? options.tableHeaders?.[1] || "Observations" : "";
     const f = frame(
       host,
       (options.title || "Bar chart") + (isCount ? (logarithmic ? " · logarithmic count axis" : " · linear count axis") : ""),
-      options.height || 205,
+      (options.height || 205) + (axisTitle ? 20 : 0),
       27,
     );
+    f.svg.setAttribute("role", "listbox");
+    f.svg.setAttribute("aria-description", "Use the arrows to inspect bars. Enter or Space opens details.");
+    if (axisTitle) {
+      f.top += 20;
+      f.svg.append(svgElement("text", {class: "bar-axis-title", x: 1, y: 13}, axisTitle));
+    }
     f.left = axisLeft(f, labels, 27);
     const y = grid(f, scale, labels),
       width = (f.right - f.left) / data.length,
-      gap = Math.min(8, width * 0.24);
+      gap = Math.min(isCount ? 3 : 10, width * (isCount ? 0.13 : 0.24));
     const stride = Math.max(
       1,
       Math.ceil(
@@ -5883,6 +6424,9 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     );
     const tip = tooltip(host, f);
     const inspector = barInspector(host, data, options, format);
+    const firstBar = data.indexOf(usable[0]);
+    const lastBar = data.lastIndexOf(usable.at(-1));
+    const labelsPlaced = [];
     data.forEach((item, i) => {
       if (!Number.isFinite(item.value)) return;
       const x = f.left + i * width,
@@ -5892,18 +6436,29 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
         x: x + gap / 2,
         y: Math.min(y(0), pos),
         width: Math.max(0.3, width - gap),
-        height: isCount && v === 0 ? 0 : Math.max(1, Math.abs(pos - y(0))),
-        rx: Math.min(2, width * 0.1),
+        height: Math.abs(pos - y(0)),
+        rx: Math.min(2, width * 0.1, Math.abs(pos - y(0)) / 2),
+        role: "option",
+        "aria-selected": "false",
         fill: item.color || (v < 0 ? "var(--loss)" : primary),
-        tabindex: "0",
+        tabindex: i === firstBar ? "0" : "-1",
         "data-bar-index": i,
       });
-      const help = isCount ? item.label + " · " + item.detail : item.detail || item.label + " · " + format(v);
+      const help = isCount ? item.label + " · " + (item.detail || format(v))
+        : item.detail || item.label + " · " + format(v);
       box.append(svgElement("title", {}, help));
       box.setAttribute("aria-label", help);
-      box.onpointerenter = box.onfocus = () =>
-        tip.show(x, item.label, [item.detail || format(v)]);
-      box.onpointerleave = box.onblur = tip.hide;
+      const column = svgElement("g", {class: "bar-column"});
+      const hit = svgElement("rect", {class: "bar-target", x, y: f.top, width,
+        height: f.bottom - f.top, fill: "transparent", "aria-hidden": "true"});
+      const show = () => tip.show(x + width / 2, item.label, [item.detail || format(v)]);
+      column.onpointerenter = show;
+      box.onfocus = () => {
+        f.svg.querySelector('[role="option"][tabindex="0"]')?.setAttribute("tabindex", "-1");
+        box.setAttribute("tabindex", "0");
+        show();
+      };
+      column.onpointerleave = box.onblur = tip.hide;
       box.onclick = () => inspector.inspect(i);
       box.onkeydown = e => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inspector.inspect(i); }
@@ -5915,23 +6470,39 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
           f.svg.querySelector('[data-bar-index="' + j + '"]')?.focus();
         }
       };
-      if (isCount && v === 0) {
-        const hit = svgElement("rect", {x, y: f.top, width, height: f.bottom - f.top, fill: "transparent", "aria-hidden": "true"});
-        hit.onclick = box.onclick;
-        hit.onpointerenter = box.onpointerenter;
-        hit.onpointerleave = box.onpointerleave;
-        f.svg.append(hit);
+      hit.onclick = box.onclick;
+      column.append(hit, box);
+      if (v !== 0) {
+        const inset = Math.min(width / 4, gap / 2 + 1);
+        column.append(svgElement("line", {class: "bar-cap", x1: x + inset, x2: x + width - inset,
+          y1: pos, y2: pos, stroke: box.getAttribute("fill"), "pointer-events": "none"}));
       }
-      f.svg.append(box);
-      if (i % stride === 0)
-        f.svg.append(
-          svgElement(
-            "text",
-            { x: x + width / 2, y: f.height - 6, "text-anchor": "middle" },
-            item.short || item.label,
-          ),
-        );
+      f.svg.append(column);
+      if (i % stride !== 0 && i !== lastBar) return;
+      const label = svgElement("text", {class: "bar-label", y: f.height - 6}, item.short || item.label);
+      f.svg.append(label);
+      const size = label.getComputedTextLength();
+      const left = Math.max(1, Math.min(f.width - size - 1, x + width / 2 - size / 2));
+      if (size > f.width - 2) { label.remove(); return; }
+      if (i === lastBar && labelsPlaced.length > 1 && left < labelsPlaced.at(-1).edge + 7) {
+        const previous = labelsPlaced.pop();
+        previous.label.remove();
+        previous.notch.remove();
+      }
+      if (labelsPlaced.length && left < labelsPlaced.at(-1).edge + 7) { label.remove(); return; }
+      label.setAttribute("x", left);
+      const center = x + width / 2;
+      const notch = svgElement("line", {class: "time-notch", x1: center, x2: center,
+        y1: f.bottom + 2, y2: f.bottom + 6});
+      f.svg.append(notch);
+      labelsPlaced.push({label, notch, edge: left + size});
     });
+    if (isCount && options.tableHeaders?.[0]) {
+      const caption = document.createElement("div");
+      caption.className = "bar-domain";
+      caption.textContent = options.tableHeaders[0];
+      f.svg.after(caption);
+    }
     inspector.restore();
     if (isCount) {
       host.dataset.countScale = logarithmic ? "log" : "linear";
@@ -7047,6 +7618,106 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
 
 </script>
 <script>
+/* Search the active report locally, including sections built from customer data. */
+"use strict";
+window.AtlasReportFinder = function ({all, views, state, byId, navigate, changeSeries}) {
+  const trigger = document.getElementById("report-find");
+  const dialog = document.getElementById("report-finder");
+  const search = dialog.querySelector("input");
+  const list = dialog.querySelector(".find-results");
+  const status = dialog.querySelector("[role=status]");
+  const pageWords = {
+    overview: "equity performance capital sizing budget contracts return CAGR limits",
+    calendar: "monthly heatmap yearly annual growth seasonality",
+    drawdowns: "loss peak trough recovery underwater episodes",
+    rolling: "window Sharpe Sortino Calmar volatility",
+    trades: "win rate expectancy closed profit loss ledger slippage costs",
+    activity: "margin collateral exposure active contracts intraday",
+    compare: "benchmark correlations construction weights attribution strategies",
+    explorer: "histogram distribution observations metrics diagnostics",
+    evidence: "assumptions sources methodology verification research"
+  };
+  let opener;
+  function openHeading(heading) {
+    for (let el = heading.parentElement; el; el = el.parentElement) {
+      if (el.tagName === "DETAILS") el.open = true;
+    }
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:"start"});
+  }
+  function populate() {
+    const words = search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const portfolio = byId.get(state.id).kind === "portfolio";
+    const routes = Object.entries(views).filter(([id]) => id !== "activity" || portfolio).map(([id, [name]]) =>
+      ({name, group:"Report pages", words:pageWords[id], go:() => navigate(id)}));
+    const headings = [...document.querySelectorAll("#view h2")].map(el =>
+      ({name:el.textContent.trim(), group:"On this page", go:() => openHeading(el)}));
+    const series = all.filter(s => s.kind !== "benchmark" || all.every(item => item.kind === "benchmark")).map(s =>
+      ({name:s.name, group:"Report histories", words:s.kind, go:() => { changeSeries(s.id); navigate("overview"); }}));
+    const rows = (words.length ? [...headings, ...routes, ...series] : routes).filter(row =>
+      words.every(w => (row.name + " " + (row.words || "")).toLocaleLowerCase().includes(w)));
+    const nodes = [];
+    let previous;
+    for (const row of rows) {
+      if (row.group !== previous) {
+        const heading = document.createElement("h3");
+        heading.textContent = previous = row.group;
+        nodes.push(heading);
+      }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = row.name;
+      button.addEventListener("click", () => {dialog.close(); row.go();});
+      nodes.push(button);
+    }
+    list.replaceChildren(...nodes);
+    list.scrollTop = 0;
+    status.textContent = rows.length ? rows.length + (rows.length === 1 ? " match" : " matches") :
+      "No matches. Try a report page, chart title, or strategy name.";
+  }
+  function open() {
+    if (document.querySelector("dialog[open]")) return;
+    opener = document.activeElement;
+    search.value = "";
+    populate();
+    dialog.showModal();
+    search.focus();
+  }
+  trigger.addEventListener("click", open);
+  dialog.querySelector(".find-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    if (document.activeElement === document.body) (opener?.isConnected ? opener : trigger).focus();
+  });
+  search.addEventListener("input", populate);
+  dialog.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      dialog.close();
+      return;
+    }
+    const matches = [...list.querySelectorAll("button")];
+    if (!matches.length) return;
+    const i = matches.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      matches[(i < 0 ? (e.key === "ArrowDown" ? 0 : matches.length - 1) :
+        (i + (e.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length)].focus();
+    } else if (e.key === "Enter" && document.activeElement === search) {
+      e.preventDefault();
+      matches[0].click();
+    }
+  });
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (dialog.open) dialog.close(); else open();
+    }
+  });
+};
+
+</script>
+<script>
 /* One local report, one set of controls for every series. */
 (() => {
   "use strict";
@@ -7305,7 +7976,7 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
         ["Underwater", "var(--loss)"],
         ["Worst to date", "var(--gold)", true],
       ]) + chart(id),
-      large ? chartReading("Maximum drawdown", pct(a.summary.maxDrawdown, 2), valClass(a.summary.maxDrawdown)) : linkView("drawdowns", "Explore"),
+      large ? `<div class="chart-reading" data-metric="maxDrawdown"><span>Maximum drawdown</span><strong class="kpi-value ${valClass(a.summary.maxDrawdown)}">${pct(a.summary.maxDrawdown, 2)}</strong></div>` : linkView("drawdowns", "Explore"),
       large ? "" : "standalone",
     );
   }
@@ -7319,9 +7990,6 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
       row("maxDrawdown", "Maximum drawdown", pct(m.maxDrawdown, 2), "Worst peak-to-trough loss", m.maxDrawdown < 0 ? "negative" : ""),
       row("sharpe", "Sharpe ratio", decimal(m.sharpe), "Excess return per unit of risk"),
     ];
-  }
-  function kpis(s, a) {
-    return `<section aria-label="Performance summary" class="kpi-strip">${performanceMetrics(a).join("")}</section>`;
   }
   const gapLimit = (s) =>
     (({ daily: 10, weekly: 21, monthly: 65, annual: 750 })[s.frequency] || 10) *
@@ -7672,9 +8340,96 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
       axes + chart(id), linkView(series.kind === "portfolio" && series.activity ? "activity" : "explorer", "Inspect margin"), "standalone");
   }
 
+  // Each interpretation links to the records used by the current view. Keep the
+  // route hash intact when moving focus to evidence within this offline report.
+  function readerSummary(s, observation, disclosure, selector, action, dates) {
+    const range = bounds(s);
+    const scope = dates || (date(range.start) + " – " + date(range.end) + " UTC");
+    const command = selector ? `data-reader-target="${escape(selector)}"` : 'data-range="All"';
+    return `<section class="panel standalone reader-summary" data-reader-summary="${state.view}" aria-labelledby="reader-heading">
+      <p class="panel-sub reader-scope">${escape(kinds[s.kind])} · ${escape(s.name)} · ${escape(scope)}</p>
+      <h2 class="reader-observation" id="reader-heading">${escape(observation)}</h2>
+      <p class="reader-disclosure">${escape(disclosure)}</p>
+      <button type="button" class="small-button" ${command}>${escape(action)} ${icons("arrow")}</button>
+    </section>`;
+  }
+
+  function overviewReading(s, a) {
+    const m = a.summary;
+    const unit = D.monthlyAmounts(s, a).unit;
+    const indexed = unit === "index points";
+    const adjusted = s.evidence?.policyHistory?.equityBasis === "flow_adjusted";
+    const basis = indexed ? "The index" : unit.endsWith(" per unit") ? "Unit value" :
+      adjusted ? "Cash-flow-adjusted equity" : "Reported equity";
+    const span = a.meta.baselineTime < a.times.at(-1);
+    const values = decimal(m.startEquity, 2) + " to " + decimal(m.endEquity, 2) + " " + unit;
+    const lead = span ? basis + " moved from " + values + " (" + pct(m.totalReturn, 2, true) + ")." :
+      "One opening mark is available at " + decimal(m.startEquity, 2) + " " + unit + ".";
+    const notes = [];
+    if (span) {
+      notes.push("The opening mark is dated " + date(a.meta.baselineTime) + ".");
+      if (m.maxDrawdown < 0) notes.push("The largest observed decline from a high was " + pct(Math.abs(m.maxDrawdown), 2) + ".");
+    } else notes.push("A period return needs a second mark.");
+    const snapshot = s.kind === "portfolio" && s.allocation?.snapshots?.findLast(row => row.date <= iso(a.times.at(-1)));
+    if (Number.isFinite(snapshot?.cumulativeDeposits))
+      notes.push("Cumulative external deposits including starting funding were " +
+        decimal(snapshot.cumulativeDeposits, 2) + " " + s.allocation.currency + " as of " + snapshot.date + ".");
+    if (a.meta.gaps.length) notes.push("The endpoints span " + count(a.meta.gaps.length) +
+      (a.meta.gaps.length === 1 ? " missing return interval." : " missing return intervals."));
+    if (indexed) notes.push("Index points measure relative value. They do not establish a cash profit.");
+    else if (unit.endsWith(" per unit")) notes.push("The marks measure value per unit. Account cash totals require a separate ledger.");
+    else if (adjusted) notes.push("The source identifies these marks as adjusted for external cash flows.");
+    else notes.push("Deposits and withdrawals can change account equity. Trading profit requires a cash-flow reconciliation.");
+    return readerSummary(s, lead, notes.join(" "), "#equity-chart", "Inspect the opening and closing marks");
+  }
+
+  function drawdownReading(s, a) {
+    const worst = a.episodes.reduce((lowest, e) => !lowest || e.depth < lowest.depth ? e : lowest, null);
+    const lead = worst ? "The deepest observed decline was " + pct(Math.abs(worst.depth), 2) +
+      ", from " + date(worst.peak) + " to " + date(worst.trough) + "." :
+      "The supplied marks show no decline from an earlier high in this window.";
+    const recovery = !worst ? "" : Number.isFinite(worst.recovery) ? "Equity regained that high on " + date(worst.recovery) + ". " :
+      "Equity was still below that high at the last selected mark. ";
+    return readerSummary(s, lead, recovery + "Losses between recorded marks can be larger.", "#dd-full", "Inspect the drawdown path");
+  }
+
+  function rollingReading(s, a) {
+    const r = a.rolling;
+    const last = r.return.findLastIndex(Number.isFinite);
+    const lead = last < 0 ? "No " + state.months + "-month return can be measured on these dates." :
+      "The latest measured " + state.months + "-month return was " + pct(r.return[last], 2, true) + ".";
+    const note = last < 0 ? "A trailing return needs opening and closing marks at the selected window length. Try a shorter window or a longer date range." :
+      "That window runs from " + date(r.openingTimes[last]) + " to " + date(r.times[last]) +
+      ". Adjacent windows can share most of their observations.";
+    return readerSummary(s, lead, note, "#rolling-return", "Inspect the trailing returns");
+  }
+
+  function calendarReading(s, a) {
+    const months = a.months.filter(m => m.coverage === "full" && Number.isFinite(m.return));
+    const lowest = months.reduce((low, m) => !low || m.return < low.return ? m : low, null);
+    const name = m => m.year + "-" + String(m.month).padStart(2, "0");
+    const lead = lowest ? count(months.filter(m => m.return > 0).length) + " of " + count(months.length) +
+      " complete months gained. The lowest monthly return was " + pct(lowest.return, 2, true) + " in " + name(lowest) + "." :
+      "The selected dates contain no complete month with a measured return.";
+    const note = "Only complete months in the selection count here. The calendar labels partial periods and gaps. Its Average row uses the full history.";
+    return readerSummary(s, lead, note, ".calendar-heatmap h2", "Inspect monthly returns and coverage");
+  }
+
+  function explorerReading(s, a) {
+    const worst = a.returns.values.indexOf(a.summary.worst);
+    const lead = Number.isFinite(a.summary.worst) && worst >= 0 ?
+      "The lowest measured " + noteUnit(s) + " return was " + pct(a.summary.worst, 2, true) + " at the " +
+      date(a.returns.times[worst]) + " close." : "These dates contain no measurable close-to-close return.";
+    return readerSummary(s, lead, count(a.meta.validReturns) + " return observations qualify. Missing intervals are excluded.",
+      "#explorer-chart-returns", "Inspect dated return observations");
+  }
+
   function overview(s, a) {
     const range = bounds(s);
     const [total, ...riskAndGrowth] = performanceMetrics(a);
+    const policy = s.kind === "portfolio" ? s.evidence?.historicalPolicy : null;
+    const breaches = policy ? [policy.deposits, policy.drawdown, policy.margin].filter(check => check.status === "failed").length : 0;
+    const alert = breaches ? `<button type="button" class="limit-alert" data-reader-target="[data-portfolio-policy] h2">Full history · ${breaches} portfolio ${breaches === 1 ? "limit exceeded" : "limits exceeded"} ${icons("arrow")}</button>` : "";
     const allocation = window.PerformanceAllocation.render({
       all, series:s, preferred:lastByKind.get("portfolio") || first.id,
       from:iso(range.start), to:iso(range.end), panel, jump:linkView,
@@ -7682,9 +8437,9 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
         from:date(a.meta.baselineTime), to:date(a.times.at(-1))},
     });
     return (
-      `<div class="grid-hero overview-hero"><div class="overview-total">${total}<button type="button" class="small-button" data-annual-jump>View all years ${icons("arrow")}</button></div>${equityPanel(s, a)}<section class="overview-metrics" aria-label="Growth and risk">${riskAndGrowth.join("")}</section></div>` +
-      window.OverviewStats.render(s, a, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}) +
+      `<div class="grid-hero overview-hero"><div class="overview-total">${total}${alert}<button type="button" class="small-button" data-annual-jump>View all years ${icons("arrow")}</button></div>${equityPanel(s, a)}<section class="overview-metrics" aria-label="Growth and risk">${riskAndGrowth.join("")}</section></div>` +
       allocation +
+      window.OverviewStats.render(s, a, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}) +
       drawdowns(s, a, "dd-preview", false) +
       panel("Monthly returns", "Up to four recent years.", heatmap(s, a, true), linkView("calendar", "All months"), "standalone calendar-preview") +
       profile(a, s)
@@ -7762,7 +8517,7 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
       });
     }
     return (
-      `<div class="grid-hero">${drawdowns(s, a, "dd-full", true)}${panel(
+      drawdownReading(s, a) + `<div class="grid-hero">${drawdowns(s, a, "dd-full", true)}${panel(
         "Drawdown statistics",
         "Measured at the supplied equity marks.",
         statList([
@@ -7779,7 +8534,6 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
           ["Drawdown episodes", count(a.episodes.length)],
         ]),
       )}</div>` +
-      kpis(s, a) +
       `<div class="toolbar">${rollingControl()}</div><div class="grid-two">${rollingPanel(s, a, "maxDrawdown", `Rolling ${state.months}-month drawdown`, "Worst peak-to-trough loss wholly inside each window.", "dd-window")}${panel(
         "Return distribution",
         `${periodUnit(s)} close-to-close returns.`,
@@ -7834,7 +8588,7 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
       "standalone",
     );
     return (
-      `<div class="toolbar">${rollingControl()}<span>Compare the same trailing period at each date.</span></div><div class="grid-two">` +
+      rollingReading(s, a) + `<div class="toolbar">${rollingControl()}<span>Compare the same trailing period at each date.</span></div><div class="grid-two">` +
       rollingPanel(
         s,
         a,
@@ -7890,7 +8644,13 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
     const amounts = D.monthlyAmounts(s, a);
     const amountNote = "Each cell shows return (%) above change in equity (" + amounts.unit + ").";
     return (
-      kpis(s, a) +
+      panel(
+        "Monthly return heatmap",
+        amountNote + " Year return uses the opening and closing equity within the selected dates. A dash means no measured return.",
+        heatmap(s, a, false, amounts),
+        "",
+        "standalone calendar-heatmap",
+      ) +
       annualPanel(s, a) +
       panel(
         "Full-year averages",
@@ -7902,13 +8662,6 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
           ["Full-period CAGR", growthPct(a.summary.cagr)],
         ]),
         "", "standalone annual-averages",
-      ) +
-      panel(
-        "Monthly return heatmap",
-        amountNote + " Year return uses the opening and closing equity within the selected dates. A dash means no measured return.",
-        heatmap(s, a, false, amounts),
-        "",
-        "standalone calendar-heatmap",
       )
     );
   }
@@ -7962,7 +8715,7 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
     } else scope.push("The source supplied no dated trade ledger.");
     if (!r.count && unknownCount) scope.push("Trade count and P&L from dated rows are unknown for this selection.");
     else if (uncertain) scope.push("Statistics use the supplied closes. Streaks require the full sequence.");
-    const scopeNote = `<p class="${uncertain || !hasLedger ? "notice" : "explain"}">${escape(scope.join(" "))}</p>`;
+    const scopeNote = `<p id="trade-ledger-scope" class="${uncertain || !hasLedger ? "notice" : "explain"}">${escape(scope.join(" "))}</p>`;
     const why =
       r.reason || "Supply dated net profit or loss for each closed trade.";
     const fields = [
@@ -8199,9 +8952,18 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
       !costRows.length && "The source supplied no numeric execution cost breakdown.",
     ].filter(Boolean).join(" ");
     const sourceNote = omissions ? `<p class="explain">${escape(omissions)}</p>` : "";
-    if (!r.count && unknownCount) return headline + scopeNote + totals + sourceNote + (s.costModel ? assumptions : "");
+    const side = tradeDirection ? tradeDirection + " " : "";
+    const tradeLead = r.count ? "The " + count(r.count) + " dated " + side +
+      (r.count === 1 ? "close shows " : "closes show ") + amount(all.netPnl) + " in realized net P&L." :
+      unknownCount ? "Dated closes do not establish trading profit for this selection." :
+      "The ledger records no " + side + "closes on these dates.";
+    const ledgerLimit = partial ? "The dated ledger is partial. " : countConflict ? "The dated ledger and source count disagree. " : "";
+    const reading = readerSummary(s, tradeLead, ledgerLimit +
+      "Open positions are outside closed-trade P&L. Full-source cost totals have their own dates.",
+      "#trade-ledger-scope", "Check trade ledger coverage");
+    if (!r.count && unknownCount) return headline + scopeNote + totals + reading + sourceNote + (s.costModel ? assumptions : "");
     return (
-      headline + scopeNote +
+      reading + headline + scopeNote +
       (r.count ? `<div class="grid-two">${chronology}${sizes}</div>` : "") + summary + '<div class="grid-two">' +
       panel(
         "Trade quality",
@@ -8599,7 +9361,8 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
   function peerPanel(s) {
     const peers = all.filter((k) => k.id !== s.id);
     if (!peers.length)
-      return panel(
+      return readerSummary(s, "This report contains only one series.", "A relative result needs a second dated history.",
+        ".empty", "Inspect comparison availability") + panel(
         "Compare series",
         "",
         empty(
@@ -8618,7 +9381,8 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
     const prompt = !assigned && !onlyPeer ? '<option value="">Choose a comparison series</option>' : "";
     const choices = `<div class="toolbar"><label for="peer-select">Comparison series</label><select class="input-select" id="peer-select">${prompt}${peers.map((k) => `<option value="${escape(k.id)}" ${activeClass(k.id, b?.id)}>${escape(k.name)} · ${kinds[k.kind]}</option>`).join("")}</select></div>
       <p class="evidence-text">${escape(assignment + choiceNote)}</p>`;
-    if (!b) return choices;
+    if (!b) return readerSummary(s, count(peers.length) + " comparison series are available.",
+      "Select a reference to compare the two histories on common dates.", "#peer-select", "Choose a reference") + choices;
     const left = D.sessionSeries(s), right = D.sessionSeries(b);
     const compatible = left && right && left.evidence.sessionCalendar === right.evidence.sessionCalendar;
     const useSession = compatible && state.peerClock === "session";
@@ -8642,7 +9406,7 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
       <details class="chart-help"><summary>${matched} matched marks</summary><p class="explain">${escape(original.name)}: ${clock(original)}. ${escape(b.name)}: ${clock(b)}.
       Excluded marks: ${am.length - matched} selected, ${bm.length - matched} reference.
       ${compatible ? "Session calendar: " + escape(left.evidence.sessionCalendar) + "." : "Session matching needs daily marks with the same declared session calendar and an explicit trading date per mark."}</p></details>`;
-    let commonReturn = null;
+    let commonReturn = null, referenceReturn = null;
     let comparison = empty(
         "No shared opening and closing marks",
         "The two histories need at least two common timestamps inside the selected dates.",
@@ -8657,6 +9421,7 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
         }),
       );
       commonReturn = analyses[0].summary.totalReturn;
+      referenceReturn = analyses[1].summary.totalReturn;
       const lines = pair.map((k, i) => ({
         times: k.times,
         values: k.equity.map((e) => (e * 100) / k.equity[0]),
@@ -8750,6 +9515,13 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
             "The reference needs matching opening and closing intervals.",
         );
     return (
+      readerSummary(original, pair ? "Across shared endpoints, " + original.name + " changed " + pct(commonReturn, 2, true) +
+        " and " + b.name + " changed " + pct(referenceReturn, 2, true) + "." :
+        "There are fewer than two shared marks with " + b.name + ".",
+        (pair ? date(pair[0].times[0]) + " – " + date(pair[0].times.at(-1)) + ". " : "") +
+        count(rel.count) + " paired return intervals qualify for relative measures. " +
+        (rel.reason || "The indexed paths each start at 100."),
+        pair ? "#peer-chart" : "#peer-clock", pair ? "Inspect the common dates" : "Inspect date alignment") +
       `<div class="comparison-controls">${choices}${alignment}</div>` +
       `<div class="grid-hero">${panel("Indexed comparison", "Growth of 100 across shared opening and closing marks.", comparison, Number.isFinite(commonReturn) ? chartReading("Selected series return", pct(commonReturn, 2, true), valClass(commonReturn)) : "")}${panel("Relative performance", "Measured on paired return intervals.", stats + (rel.reason ? `<p class="chart-caption">${escape(rel.reason)}</p>` : ""))}</div>` +
       snapshot +
@@ -8996,7 +9768,7 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
         ]) +
           `<p class="explain">${escape(s.accounting || "The source did not describe its accounting basis.")}</p><p class="evidence-text">${escape(s.costModel || "The source did not describe its cost model.")}</p>`,
       );
-    const analyst = findings.downloadButton + disclosure("Source and assumptions", assumptions) + measurement +
+    const analyst = findings.downloadButton + disclosure("Source and assumptions", assumptions) + '<div id="reader-measurement">' + measurement + "</div>" +
       disclosure("Availability and input requirements", coverage) +
       disclosure("Source notes", noteList) +
       disclosure("Source statistics", findings.fields(s.sourceMetrics)) +
@@ -9013,7 +9785,12 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
         "",
         "standalone",
       );
-    return trust + findings.riskPanels(s) + findings.testPanel(e) +
+    const gaps = a.meta.gaps.length;
+    const measured = count(a.times.length) + " selected equity marks provide " + count(a.meta.validReturns) + " valid return observations.";
+    const limitation = gaps ? count(gaps) + " missing " + (gaps === 1 ? "interval was" : "intervals were") +
+      " excluded from return statistics." : "The report's sampling rules detected no missing return intervals.";
+    return readerSummary(s, measured, limitation + " Source tests retain their original dates when you filter the report.",
+      "#reader-measurement", "Check the measurement basis") + trust + findings.riskPanels(s) + findings.testPanel(e) +
       '<details class="evidence-analyst"><summary>Analyst records and methods</summary>' + analyst + "</details>";
   }
 
@@ -9148,7 +9925,7 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
   }
   function explorerView(s, a) {
     const range = bounds(s);
-    return `<div class="toolbar">${rollingControl()}<span>Rolling measures share this window. Selected dates ${date(range.start)} – ${date(range.end)} UTC.</span></div>
+    return explorerReading(s, a) + `<div class="toolbar">${rollingControl()}<span>Rolling measures share this window. Selected dates ${date(range.start)} – ${date(range.end)} UTC.</span></div>
       ${explorerGroups(explorerItems(s, a))}`;
   }
 
@@ -9324,8 +10101,11 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
   }
   function activityView(s) {
     const rows = sessionRows(s);
+    const sessionScope = s.activity ? sessionRange(s) : null;
+    const sessionDates = sessionScope ? sessionScope.from + " – " + sessionScope.to + " · session dates" : null;
     if (!rows.length) {
-      return panel(
+      return readerSummary(s, s.activity ? "No activity sessions fall within the selected dates." : "This portfolio has no supplied activity ledger.",
+        "Exposure and margin require dated positions or requirements.", ".empty", "Inspect activity coverage", sessionDates) + panel(
         "Daily strategy activity and overnight margin",
         "",
         empty(
@@ -9553,6 +10333,12 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
     if (peakScenario) closingLink(rows[byDate.get(peakScenario.date)], peakScenario.amount, "schedule_scenario");
     for (const [basis, {row, point}] of intradayPeaks) links.push({row, time:point.time, amount:point.marginUsd,
       basis, kind:"intraday", label:"Highest observed · " + intradayKind(basis)[0]});
+    const firstPeak = links.find(link => link.basis === "broker_requirement") ||
+      links.find(link => link.basis === "schedule_estimate") || links[0];
+    const marginBasis = firstPeak && (firstPeak.kind === "intraday" ?
+      intradayKind(firstPeak.basis) : marginKind(firstPeak.basis))[0];
+    const marginReading = firstPeak ? "The highest observed " + marginBasis.toLowerCase() + " was " +
+      usd(firstPeak.amount) + " on " + firstPeak.row.date + ". " : "";
     const peakButtons = '<div class="peak-links">' + links.map((link, i) =>
       `<button type="button" class="small-button" data-peak-index="${i}">${escape(link.label)} · ${usd(link.amount)} · ${link.time == null ? link.row.date : new Date(link.time).toISOString()}</button>`).join("") + "</div>";
     const keys = [
@@ -9614,7 +10400,10 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
         '<p class="chart-caption"><strong>Schedule scenario' + (methodology.schedule_observed ? ' · ' + escape(methodology.schedule_observed) : '') +
         '.</strong> ' + escape(methodology.intradayBasis || s.activity.description || "The source applies a hypothetical margin schedule to these positions.") + '</p>' : '');
     return (
-      panel(
+      readerSummary(s, countKnown ? "At least one strategy held a position in " + count(invested) + " of " +
+        count(countKnown) + " sessions with an active count." : "Active strategy counts are unavailable across " + count(rows.length) + " supplied sessions.",
+        marginReading + count(intradaySessions) + " of " + count(rows.length) + " sessions contain intraday margin samples. Closing marks alone cannot establish the intraday peak.",
+        "#activity-chart", "Inspect session records", sessionDates) + panel(
         "Daily strategy activity and overnight margin",
         "The upper chart counts active strategies. The lower chart compares intraday and closing capital requirements in US dollars.",
         chartBody,
@@ -9908,15 +10697,17 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
         : "";
     if (state.view === "activity") $view.innerHTML = message + activityView(s);
     else if (opts.start > opts.end || (!a.times.length && state.view !== "explorer"))
-      $view.innerHTML = empty(
-        "No marks in this date range",
-        "There are no recorded equity values on the selected dates.",
-      ) + '<button type="button" class="small-button" data-range="All">Show full history</button>';
+      $view.innerHTML = readerSummary(s, "There are no equity marks on these dates.",
+        "Choose a date range with recorded marks to measure this history.", null, "Show full history");
     else $view.innerHTML = message + builders[state.view](s, a);
     if (s.kind === "portfolio" && ["overview","activity"].includes(state.view))
       $view.insertAdjacentHTML("beforeend", capitalSummary(s));
     if (state.view === "overview" && s.kind === "portfolio")
-      $view.insertAdjacentHTML("afterbegin", window.PortfolioPolicy.render(s, escape));
+      ($view.querySelector(".overview-hero") || $view.firstElementChild)?.insertAdjacentHTML("afterend", window.PortfolioPolicy.render(s, escape));
+    if (a.times.length && state.view === "overview")
+      $view.querySelector(".overview-hero")?.insertAdjacentHTML("afterend", overviewReading(s, a));
+    if (a.times.length && state.view === "calendar")
+      $view.querySelector(".calendar-heatmap")?.insertAdjacentHTML("afterend", calendarReading(s, a));
     for (const draw of plots) draw();
     updateScorecard();
     glossary.refresh({ series: s });
@@ -10125,6 +10916,17 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
   document.addEventListener("click", (event) => {
     const b = event.target.closest("button");
     if (!b) return;
+    if (b.hasAttribute("data-reader-target")) {
+      const target = $view.querySelector(b.dataset.readerTarget);
+      if (target) {
+        for (let node = target; node; node = node.parentElement)
+          if (node.tagName === "DETAILS") node.open = true;
+        if (target.tabIndex < 0) target.tabIndex = -1;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:"center"});
+      }
+      return;
+    }
     if (b.hasAttribute("data-source-download")) {
       findings.download(byId.get(state.id));
       return;
@@ -10407,6 +11209,7 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
     previousSelection = signature(selectionParams());
     navigate(state.view, !initial);
   }
+  window.AtlasReportFinder({all, views, state, byId, navigate, changeSeries});
   restoreLocation(true);
   window.addEventListener("popstate", () => restoreLocation());
   window.addEventListener("hashchange", () => restoreLocation());
