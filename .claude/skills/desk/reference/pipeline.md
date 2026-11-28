@@ -24,6 +24,8 @@ Not in the lane: Scout (haiku) and Reader (a general-purpose agent with `model: 
 
 Every question with a default is answered by `vault/Toolbox/Defaults.md`; nothing waits for the user before step 11.
 
+For a book construction at step 13, the Portfolio Manager traces dispositions, compares the group replays with equal capital, checks portfolio limits and challenges concentration. Use the [ordered selection workflow](../../../../docs/research-to-report.md#portfolio-selection-workflow) and [input guide](../../../../docs/portfolio-selection-input.md). Preserve the candidate-review path for an addition to an existing book. Include the research comparison in the desk handoff. The monthly funding decision belongs to the owner.
+
 ## Prompt of an agent
 
 The strategy folder, the step and phase in one line, the line on defaults, and nothing that would steer it. Example: `Strategy folder: vault/2 Strategies/Pipeline/Crypto TSMOM/. Phase gate. Do not wait for an answer: take the default of vault/Toolbox/Defaults.md, write it as an assumption, and go on.`

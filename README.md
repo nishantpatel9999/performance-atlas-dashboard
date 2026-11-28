@@ -90,11 +90,21 @@ Performance Atlas is a fork of [Quantreo/ai-quant-pod](https://github.com/Quantr
 
 ## Construct and size a portfolio
 
-**Equal weight means equal funded starting capital per strategy after the common reserve.** The whole-contract search fits each strategy's permitted quantities to its allowance. Contract counts may differ. Unused cash stays in that strategy's allowance.
+1. Trace each strategy from its hypothesis through its disposition. Record why it is eligible, paper-only, or excluded. Freeze the portfolio mandate, economic families, permitted quantities, fit window, and final selection cutoff before comparing groups. Keep the holdout sealed.
+2. Replay competing groups on the same funded account. Include an equal-capital comparator. Divide opening cash after the common reserve equally among its named strategies. Fit whole orders within each allowance and retain the unused cash. Challenge a concentrated proposal by removing the dominant member or family and replaying a diversified alternative.
+3. Run the selection command below from the Atlas source root. To generate combinations, set `"search": {"maxEvaluations": 80}` (or another positive budget) and omit `candidates`. The search can omit a member or use one of its documented quantities. Alternatively, supply an explicit `candidates` shortlist. Compare precomputed group portfolio replays on matched assumptions and dates.
+4. Apply the limits below to each combined book over the fit window and the longer pre-holdout replay. Rank feasible candidates on net growth, drawdown, smoothness, correlation and family concentration with the declared weights. Report coverage, rejections and differences from equal capital. Peak margin utilization tests a ceiling. High average utilization or cash deployment alone establishes no growth advantage.
+5. Give the owner a research comparison. A later evaluation uses frozen membership and quantities. The owner decides which book, if any, to fund in the monthly review.
 
-- **Default objective.** Maximize the share of starting capital deployed in permitted positions.
-- **Margin objective.** When explicitly requested, maximize average margin utilization across matched settlement observations.
-- **Other equality rules.** Use explicitly named methods for equal deployed equity, risk, drawdown, or a capital-step budget benchmark.
+```sh
+python -m lab.portfolio_selection INPUT.json
+```
+
+For a first run, generate a synthetic input with `python examples/performance/make_selection_example.py > INPUT.json` before running the command. For a project review, use the dated project records. The [input guide and executable example](docs/portfolio-selection-input.md) describe the records. The [desk workflow](docs/research-to-report.md#portfolio-selection-workflow) identifies who supplies them.
+
+For account-level selection, apply the tighter portfolio profile on both the sizing window and the longer historical replay. Cap portfolio drawdown at 15% and peak required margin at 40% of opening cash. Also check concurrent margin against 75% of marked equity, gross deposits against $300,000, pooled reserves and positive portfolio profit after doubling trading costs. A stricter mandate takes precedence. Use individual strategy metrics as inputs and diagnostics. A standalone drawdown can exceed the portfolio limit while its contribution reduces combined risk.
+
+Rank surviving mixes by compound annual growth (or mean complete-calendar-year return when specified), smaller drawdowns, lower variability of portfolio returns, lower correlation of strategy results, and lower concentration by economic market. The default gives each preference equal weight. State the chosen trade-off and show the equal-capital control on the same dates.
 
 | Portfolio limit | Hard maximum |
 | --- | ---: |
@@ -104,7 +114,7 @@ Performance Atlas is a fork of [Quantreo/ai-quant-pod](https://github.com/Quantr
 
 Apply any tighter operating limits. Withdrawals leave deposit headroom unchanged. Trading gains can take account equity above $300,000. Check applicable broker and regulatory requirements. Mark missing evidence as **unverified**. Settlement observations establish results only at the times they cover.
 
-Record the tested quantities, search coverage, effective limits, and source evidence. Label a single permitted combination **fixed-only**. When a later test is available, replay the selected quantities without reselecting them and compare with the baseline on the same dates.
+For an explicit deployment or margin study, `sizing-search` ranks allocations by `maximize_assigned_equity` or `maximize_mean_utilization`. Its receipt measures the requested sizing objective. A fixed capital-step budget is a separate benchmark.
 
 [Interactive sizing example](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/sizing-report.html) · [Sizing inputs](examples/performance/sizing-search.json) · [Whole-contract search](docs/portfolio-sizing.md#optimize-a-whole-contract-portfolio) · [Capital-step benchmark](docs/portfolio-sizing.md#construct-an-equal-target-futures-portfolio)
 
@@ -146,27 +156,26 @@ results]. Save it to [output folder, default results/performance-atlas/].
    the cap. Apply tighter limits. Verify broker and regulatory requirements.
    Mark missing intraday, broker, or funding coverage unverified.
 
-   For an equal-weight request, run sizing-search with equal_capital. Use
-   maximize_assigned_equity by default. Use maximize_mean_utilization when
-   I explicitly request margin optimization. Split funded capital equally
-   after the reserve. Fit each strategy's permitted whole orders to its
-   allowance. Keep the unused cash with that strategy.
-   Use equal_equity, risk, drawdown, or capital-step methods only when I
-   name that basis. Use the equal-target gate for an explicitly requested
-   capital-step benchmark. Record the budget, order rules, target and achieved
-   shares, and percentage-point drift. Label fractional paper comparisons and
-   any one-order exception. Reconcile saved evidence.equalTarget with the gate.
+   For portfolio selection, use the pinned Atlas source and follow
+   docs/portfolio-selection-input.md. Trace the hypothesis, data check,
+   backtest, analyst review, red team, rule freeze, test authorization, test
+   result and disposition in order.
+   Record paper imports and exclusions. Freeze the mandate before comparison.
+   Run python -m lab.portfolio_selection INPUT.json on the group replays.
+   Generate combinations with search.maxEvaluations or compare an explicit
+   candidates shortlist. Compare the fit window and longer pre-holdout replay.
+   Include the equal-capital control after reserve and whole-order rounding.
+   Compare member and family shares, common exposures and removal challenges.
+   Show the objective weights, binding limits, missing evidence, coverage,
+   rejected groups and differences from the control. High utilization uses
+   collateral headroom. Rank feasible groups by the stated preferences.
+   Preserve the receipt. Set portfolioSelectionFile on a research portfolio
+   series and reconcile its equity, selected quantities and margin with the
+   receipt. Present the result for owner review.
 
-   Record pooled or separate funding, dated margin, stress cases, drawdown
-   reserves, contract data, sizing basis, objective, limits, candidate coverage,
-   and result status. Source each order minimum, increment,
-   limit, and cash amount per unit. Show target weights and achieved weights,
-   funded and deployed dollars, idle cash, and configured and observed
-   quantities. Report a single permitted mix as fixed-only.
-   Preserve a comparable baseline and record blocked candidates. Replay frozen
-   quantities on a later ledger when available. Use sizingSearchFile and an
-   explicit periodsPerYear in the report configuration. Add sizingHoldoutFile
-   for the later ledger. Use maxRiskBps only for a separate volatility limit.
+   If I request a cash deployment or margin utilization study, use sizing-search
+   with that objective. Use sizingSearchFile and an explicit periodsPerYear
+   for that study, and sizingHoldoutFile for a later frozen sizing replay.
 
 4. Build the report.
    python atlas_release.py --revision FULL_SHA build --config CONFIG --output HTML

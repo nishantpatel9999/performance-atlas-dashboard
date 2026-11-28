@@ -6,7 +6,7 @@ import re
 import tempfile
 from pathlib import Path
 
-from .inputs import validate_bundle
+from .inputs import load_config, validate_bundle
 from .portfolio_policy import assess
 from .provenance import current_stamp, render_stamp
 
@@ -23,7 +23,15 @@ BUILD_SLOT = "<!--REPORT_BUILD-->"
 
 def render_bundle(bundle, output, *, build_stamp=None):
     """Write one atomic v1 report. A fixed build stamp also reproduces its timestamp."""
-    data = validate_bundle(bundle)
+    return _render_validated(validate_bundle(bundle), output, build_stamp=build_stamp)
+
+
+def render_config(path, output):
+    """Load and check source records once before writing their offline report."""
+    return _render_validated(load_config(path, output=output), output)
+
+
+def _render_validated(data, output, *, build_stamp=None):
     for item in data["series"]:
         if item["kind"] == "portfolio":
             item["evidence"] = {**item.get("evidence", {}), "historicalPolicy": assess(item)}

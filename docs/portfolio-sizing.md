@@ -184,7 +184,9 @@ The [synthetic sizing dashboard](../examples/performance/sizing-report.html) sho
 
 ## Optimize a whole-contract portfolio
 
-“Build an equal-weight portfolio” directly triggers `sizing-search`. Use `equal_capital` and rank the feasible quantities by `maximize_assigned_equity`, the share of opening cash deployed. This is the default even when the request omits an objective. If the customer explicitly asks to optimize margin use, retain the equal funded allowances and set `objective` to `maximize_mean_utilization`. Also run the search for an explicit efficient-funding or optimized-sizing request. A stated margin ceiling always applies as a constraint. Both objectives use the same feasibility checks. Keep a fixed baseline to answer “What did the stated rule produce?” Freeze its membership, quantities or sizing rule, funding, costs and dates. The `equal-target` gate can check that baseline or compare aggregate sizing budgets under its own objectives. Keep separate portfolio IDs when reporting both histories. A feasible baseline alone leaves the efficient-funding question open.
+For standard portfolio construction, run `python -m lab.portfolio_selection INPUT.json`. Compare precomputed group portfolio replays and their equal-capital control on the same terms. Apply feasibility gates before ranking net growth, drawdown, smoothness, correlation and family concentration. See the [selection workflow](research-to-report.md#portfolio-selection-workflow) and the [input guide and example](portfolio-selection-input.md).
+
+Use the whole-contract `sizing-search` utility described below for a specific sizing question. Its default equal-capital objective, `maximize_assigned_equity`, measures documented deployment divided by opening cash. Its explicit margin objective, `maximize_mean_utilization`, measures average matched collateral use. Neither score measures growth. The peak utilization limit still binds under both objectives. Preserve the baseline's funding, quantities, costs, dates and portfolio ID.
 
 ### Equal starting capital and explicitly named alternatives
 
@@ -287,6 +289,8 @@ Sizing by strategy is not enough when strategies share risk. Apply three checks 
 - **Sector share**: no sector or strongly correlated cluster supplies more than 50% of peak concurrent margin. The Turtle unit limits enforced the same idea with caps of 4 units per market, 6 per correlated group and 10 to 12 per direction; those caps, not the entries, are what survived the crash of October 1987.
 - **Same instrument overlap**: two strategies trading the same contract count as one position for overlap analysis. Their margins and drawdowns are not independent, whatever their backtest correlation in flat periods.
 - **Hidden beta**: equity-index strategies correlate in a crisis even across regions and styles. Clenow's warning applies: a portfolio of equity-index futures strategies can be one large equity bet wearing several costumes.
+
+For group selection, report the largest member and economic family by deployed capital, each as a share of total deployed capital. Check the mandate's member and family caps independently of the correlation matrix. For example, several low-correlation index strategies can still draw on the same equity exposure during a selloff. Remove the largest family or cap its allocation, replay under the same cash, costs and dates, and compare net growth, drawdown, peak margin and eligibility with the original group and equal-capital control. Label the concentration measure and denominator. The share of deployed capital and the share of peak margin answer different questions.
 
 Record how a concentration finding affects the proposal. Any binding limit breach disqualifies that candidate.
 

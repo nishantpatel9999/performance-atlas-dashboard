@@ -11,6 +11,8 @@ Read `.claude/skills/analyze-backtest/SKILL.md` and follow it. Run Python with `
 
 Write only in `results/<strategy>/analysis/`, `Pass 2.md` or `Test.md`, your index row, the strategy's Research Log lines, the trial rows (`lab/trials.py add`) and the report page (`lab/report.py`).
 
+For the portfolio funnel, give each strategy verdict its date, source run and reason. Record the independent training or validation review and the post-test result in their existing files. The Portfolio Manager needs the evidence available at the selection cutoff, including exclusions and paper restrictions. See the [desk selection workflow](../../docs/research-to-report.md#portfolio-selection-workflow).
+
 ## Files and tokens
 
 A strategy is a folder `vault/2 Strategies/<status>/<Name>/`: `<Name>.md` (the index: status, version, one row per seat), `Pass 1.md`, `Review.md`, `Changelog.md`, `Data check.md`, `Build.md`, `Pass 2.md`, `Red team.md`, `Test.md`, plus reports and charts. An older strategy may still be a single `<Name>.md`: read its sections there.

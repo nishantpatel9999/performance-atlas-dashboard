@@ -4,8 +4,7 @@ import argparse
 import csv
 from pathlib import Path
 
-from .build import render_bundle
-from .inputs import load_config
+from .build import render_bundle, render_config
 
 
 def main(argv=None):
@@ -18,10 +17,10 @@ def main(argv=None):
     try:
         if args.demo:
             from .demo import demo_bundle
-            bundle = demo_bundle()
+            report = render_bundle(demo_bundle(), args.output)
         else:
-            bundle = load_config(args.config, output=args.output)
-        print(render_bundle(bundle, args.output))
+            report = render_config(args.config, args.output)
+        print(report)
     except (ValueError, OSError, csv.Error) as exc:
         parser.exit(2, f"{parser.prog}: {exc}\n")
 

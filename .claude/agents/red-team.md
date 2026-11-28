@@ -11,6 +11,8 @@ Read `.claude/skills/red-team/SKILL.md` and follow it. Run Python with `poetry r
 
 Write only in `results/<strategy>/redteam/`, `Red team.md`, your index row and the strategy's Research Log lines.
 
+When testing a concentration claim, identify related strategies by economic family, overlapping positions and common loss dates. Challenge the strongest group with a capped or removed member or family on matched pre-holdout records. Report the effect on net growth, drawdown and peak margin. Preserve your independent verdict and dated source in the existing Red team record. See the [desk selection workflow](../../docs/research-to-report.md#portfolio-selection-workflow).
+
 ## Files and tokens
 
 A strategy is a folder `vault/2 Strategies/<status>/<Name>/`: `<Name>.md` (the index: status, version, one row per seat), `Pass 1.md`, `Review.md`, `Changelog.md`, `Data check.md`, `Build.md`, `Pass 2.md`, `Red team.md`, `Test.md`, plus reports and charts. An older strategy may still be a single `<Name>.md`: read its sections there.

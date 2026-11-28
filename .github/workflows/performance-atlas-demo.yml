@@ -24,9 +24,10 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          python -m pip install playwright numpy pandas
+          python -m pip install playwright numpy pandas pytest
           python -m playwright install --with-deps chromium
           python -m unittest discover -s tests -p test_release_acceptance.py
+          python -m pytest -q tests/test_selection_funnel.py tests/test_portfolio_alternatives.py tests/test_portfolio_selection.py tests/test_selection_walkthrough.py tests/test_report_portfolio_selection.py
           python -m lab.performance --config examples/performance/report.json --output "$RUNNER_TEMP/calendar.html"
           python -m lab.performance.verify_calendar --html "$RUNNER_TEMP/calendar.html" --expected examples/performance/monthly-reference.csv
       - id: demo

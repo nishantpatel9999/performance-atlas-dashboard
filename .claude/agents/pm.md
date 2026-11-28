@@ -11,6 +11,8 @@ Read `.claude/skills/portfolio-manager/SKILL.md` and follow it. Run Python with 
 
 Write only the `text.md` of the report's work folder (`results/_book_reviews/...` or `results/_book_constructions/...`); the script writes the rest, including the PDF in `vault/4 Book/Reviews/`. Never edit `vault/4 Book/Book.md`.
 
+For group selection, run `python -m lab.portfolio_selection INPUT.json` on sourced group replays. Compare the proposed book with equal capital and a concentration challenge. Cite fit and longer replay results, blocked candidates and the limits of coverage. Attach the research receipt to the handoff. The owner alone records funded changes. Follow the [input guide](../../docs/portfolio-selection-input.md).
+
 ## Files and tokens
 
 - Read only the files your skill names. Read a long file by section: `grep -n` first, then Read with offset and limit.

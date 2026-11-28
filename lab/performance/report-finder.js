@@ -7,7 +7,7 @@ window.AtlasReportFinder = function ({all, views, state, byId, navigate, changeS
   const list = dialog.querySelector(".find-results");
   const status = dialog.querySelector("[role=status]");
   const pageWords = {
-    overview: "equity performance capital sizing budget contracts return CAGR limits",
+    overview: "equity performance capital sizing budget contracts return CAGR limits portfolio selection decision family group concentration",
     calendar: "monthly heatmap yearly annual growth seasonality",
     drawdowns: "loss peak trough recovery underwater episodes",
     rolling: "window Sharpe Sortino Calmar volatility",

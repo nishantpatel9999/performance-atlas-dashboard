@@ -275,7 +275,11 @@ Open the HTTPS URL printed by Serve, check the selected portfolio and compare th
 
 For every portfolio report combined drawdown against 20%, same-time required margin/equity against 75%, and cumulative external deposits including the opening deposit against USD $300,000. Apply any stricter effective caps. Withdrawals do not restore deposit headroom. Trading gains may lift equity above $300,000. Show measured breaches at their actual timestamps. Label missing broker or intraday coverage unverified and withhold a full pass. Check [the complete evidence requirements](portfolio-sizing.md#hard-limits-for-every-portfolio).
 
-“Build an equal-weight portfolio” triggers `sizing-search` with `equal_capital` and the default `maximize_assigned_equity` objective. Use `maximize_mean_utilization` only when the customer explicitly asks to optimize margin use. Show the common reserve, equal funded allowances, whole quantities, deployed amounts and unused cash by strategy. For an explicitly requested `equal_equity` study, label the denominator as total deployed equity. Label all other named methods by their own bases.
+For a portfolio selection, follow the [input guide](portfolio-selection-input.md) and run `python -m lab.portfolio_selection INPUT.json` from the Atlas source root. Give the proposed group and equal-capital comparator separate identities. Match the dated allocations, funded allowances after reserve, deployed amounts, idle cash and whole quantities to their replays. Report the fit and longer pre-holdout results, concentration challenges, blocked candidates, tested coverage and gaps. Reconcile the report to the exact selected vector. Identify an empty selection and its reasons. The owner decides whether to fund a proposal.
+
+Set `portfolioSelectionFile` on a dedicated portfolio series to the selection input or receipt. With a selected book, supply its `id`, `name` and `periodsPerYear` so the builder can create the marked equity and margin series. A nonselection has no selected equity path. Use an identified reference history if the report must show that comparison.
+
+For a requested cash-deployment or margin-use study, apply the sizing-search configuration below. For equal deployed shares, label the `equal_equity` denominator as total deployed equity.
 
 ### Build a portfolio series from a sizing search
 

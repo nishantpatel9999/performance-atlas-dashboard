@@ -818,7 +818,7 @@ def construct_compute(name, strategies=None, imports=(), freeze_date=None):
 def construct_md(R):
     S, B = R["strats"], R["book"]
     L = [f"# Book construction numbers: {R['name']}", "", f"Common window {R['window'][0]} to {R['window'][1]} ({R['days']} days). "
-         "Each strategy alone at 10% vol; the book: equal risk by family, IDM, 10% target.", "", "## Strategies alone"]
+         "This is a daily-return research screen. Each strategy has a 10% standalone volatility target. The book uses equal risk by strategy family and a 10% volatility target. For account-level selection, run python -m lab.portfolio_selection with dated costs, funding and margin.", "", "## Strategies alone"]
     for n, s in S.items():
         L.append(f"- {n} ({s['family']}, {s['asset']}, {s['status']}): Sharpe {s['sr']:.2f}, after luck ({s['haircut']:.2f}) {s['sr_after_luck']:.2f}, "
                  f"full-sample t {s['t_full']:.2f}, vol {pc(s['vol'])}, max DD {pc(s['mdd'])}, worst month {pc(s['worst'])}, "
@@ -941,7 +941,7 @@ def construct_build(name):
         dec.append([r"\textbf{Proposed book}", r"\multicolumn{4}{r}{\textbf{" + rf"Sharpe {ff(P['sr'])}, max DD {fpc(P['mdd'])}, {P['status']}" + "}}"])
     t_dec = table(r"Strategy & Drop hurts & After luck & $t$ & Proposed", dec,
                   rf"The proposal. A strategy earns its place if dropping it hurts the book in {fpc(KEEP_AT, 0)} of histories or more; it can carry money "
-                  r"with status passed, a full-sample $t$ of 2 or more and a Sharpe ratio after luck above zero. A daily replay leaves the portfolio funding and intraday margin gates unverified.",
+                  r"with status passed, a full-sample $t$ of 2 or more and a Sharpe ratio after luck above zero. This daily-return study leaves portfolio funding and intraday margin unverified. Account-level selection requires a separate replay of dated positions, costs and required margin.",
                   "tab:dec", "lrrrl")
     t_year = table(r" & Book & " + (" & ".join(hd(n) for n in names) if len(names) <= 5 else "Best alone & Worst alone"),
                    [[y, fpc(v["book"])] + ([fpc(v[n]) for n in names] if len(names) <= 5 else
@@ -977,7 +977,7 @@ def construct_build(name):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="The PM's reports: review (a candidate against the book) or construct (a book from a set of strategies).")
+    ap = argparse.ArgumentParser(description="Review a candidate or construct a daily-return research comparison. For account-level selection use python -m lab.portfolio_selection.")
     ap.add_argument("kind", choices=["review", "construct"])
     ap.add_argument("name", help="review: the candidate; construct: the name of the book to build")
     ap.add_argument("step", choices=["compute", "build", "html"])

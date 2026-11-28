@@ -172,7 +172,8 @@ def assess(s):
         limits[key] = min(value, caps[key])
     attribution = evidence.get("attribution")
     native_paper = isinstance(attribution, dict) and attribution.get("basis") == "paper_additive"
-    model = (evidence.get("type") in ("synthetic", "retrospective") or "sizingSearch" in evidence
+    selected_replay = bool((evidence.get("portfolioSelection") or {}).get("selected"))
+    model = (selected_replay or evidence.get("type") in ("synthetic", "retrospective") or "sizingSearch" in evidence
              or native_paper)
     fx = bool(evidence.get("markFxConverted"))
     deposits, opening_only, flows = deposit_history(

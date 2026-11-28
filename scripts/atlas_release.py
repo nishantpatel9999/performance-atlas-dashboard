@@ -22,7 +22,7 @@ API = f"https://api.github.com/repos/{REPOSITORY}"
 RAW = f"https://raw.githubusercontent.com/{REPOSITORY}"
 MODULES = {"build": "lab.performance", "evidence": "lab.performance.evidence",
            "verify-calendar": "lab.performance.verify_calendar", "equal-target": "lab.equal_target",
-           "sizing-search": "lab.sizing_search"}
+           "sizing-search": "lab.sizing_search", "portfolio-selection": "lab.portfolio_selection"}
 METADATA_LIMIT = 4 * 1024 * 1024
 FILE_LIMIT = 8 * 1024 * 1024
 PACKAGE_LIMIT = 32 * 1024 * 1024
@@ -113,7 +113,7 @@ def skill_text(revision):
     return checked_blob(data, item).decode("utf-8")
 
 
-def materialize(release, directory, with_construction=False, with_search=False):
+def materialize(release, directory, with_construction=False, with_search=False, with_selection=False):
     # Only traverse the two package ancestors and the performance subtree.
     # Raw downloads are pinned by commit and checked against its Git blob IDs.
     lab = entry(tree(release["tree"]), "lab", "tree")
@@ -126,6 +126,9 @@ def materialize(release, directory, with_construction=False, with_search=False):
     include_search = with_search or any(item["path"] == "sizing_search.py" for item in children)
     if include_search:
         files.append(("lab/sizing_search.py", entry(children, "sizing_search.py", "blob")))
+    if with_selection or any(item["path"] == "portfolio_selection.py" for item in children):
+        for name in ("portfolio_selection.py", "portfolio_alternatives.py", "selection_funnel.py"):
+            files.append(("lab/" + name, entry(children, name, "blob")))
     if with_construction or include_search:
         for name in ("capital.py", "equal_target.py"):
             files.append(("lab/" + name, entry(children, name, "blob")))
@@ -209,7 +212,8 @@ def main(argv=None):
             return 0
         with tempfile.TemporaryDirectory(prefix="atlas-release-") as temp:
             materialize(release, Path(temp), with_construction=any(s[0] == "equal-target" for s in steps),
-                        with_search=any(s[0] == "sizing-search" for s in steps))
+                        with_search=any(s[0] in ("sizing-search", "portfolio-selection") for s in steps),
+                        with_selection=any(s[0] == "portfolio-selection" for s in steps))
             interpreter = [sys.executable, "-I", "-B", "-c", RUN_MODULE, temp]
             for number, (tool, *arguments) in enumerate(steps, 1):
                 status = subprocess.run([*interpreter, MODULES[tool], *arguments]).returncode

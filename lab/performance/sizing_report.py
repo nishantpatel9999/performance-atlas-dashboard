@@ -155,7 +155,7 @@ def check_sizing_receipt(row):
     from decimal import Decimal
     from math import fsum, isclose
     from lab.capital import firm_policy
-    from lab.sizing_search import EQUALITY
+    from lab.sizing_search import EQUALITY, EQUITY, MEAN, RISKS
     from .inputs import _allocation_day, _number, _text, parse_time
 
     def require(ok, reason):
@@ -171,6 +171,9 @@ def check_sizing_receipt(row):
     require(isinstance(info, dict) and row["kind"] == "portfolio", "portfolio receipt expected")
     for key in ("equalityBasis", "riskBasis", "marginSource", "regulatorySource", "objective"):
         _text(info.get(key), "sizingSearch." + key)
+    require(info["objective"] in (EQUITY, MEAN), "unknown objective")
+    require(info["riskBasis"] in RISKS, "unknown riskBasis")
+    require(info.get("evidenceKind") in ("historical", "synthetic"), "unknown evidenceKind")
     _allocation_day(info.get("asOf"))
     current_policy = firm_policy()
     require(info.get("firmPolicy") == current_policy, "policy version or ceilings differ")
@@ -189,6 +192,7 @@ def check_sizing_receipt(row):
     tested, total, feasible = (search.get(k) for k in ("evaluated", "total", "feasible"))
     require(all(type(i) is int for i in (tested, total, feasible)) and 0 < feasible <= tested <= total,
             "invalid search coverage")
+    require(search.get("exhaustive") is (tested == total), "exhaustive flag differs from coverage")
     require(info.get("status") == ("optimal" if tested == total else "bounded_feasible"), "search scope differs")
     selected = info.get("selected", {})
     require(isinstance(selected, dict), "selected weights missing")

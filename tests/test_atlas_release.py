@@ -144,6 +144,29 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn(f"{release.RAW}/{sha}/lab/sizing_search.py", self.git.urls)
             self.assertFalse(any("sizing.json" in url for url in self.git.urls))
 
+    def test_selection_launcher_uses_the_same_pinned_funnel_for_search_and_report(self):
+        sha = self.git.heads[0]
+        root = Path(__file__).resolve().parents[1]
+        children = self.git.responses[f"{release.API}/git/trees/{'5' * 40}"]["tree"]
+        for name in ("capital.py", "equal_target.py", "sizing_search.py", "portfolio_selection.py",
+                     "portfolio_alternatives.py", "selection_funnel.py"):
+            children.append(self.git.file(sha, "lab", name, (root / "lab" / name).read_bytes()))
+        with caller_project():
+            from runpy import run_path
+            example = run_path(str(root / "examples/performance/make_selection_example.py"))["example"]()
+            example["search"]["maxEvaluations"] = 12
+            Path("account.json").write_text(json.dumps(example))
+            status, _, error = self.invoke("--revision", sha, "portfolio-selection", "account.json",
+                                           "--output", "decision.json")
+            self.assertEqual(status, 0, error)
+            self.assertEqual(json.loads(Path("decision.json").read_text())["status"], "selected")
+            self.git.urls.clear()
+            with patch.object(release.subprocess, "run") as child:
+                child.return_value.returncode = 0
+                self.assertEqual(self.invoke("--revision", sha, "build")[0], 0)
+            self.assertIn(f"{release.RAW}/{sha}/lab/selection_funnel.py", self.git.urls)
+            self.assertFalse(any("account.json" in url for url in self.git.urls))
+
     def test_resolve_queries_again_and_uses_the_utc_committer_date(self):
         for sha, date in zip(self.git.heads, ["2025.12.31", "2026.01.01"]):
             status, output, error = self.invoke("resolve")

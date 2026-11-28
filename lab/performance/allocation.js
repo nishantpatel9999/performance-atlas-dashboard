@@ -175,10 +175,100 @@
       '</tr></thead><tbody>' + records + '</tbody></table></div>';
     return panel("Portfolio sizing decision", scope + (study.evidenceKind === "synthetic" ? " · Synthetic example dated " : " · Historical study dated ") + study.asOf,
       '<p class="alloc-note">' + (study.search.total === 1 ? 'The permitted sizes left no alternative combination to compare. ' : 'The search favored ' + objective + ' among combinations that met the declared limits. ') +
-      html(coverage) + (funded ? ' Each strategy starts with the same funded allowance, subject to cent rounding. Whole contracts determine how much of its allowance it uses.' : '') + ' The equity and margin charts replay the selected contract counts.</p><dl class="alloc-tiles">' +
+      html(coverage) + ' This search assessed a single sizing objective. Multiobjective selection and family concentration were outside its scope.' + (funded ? ' Each strategy starts with the same funded allowance, subject to cent rounding. Whole contracts determine how much of its allowance it uses.' : '') + ' The equity and margin charts replay the selected contract counts.</p><dl class="alloc-tiles">' +
       tiles + '</dl>' + constraints + baseline + check + '<details class="alloc-more"><summary>Selected weights and margin sources</summary>' +
       ledger + '<p class="alloc-note">Broker or exchange input · ' + html(study.accountMarginSource || study.marginSource) +
       '<br>Applicable regulatory input · ' + html(study.regulatorySource) + '</p></details>', "", "alloc-panel");
+  }
+  function selectionStudy(study, to, panel) {
+    if (!study) return "";
+    if (to < study.asOf) {
+      return panel("Portfolio selection decision", "Decision dated " + study.asOf,
+        '<p class="alloc-note">The decision was recorded after the selected end date.</p>', "", "alloc-panel");
+    }
+    const share = n => known(n) ? (100 * n).toLocaleString("en-US", {maximumFractionDigits:2}) + "%" : "—";
+    const dollars = n => known(n) ? money(n / 100, "USD") : "—";
+    const chosen = study.candidates.find(c => c.id === study.selected);
+    const control = study.control;
+    const dates = values => html(values[0]) + " to " + html(values.at(-1));
+    const coverage = study.coverage;
+    const scope = coverage.method === "supplied_shortlist" ? fmt(coverage.tested) + (coverage.controlAdded ? " candidates including the control" : " supplied candidates") :
+      fmt(coverage.tested) + " of " + fmt(coverage.domainSize) + " permitted combinations";
+    const method = {exhaustive:"Exhaustive search", bounded:"Limited search", supplied_shortlist:"Supplied shortlist"};
+    const retained = chosen && control.status === "feasible" &&
+      Object.keys(chosen.contracts).length === Object.keys(control.contracts).length &&
+      Object.entries(chosen.contracts).every(([id, q]) => control.contracts[id] === q);
+    const outcome = retained ? "Equal capital retained · " + html(chosen.id) : chosen ? "Selected for research: " + html(chosen.id) :
+      study.status === "incomplete" ? "Incomplete assessment. No candidate selected." : "No feasible candidate.";
+    const addition = coverage.controlAdded ? " The search included the equal-capital contract mix." : "";
+    const intro = '<p class="evidence-lead">' + outcome + '</p><p class="alloc-note">' +
+      html(method[coverage.method]) + ' · ' + scope + '. ' + fmt(study.ranking.length) + ' qualified for ranking.' + addition + ' ' +
+      'This decision applies to research only. Live trading requires a separate decision.</p>';
+    const chronology = '<p class="alloc-note">Preference ranking used ' + dates(study.fitDates) +
+      '. The full replay covered ' + dates(study.replayDates) + '. The holdout starts ' + html(study.holdoutStart) + '.</p>';
+    const reasons = Array.from(new Set(study.candidates.flatMap(c => c.reasons))).map(reason =>
+      html(reason.replace(/[._]/g, " ")));
+    const reasonsText = reasons.length ? '<p class="alloc-note">Reported reasons for exclusion or missing evidence · ' +
+      reasons.join(", ") + '.</p>' : "";
+    const table = (label, columns, rows) => '<div class="table-wrap alloc-ledger" tabindex="0" role="region" aria-label="' +
+      html(label) + '"><table><caption>' + html(label) + '</caption><thead><tr>' +
+      columns.map(c => '<th scope="col">' + html(c) + '</th>').join("") + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    const assessed = chosen ? [chosen, control] : [control];
+    const labels = assessed.map(c => c === control ? "Equal-capital control" : c.id);
+    const measure = (name, read) => '<tr><th scope="row">' + html(name) + '</th>' +
+      assessed.map(c => '<td>' + read(c) + '</td>').join("") + '</tr>';
+    const growth = study.growthMetric === "cagr" ? "Compound annual growth rate (CAGR)" : "Arithmetic mean full-year return";
+    const comparison = table("Fit-window comparison", ["Measure", ...labels],
+      measure("Status", c => html(c.status)) +
+      measure("CAGR", c => share(c.fit?.metrics.cagr)) +
+      measure("Arithmetic mean full-year return", c => share(c.fit?.metrics.meanCalendarYearReturn)) +
+      measure("Maximum drawdown", c => share(c.fit?.metrics.maxDrawdownFraction)) +
+      measure("Return standard deviation", c => share(c.fit?.metrics.returnStdDev)) +
+      measure("Capital-weighted pair correlation", c => known(c.preferences?.correlation) ? fmt(c.preferences.correlation) : "—"));
+    const pairRows = assessed.flatMap(c => (c.fit?.pairCorrelations || []).map(p =>
+      '<tr><th scope="row">' + html(p.left) + ' / ' + html(p.right) + '</th><td>' +
+      html(c === control ? "Equal-capital control" : c.id) + '</td><td>' + fmt(p.correlation) +
+      '</td><td>' + share(p.weight) + '</td></tr>')).join("");
+    const pairDetail = pairRows ? '<details class="alloc-more"><summary>Fit-window pair correlations and weights</summary>' +
+      table("Matched daily net profit and loss", ["Pair", "Portfolio", "Correlation", "Pair weight"], pairRows) + '</details>' : '';
+    const definitions = '<p class="alloc-note">Return standard deviation measures daily return variability. ' +
+      'Pair weights use the product of the members’ deployed capital. A dash means the measure is unavailable. ' +
+      'The full-year mean uses complete calendar years only.</p>';
+    const paper = study.funnel.importedPaperOnly;
+    const eligibility = '<p class="alloc-note">' + fmt(study.funnel.strategies.length) + ' strategies have dated review records.' +
+      (paper.length ? ' Imported for paper research only: ' + html(paper.join(", ")) + '.' : '') + '</p>';
+    const criteria = {growth:growth, drawdown:"Drawdown", smoothness:"Return variability",
+      correlation:"Member correlation", familyConcentration:"Family concentration"};
+    const preferences = Object.entries(criteria).filter(([key]) => study.weights[key] > 0)
+      .map(([key, label]) => label + " (weight " + fmt(study.weights[key]) + ")").join(", ");
+    const panelBody = intro + '<p class="alloc-note">Ranked preferences · ' + html(preferences) + '.</p>' +
+      chronology + eligibility + reasonsText + comparison + definitions + pairDetail;
+    const decision = panel("Portfolio selection decision",
+      (study.evidenceKind === "synthetic" ? "Synthetic" : "Historical") + " research comparison · " + study.asOf,
+      panelBody, "", "alloc-panel");
+    const familyBreach = study.candidates.find(c => c.status === "blocked" && c.reasons.some(r => r.includes("family_")));
+    const shown = familyBreach ? [...assessed, familyBreach] : assessed;
+    function familyTable(c) {
+      const stats = c.concentration;
+      if (!stats) return "";
+      const rows = Object.entries(stats.familyMemberCounts).map(([family, n]) => {
+        const peak = c.replay?.metrics?.peakFamilyMarginShare?.[family];
+        return '<tr><th scope="row">' + html(family) + '</th><td>' + fmt(n) + '</td><td>' +
+          dollars(stats.deployedEquityByFamily[family]) + ' (' + share(stats.familyCapitalShares[family]) + ')</td><td>' +
+          share(peak?.share) + (peak?.date ? '<br>' + html(peak.date) : '') + '</td></tr>';
+      }).join("");
+      const caption = (c === control ? "Equal-capital control" : c.id) + " · " + c.status;
+      return table(caption, ["Economic family", "Members", "Deployed capital (share)", "Peak margin share (date)"], rows);
+    }
+    const groupTables = shown.map(familyTable).join("");
+    if (!groupTables) return decision;
+    const limits = study.limits;
+    const mandates = ["Family capital share limit " + share(limits.maxFamilyShareBps / 10000)];
+    if (known(limits.maxMembersPerFamily)) mandates.push("Member limit per family " + fmt(limits.maxMembersPerFamily));
+    if (known(limits.maxFamilyMarginShareBps)) mandates.push("Concurrent family margin limit " + share(limits.maxFamilyMarginShareBps / 10000));
+    return decision + panel("Group concentration", "Capital and margin by economic family",
+      '<p class="alloc-note">' + html(mandates.join(" · ")) + '.</p><p class="alloc-note">Each family’s margin share uses ' +
+      'total required margin at the same settlement in the full replay. Peak dates can differ by family.</p>' + groupTables, "", "alloc-panel");
   }
   function render({all, series, preferred, from, to, panel, jump, marks}) {
     if (series.kind === "benchmark") return "";
@@ -197,12 +287,13 @@
     const search = strategy ? "" : sizingStudy(series.evidence?.sizingSearch, all, panel);
     const notice = !strategy && typeof series.evidence?.sizingNotice === "string" ?
       '<p class="alloc-note">' + html(series.evidence.sizingNotice) + '</p>' : "";
+    const decision = strategy ? "" : selectionStudy(series.evidence?.portfolioSelection, to, panel);
     const data = portfolio?.allocation;
     if (!data || data.version !== 1) {
       const equity = marks ? '<dl class="equity-marks">' +
         tile("Opening equity", money(marks.opening,series.currency), marks.from) +
         tile("Closing equity", money(marks.closing,series.currency), marks.to) + '</dl>' : "";
-      return panel("Capital and contracts", series.name + (series.currency ? " · " + series.currency : ""),
+      return decision + panel("Capital and contracts", series.name + (series.currency ? " · " + series.currency : ""),
         notice + equity + '<p class="alloc-note">The source supplied no dated allocation ledger for this selection. See Evidence and methods for the sizing records.</p>',
         select + charts + (collateral || jump("evidence","View evidence")), "alloc-panel") + construction;
     }
@@ -254,7 +345,7 @@
       : '<p class="alloc-note">' + html(period) + '</p>';
     const details = '<p class="alloc-note">' + html(fundingHelp) + ' A dash means unavailable.</p>' +
       breakdown + coverage;
-    return search + panel("Capital and contracts", portfolio.name + " · " + pool + " · " + data.currency + " · " + date,
+    return decision + search + panel("Capital and contracts", portfolio.name + " · " + pool + " · " + data.currency + " · " + date,
       notice + summary + details, select + charts + collateral, "alloc-panel") + construction;
   }
   const api = {summarize, render};

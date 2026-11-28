@@ -340,7 +340,7 @@ def _load_allocation(row, base, output):
     row["allocation"] = _allocation_from_admissions(events)
 
 
-def _validate_series(item, where):
+def _validate_series(item, where, evaluated):
     _fields(item, REQUIRED, REQUIRED | OPTIONAL, where)
     for key in ("id", "name", "currency"):
         _text(item[key], f"{where}.{key}")
@@ -424,6 +424,9 @@ def _validate_series(item, where):
         if not isinstance(item[key], dict):
             raise ValueError(f"{where}.{key} must be an object")
         _json_value(item[key], f"{where}.{key}")
+    if "portfolioSelection" in item.get("evidence", {}):
+        from .selection_report import check_selection_series
+        check_selection_series(result, evaluated)
     if "sizingSearch" in item.get("evidence", {}):
         from .sizing_report import check_sizing_receipt
         check_sizing_receipt(item)
@@ -436,6 +439,10 @@ def _validate_series(item, where):
 
 def validate_bundle(bundle):
     """Return a validated v1 bundle. Retain the first nonpositive mark and stop there."""
+    return _validate_bundle(bundle, {})
+
+
+def _validate_bundle(bundle, evaluated):
     _fields(bundle, {"version", "title", "series"}, {"version", "title", "description", "series", "glossary"}, "report")
     if type(bundle["version"]) is not int or bundle["version"] != 1:
         raise ValueError("version must be 1")
@@ -452,7 +459,7 @@ def validate_bundle(bundle):
     rows = _array(bundle["series"], "series")
     if not rows:
         raise ValueError("series must contain at least one history")
-    series = [_validate_series(row, f"series[{i}]") for i, row in enumerate(rows)]
+    series = [_validate_series(row, f"series[{i}]", evaluated) for i, row in enumerate(rows)]
     kinds = {row["id"]: row["kind"] for row in series}
     if len(kinds) != len(series):
         raise ValueError("series ids must be unique")
@@ -656,9 +663,16 @@ def load_config(path, *, output=None):
         raise ValueError("the manifest must be a JSON object")
     config.setdefault("title", DEFAULT_TITLE)
     config.setdefault("version", 1)
+    # Receipts evaluated in this load still need to reconcile to their own series.
+    evaluated = {}
     for row in _array(config.get("series"), "series"):
         if not isinstance(row, dict):
             raise ValueError("each series must be a JSON object")
+        if "portfolioSelectionFile" in row:
+            from .selection_report import attach_selection
+            source = _read_json(_csv_path(path.parent, row.pop("portfolioSelectionFile"), output_path))
+            receipt = attach_selection(row, source)
+            evaluated[id(receipt)] = receipt
         if "sizingSearchFile" in row:
             from .sizing_report import searched_series
             spec = _read_json(_csv_path(path.parent, row.pop("sizingSearchFile"), output_path))
@@ -688,4 +702,4 @@ def load_config(path, *, output=None):
             if isinstance(diagnostic, dict) and "csv" in diagnostic:
                 _diagnostic_csv(diagnostic, _csv_path(path.parent, diagnostic.pop("csv"), output_path))
         _load_allocation(row, path.parent, output_path)
-    return validate_bundle(config)
+    return _validate_bundle(config, evaluated)

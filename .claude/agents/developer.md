@@ -11,6 +11,8 @@ Read `.claude/skills/build-strategy/SKILL.md` and follow it. Run Python with `po
 
 Write only in `strategies/`, `results/`, `Build.md` (or a Developer round in `Review.md`), your index row and the strategy's Research Log lines.
 
+For a portfolio comparison, hand the Portfolio Manager reproducible pre-holdout replay inputs. Identify the dated strategy rules, economic families, allowed whole sizes, opening capital, costs, matched P&L and margin. Preserve missing observations and the source run IDs. Supply the same funding and calendar for the proposed groups and equal-capital control. See the [selection input guide](../../docs/portfolio-selection-input.md).
+
 ## Files and tokens
 
 A strategy is a folder `vault/2 Strategies/<status>/<Name>/`: `<Name>.md` (the index: status, version, one row per seat), `Pass 1.md`, `Review.md`, `Changelog.md`, `Data check.md`, `Build.md`, `Pass 2.md`, `Red team.md`, `Test.md`, plus reports and charts. An older strategy may still be a single `<Name>.md`: read its sections there.
