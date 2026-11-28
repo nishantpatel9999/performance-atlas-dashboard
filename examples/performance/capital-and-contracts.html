@@ -53,7 +53,14 @@
 })();
 
 </script>
-    <style>:root {
+    <style>.portfolio-policy { padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--panel); }
+.portfolio-policy h2, .portfolio-policy p, .portfolio-policy dl, .portfolio-policy dd { margin: 0; }
+.portfolio-policy h2 { font-size: 1rem; }
+.portfolio-policy dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem),1fr)); gap: .75rem; margin-top: .5rem; }
+.portfolio-policy p, .portfolio-policy small { color: var(--muted); }
+.portfolio-policy dd { font-variant-numeric: tabular-nums; }
+</style>
+<style>:root {
   color-scheme: light;
   --signal: #f2ce81;
   --paper: #f6f5f2;
@@ -2818,7 +2825,7 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
         </details>
         <footer>
           <span>Performance Atlas Dashboard</span><span id="footer-source"></span>
-          <details id="atlas-build-info"><summary>Build details · 2026.11.28+22ce2d64a67f</summary><dl><dt>Skill version</dt><dd>2026.11.28+22ce2d64a67f</dd><dt>Source updated</dt><dd><time datetime="2026-11-28T17:01:43Z">2026-11-28 17:01:43 UTC</time></dd><dt>Git commit</dt><dd><a href="https://github.com/nishantpatel9999/performance-atlas-dashboard/commit/22ce2d64a67f716f29187f93accc97ca7254ad4a"><code>22ce2d64a67f716f29187f93accc97ca7254ad4a</code></a></dd><dt>Report built</dt><dd><time datetime="2026-11-28T17:01:43Z">2026-11-28 17:01:43 UTC</time></dd></dl></details><script id="atlas-build" type="application/json">{"built_utc":"2026-11-28T17:01:43Z","channel":"main","repository":"nishantpatel9999/performance-atlas-dashboard","revision":"22ce2d64a67f716f29187f93accc97ca7254ad4a","revision_utc":"2026-11-28T17:01:43Z","schema":1,"skill":"performance-atlas-report","version":"2026.11.28+22ce2d64a67f"}</script>
+          <details id="atlas-build-info"><summary>Build details · 2026.11.28+eb4c46c07308</summary><dl><dt>Skill version</dt><dd>2026.11.28+eb4c46c07308</dd><dt>Source updated</dt><dd><time datetime="2026-11-28T17:43:35Z">2026-11-28 17:43:35 UTC</time></dd><dt>Git commit</dt><dd><a href="https://github.com/nishantpatel9999/performance-atlas-dashboard/commit/eb4c46c07308bf102480f562814fce6c25858542"><code>eb4c46c07308bf102480f562814fce6c25858542</code></a></dd><dt>Report built</dt><dd><time datetime="2026-11-28T17:43:35Z">2026-11-28 17:43:35 UTC</time></dd></dl></details><script id="atlas-build" type="application/json">{"built_utc":"2026-11-28T17:43:35Z","channel":"main","repository":"nishantpatel9999/performance-atlas-dashboard","revision":"eb4c46c07308bf102480f562814fce6c25858542","revision_utc":"2026-11-28T17:43:35Z","schema":1,"skill":"performance-atlas-report","version":"2026.11.28+eb4c46c07308"}</script>
         </footer>
       </main>
     </div>
@@ -2898,8 +2905,34 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     <noscript
       ><p>Enable JavaScript to use the local charts and filters.</p></noscript
     >
-    <script id="report-data" type="application/json">{"description":"A small synthetic dataset that illustrates the CSV input format.","series":[{"accounting":"Sum of two funded sleeves with no external cash flows.","activity":{"rows":[{"active":2,"activePositions":[{"account":"example","closeQty":2,"strategyId":"trend","symbol":"FUT-A"},{"account":"example","closeQty":10,"strategyId":"carry","symbol":"STOCK-B"}],"date":"2023-12-22","intradayMargin":[{"marginBasis":"broker_requirement","marginUsd":0,"time":1703199600000},{"marginBasis":"broker_requirement","marginUsd":300,"time":1703258100000}],"marginBasis":"schedule_estimate","marginDetails":{"components":[{"account":"example","currency":"CAD","marginUsd":150.0,"method":"per_contract","netQty":2.0,"rate":100,"ruleId":"cad-contract","side":"long","symbol":"FUT-A","usdPerUnit":0.75,"validFrom":"2023-12-22","validTo":"2023-12-29"},{"account":"example","currency":"USD","marginUsd":168.0,"method":"notional_fraction","multiplier":1,"netQty":10.0,"price":40,"rate":0.42,"ruleId":"stock-value","side":"long","symbol":"STOCK-B","usdPerUnit":1,"validFrom":"2023-12-22","validTo":"2023-12-29"}]},"marginUsd":318.0,"overnight":2},{"active":2,"activePositions":[{"account":"example","closeQty":2,"strategyId":"trend","symbol":"FUT-A"},{"account":"example","closeQty":0,"heldDuring":true,"strategyId":"carry","symbol":"STOCK-B"}],"date":"2023-12-26","gaps":{"marginUsd":"Missing same-session CAD-to-USD FX for example/FUT-A."},"intradayMargin":[{"contributors":[{"marginUsd":250,"quantity":2,"strategyId":"trend","symbol":"FUT-A"}],"marginBasis":"schedule_scenario","marginUsd":250,"time":1703545200000},{"marginBasis":"schedule_scenario","marginUsd":null,"time":1703602800000}],"marginBasis":"unknown","marginUsd":null,"overnight":1},{"active":1,"activePositions":[{"account":"example","closeQty":1,"strategyId":"trend","symbol":"OPTION-C"}],"date":"2023-12-27","marginBasis":"broker_requirement","marginDetails":{"accounts":[{"account":"example","marginUsd":1200}]},"marginUsd":1200.0,"overnight":1},{"active":1,"activePositions":[{"account":"example","closeQty":10,"heldDuring":true,"strategyId":"carry","symbol":"STOCK-B"}],"date":"2023-12-28","marginBasis":"required_equity","marginUsd":1600,"overnight":1,"overnightScenarioUsd":1800},{"active":1,"activePositions":[{"account":"example","closeQty":0,"heldDuring":true,"strategyId":"trend","symbol":"OPTION-C"}],"date":"2023-12-29","intradayMargin":[{"marginBasis":"broker_requirement","marginUsd":1200,"time":1703860200000},{"marginBasis":"broker_requirement","marginUsd":0,"time":1703883000000}],"marginBasis":"broker_requirement","marginDetails":{"accounts":[{"account":"example","marginUsd":0}]},"marginUsd":0.0,"overnight":0}],"source":"Five synthetic sessions with invented rates and broker figures. The second session has no CAD exchange rate. Its intraday scenario applies an illustrative 2026 rate of USD 125 per contract to two contracts. The closing requirement for that session is unknown.","timeZone":"America/New_York"},"allocation":{"cashModel":"separate","currency":"USD","fundingDate":"2021-12-31","observationBasis":"modeled","observations":[{"byStrategy":{"carry":0,"trend":2},"date":"2023-12-22","grossContracts":2,"time":1703278800000},{"byStrategy":{"carry":0,"trend":2},"date":"2023-12-26","grossContracts":2,"time":1703624400000},{"byStrategy":{"carry":0,"trend":1},"date":"2023-12-27","grossContracts":1,"time":1703710800000},{"byStrategy":{"carry":0,"trend":0},"date":"2023-12-28","grossContracts":0,"time":1703797200000},{"byStrategy":{"carry":0,"trend":0},"date":"2023-12-29","grossContracts":0,"time":1703883600000}],"snapshots":[{"accountEquity":100000,"cumulativeDeposits":100000,"date":"2021-12-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":101050,"cumulativeDeposits":100000,"date":"2022-01-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":99745,"cumulativeDeposits":100000,"date":"2022-02-28","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":102760,"cumulativeDeposits":100000,"date":"2022-03-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":102300,"cumulativeDeposits":100000,"date":"2022-04-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":104310,"cumulativeDeposits":100000,"date":"2022-05-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":103430,"cumulativeDeposits":100000,"date":"2022-06-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":101110,"cumulativeDeposits":100000,"date":"2022-07-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":101730,"cumulativeDeposits":100000,"date":"2022-08-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":99875,"cumulativeDeposits":100000,"date":"2022-09-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":101760,"cumulativeDeposits":100000,"date":"2022-10-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":103240,"cumulativeDeposits":100000,"date":"2022-11-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":104250,"cumulativeDeposits":100000,"date":"2022-12-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":105490,"cumulativeDeposits":100000,"date":"2023-01-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":105330,"cumulativeDeposits":100000,"date":"2023-02-28","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":106835,"cumulativeDeposits":100000,"date":"2023-03-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":109200,"cumulativeDeposits":100000,"date":"2023-04-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":107515,"cumulativeDeposits":100000,"date":"2023-05-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":109550,"cumulativeDeposits":100000,"date":"2023-06-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":112113,"cumulativeDeposits":100000,"date":"2023-07-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":109460,"cumulativeDeposits":100000,"date":"2023-08-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":111860,"cumulativeDeposits":100000,"date":"2023-09-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":113440,"cumulativeDeposits":100000,"date":"2023-10-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":113335,"cumulativeDeposits":100000,"date":"2023-11-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":115610,"cumulativeDeposits":100000,"date":"2023-12-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]}],"startingFunding":100000,"version":1},"assetClass":"Multi-asset","currency":"USD","equity":[100000.0,101050.0,99745.0,102760.0,102300.0,104310.0,103430.0,101110.0,101730.0,99875.0,101760.0,103240.0,104250.0,105490.0,105330.0,106835.0,109200.0,107515.0,109550.0,112113.0,109460.0,111860.0,113440.0,113335.0,115610.0],"evidence":{"attribution":{"basis":"funded_equity","members":["trend","carry"]},"type":"synthetic"},"frequency":"monthly","id":"two-sleeve-book","kind":"portfolio","name":"Two-sleeve portfolio","periodsPerYear":12,"source":"monthly-marks.csv","status":"Synthetic example","times":[1640908800000,1643587200000,1646006400000,1648684800000,1651276800000,1653955200000,1656547200000,1659225600000,1661904000000,1664496000000,1667174400000,1669766400000,1672444800000,1675123200000,1677542400000,1680220800000,1682812800000,1685491200000,1688083200000,1690761600000,1693440000000,1696032000000,1698710400000,1701302400000,1703980800000]},{"accounting":"Supplied net equity marks","assetClass":"Futures","currency":"USD","equity":[60000.0,60800.0,59620.0,62400.0,61390.0,63650.0,62670.0,60120.0,60400.0,58750.0,60210.0,61830.0,62450.0,63410.0,62560.0,64345.0,66000.0,64300.0,66950.0,68203.0,65900.0,67860.0,69560.0,68990.0,70940.0],"evidence":{"method":"Supplied net equity marks","type":"imported"},"family":"Trend following","frequency":"monthly","id":"trend","kind":"strategy","name":"Trend sleeve","periodsPerYear":12,"source":"monthly-marks.csv","status":"Synthetic example","times":[1640908800000,1643587200000,1646006400000,1648684800000,1651276800000,1653955200000,1656547200000,1659225600000,1661904000000,1664496000000,1667174400000,1669766400000,1672444800000,1675123200000,1677542400000,1680220800000,1682812800000,1685491200000,1688083200000,1690761600000,1693440000000,1696032000000,1698710400000,1701302400000,1703980800000]},{"accounting":"Supplied net equity marks","assetClass":"Currencies","currency":"USD","equity":[40000.0,40250.0,40125.0,40360.0,40910.0,40660.0,40760.0,40990.0,41330.0,41125.0,41550.0,41410.0,41800.0,42080.0,42770.0,42490.0,43200.0,43215.0,42600.0,43910.0,43560.0,44000.0,43880.0,44345.0,44670.0],"evidence":{"method":"Supplied net equity marks","type":"imported"},"family":"Carry","frequency":"monthly","id":"carry","kind":"strategy","name":"Carry sleeve","periodsPerYear":12,"source":"monthly-marks.csv","status":"Synthetic example","times":[1640908800000,1643587200000,1646006400000,1648684800000,1651276800000,1653955200000,1656547200000,1659225600000,1661904000000,1664496000000,1667174400000,1669766400000,1672444800000,1675123200000,1677542400000,1680220800000,1682812800000,1685491200000,1688083200000,1690761600000,1693440000000,1696032000000,1698710400000,1701302400000,1703980800000]}],"title":"Monthly sleeve example","version":1}</script>
+    <script id="report-data" type="application/json">{"description":"A small synthetic dataset that illustrates the CSV input format.","series":[{"accounting":"Sum of two funded sleeves with no external cash flows.","activity":{"rows":[{"active":2,"activePositions":[{"account":"example","closeQty":2,"strategyId":"trend","symbol":"FUT-A"},{"account":"example","closeQty":10,"strategyId":"carry","symbol":"STOCK-B"}],"date":"2023-12-22","intradayMargin":[{"marginBasis":"broker_requirement","marginUsd":0,"time":1703199600000},{"marginBasis":"broker_requirement","marginUsd":300,"time":1703258100000}],"marginBasis":"schedule_estimate","marginDetails":{"components":[{"account":"example","currency":"CAD","marginUsd":150.0,"method":"per_contract","netQty":2.0,"rate":100,"ruleId":"cad-contract","side":"long","symbol":"FUT-A","usdPerUnit":0.75,"validFrom":"2023-12-22","validTo":"2023-12-29"},{"account":"example","currency":"USD","marginUsd":168.0,"method":"notional_fraction","multiplier":1,"netQty":10.0,"price":40,"rate":0.42,"ruleId":"stock-value","side":"long","symbol":"STOCK-B","usdPerUnit":1,"validFrom":"2023-12-22","validTo":"2023-12-29"}]},"marginUsd":318.0,"overnight":2},{"active":2,"activePositions":[{"account":"example","closeQty":2,"strategyId":"trend","symbol":"FUT-A"},{"account":"example","closeQty":0,"heldDuring":true,"strategyId":"carry","symbol":"STOCK-B"}],"date":"2023-12-26","gaps":{"marginUsd":"Missing same-session CAD-to-USD FX for example/FUT-A."},"intradayMargin":[{"contributors":[{"marginUsd":250,"quantity":2,"strategyId":"trend","symbol":"FUT-A"}],"marginBasis":"schedule_scenario","marginUsd":250,"time":1703545200000},{"marginBasis":"schedule_scenario","marginUsd":null,"time":1703602800000}],"marginBasis":"unknown","marginUsd":null,"overnight":1},{"active":1,"activePositions":[{"account":"example","closeQty":1,"strategyId":"trend","symbol":"OPTION-C"}],"date":"2023-12-27","marginBasis":"broker_requirement","marginDetails":{"accounts":[{"account":"example","marginUsd":1200}]},"marginUsd":1200.0,"overnight":1},{"active":1,"activePositions":[{"account":"example","closeQty":10,"heldDuring":true,"strategyId":"carry","symbol":"STOCK-B"}],"date":"2023-12-28","marginBasis":"required_equity","marginUsd":1600,"overnight":1,"overnightScenarioUsd":1800},{"active":1,"activePositions":[{"account":"example","closeQty":0,"heldDuring":true,"strategyId":"trend","symbol":"OPTION-C"}],"date":"2023-12-29","intradayMargin":[{"marginBasis":"broker_requirement","marginUsd":1200,"time":1703860200000},{"marginBasis":"broker_requirement","marginUsd":0,"time":1703883000000}],"marginBasis":"broker_requirement","marginDetails":{"accounts":[{"account":"example","marginUsd":0}]},"marginUsd":0.0,"overnight":0}],"source":"Five synthetic sessions with invented rates and broker figures. The second session has no CAD exchange rate. Its intraday scenario applies an illustrative 2026 rate of USD 125 per contract to two contracts. The closing requirement for that session is unknown.","timeZone":"America/New_York"},"allocation":{"cashModel":"separate","currency":"USD","fundingDate":"2021-12-31","observationBasis":"modeled","observations":[{"byStrategy":{"carry":0,"trend":2},"date":"2023-12-22","grossContracts":2,"time":1703278800000},{"byStrategy":{"carry":0,"trend":2},"date":"2023-12-26","grossContracts":2,"time":1703624400000},{"byStrategy":{"carry":0,"trend":1},"date":"2023-12-27","grossContracts":1,"time":1703710800000},{"byStrategy":{"carry":0,"trend":0},"date":"2023-12-28","grossContracts":0,"time":1703797200000},{"byStrategy":{"carry":0,"trend":0},"date":"2023-12-29","grossContracts":0,"time":1703883600000}],"snapshots":[{"accountEquity":100000,"cumulativeDeposits":100000,"date":"2021-12-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":101050,"cumulativeDeposits":100000,"date":"2022-01-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":99745,"cumulativeDeposits":100000,"date":"2022-02-28","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":102760,"cumulativeDeposits":100000,"date":"2022-03-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":102300,"cumulativeDeposits":100000,"date":"2022-04-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":104310,"cumulativeDeposits":100000,"date":"2022-05-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":103430,"cumulativeDeposits":100000,"date":"2022-06-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":101110,"cumulativeDeposits":100000,"date":"2022-07-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":101730,"cumulativeDeposits":100000,"date":"2022-08-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":99875,"cumulativeDeposits":100000,"date":"2022-09-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":101760,"cumulativeDeposits":100000,"date":"2022-10-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":103240,"cumulativeDeposits":100000,"date":"2022-11-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":104250,"cumulativeDeposits":100000,"date":"2022-12-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":105490,"cumulativeDeposits":100000,"date":"2023-01-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":105330,"cumulativeDeposits":100000,"date":"2023-02-28","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":106835,"cumulativeDeposits":100000,"date":"2023-03-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":109200,"cumulativeDeposits":100000,"date":"2023-04-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":107515,"cumulativeDeposits":100000,"date":"2023-05-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":109550,"cumulativeDeposits":100000,"date":"2023-06-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":112113,"cumulativeDeposits":100000,"date":"2023-07-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":109460,"cumulativeDeposits":100000,"date":"2023-08-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":111860,"cumulativeDeposits":100000,"date":"2023-09-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":113440,"cumulativeDeposits":100000,"date":"2023-10-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":113335,"cumulativeDeposits":100000,"date":"2023-11-30","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]},{"accountEquity":115610,"cumulativeDeposits":100000,"date":"2023-12-31","members":[{"configuredContracts":2,"sizingBudget":60000,"strategyId":"trend"},{"configuredContracts":0,"sizingBudget":40000,"strategyId":"carry"}]}],"startingFunding":100000,"version":1},"assetClass":"Multi-asset","currency":"USD","equity":[100000.0,101050.0,99745.0,102760.0,102300.0,104310.0,103430.0,101110.0,101730.0,99875.0,101760.0,103240.0,104250.0,105490.0,105330.0,106835.0,109200.0,107515.0,109550.0,112113.0,109460.0,111860.0,113440.0,113335.0,115610.0],"evidence":{"attribution":{"basis":"funded_equity","members":["trend","carry"]},"historicalPolicy":{"baseline":true,"deposits":{"limit":300000,"reason":"Observed USD funding only. Full inception-to-end gross deposit ledger unconfirmed.","status":"unverified","time":"2021-12-31","value":100000},"drawdown":{"limit":0.2,"peakTime":1653955200000,"reason":"Raw equity baseline. Cash-flow-adjusted drawdown unverified.","status":"unverified","time":1664496000000,"value":0.042517495925606365},"margin":{"limit":0.75,"reason":"Only matched broker requirements count. Intraday coverage unconfirmed.","status":"unverified","time":null,"value":null},"policyId":"atlas-firm-limits-v1","status":"unverified"},"markFxConverted":false,"markMode":"equity","type":"synthetic"},"frequency":"monthly","id":"two-sleeve-book","kind":"portfolio","name":"Two-sleeve portfolio","periodsPerYear":12,"source":"monthly-marks.csv","status":"Synthetic example","times":[1640908800000,1643587200000,1646006400000,1648684800000,1651276800000,1653955200000,1656547200000,1659225600000,1661904000000,1664496000000,1667174400000,1669766400000,1672444800000,1675123200000,1677542400000,1680220800000,1682812800000,1685491200000,1688083200000,1690761600000,1693440000000,1696032000000,1698710400000,1701302400000,1703980800000]},{"accounting":"Supplied net equity marks","assetClass":"Futures","currency":"USD","equity":[60000.0,60800.0,59620.0,62400.0,61390.0,63650.0,62670.0,60120.0,60400.0,58750.0,60210.0,61830.0,62450.0,63410.0,62560.0,64345.0,66000.0,64300.0,66950.0,68203.0,65900.0,67860.0,69560.0,68990.0,70940.0],"evidence":{"method":"Supplied net equity marks","type":"imported"},"family":"Trend following","frequency":"monthly","id":"trend","kind":"strategy","name":"Trend sleeve","periodsPerYear":12,"source":"monthly-marks.csv","status":"Synthetic example","times":[1640908800000,1643587200000,1646006400000,1648684800000,1651276800000,1653955200000,1656547200000,1659225600000,1661904000000,1664496000000,1667174400000,1669766400000,1672444800000,1675123200000,1677542400000,1680220800000,1682812800000,1685491200000,1688083200000,1690761600000,1693440000000,1696032000000,1698710400000,1701302400000,1703980800000]},{"accounting":"Supplied net equity marks","assetClass":"Currencies","currency":"USD","equity":[40000.0,40250.0,40125.0,40360.0,40910.0,40660.0,40760.0,40990.0,41330.0,41125.0,41550.0,41410.0,41800.0,42080.0,42770.0,42490.0,43200.0,43215.0,42600.0,43910.0,43560.0,44000.0,43880.0,44345.0,44670.0],"evidence":{"method":"Supplied net equity marks","type":"imported"},"family":"Carry","frequency":"monthly","id":"carry","kind":"strategy","name":"Carry sleeve","periodsPerYear":12,"source":"monthly-marks.csv","status":"Synthetic example","times":[1640908800000,1643587200000,1646006400000,1648684800000,1651276800000,1653955200000,1656547200000,1659225600000,1661904000000,1664496000000,1667174400000,1669766400000,1672444800000,1675123200000,1677542400000,1680220800000,1682812800000,1685491200000,1688083200000,1690761600000,1693440000000,1696032000000,1698710400000,1701302400000,1703980800000]}],"title":"Monthly sleeve example","version":1}</script>
     <script>
+(() => {
+  "use strict";
+  const labels = {failed: "Failed", unverified: "Unverified", verified: "Verified"};
+  const percent = new Intl.NumberFormat("en-US", {style: "percent", maximumFractionDigits: 4});
+  const usd = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD", maximumFractionDigits: 2});
+  function render(series, escape) {
+    const policy = series.evidence.historicalPolicy;
+    const rows = [["drawdown", "Portfolio drawdown", percent], ["margin", "Required margin / equity", percent],
+      ["deposits", "Gross external deposits", usd]].map(([key, label, format]) => {
+      const row = policy[key];
+      const value = row.value === null ? "Unavailable" : format.format(row.value);
+      const when = stamp => typeof stamp === "number" ? new Date(stamp).toISOString() : stamp;
+      const dates = [row.peakTime != null && "Peak " + when(row.peakTime), row.time != null && "Observed " + when(row.time)].filter(Boolean);
+      return '<div><dt>' + label + ' · ' + escape(format.format(row.limit)) + ' limit</dt><dd><strong>' +
+        escape(value) + '</strong> · ' + labels[row.status] + '</dd><small>' +
+        escape([row.reason, ...dates].join(" ")) + '</small></div>';
+    });
+    return '<section class="portfolio-policy" data-portfolio-policy aria-label="Historical portfolio policy"><h2>Historical portfolio policy · ' +
+      labels[policy.status] + '</h2><p>Full history' + (policy.baseline ? ' · Modeled baseline' : '') +
+      '</p><dl>' + rows.join("") + '</dl></section>';
+  }
+  window.PortfolioPolicy = {render};
+})();
+
+</script>
+<script>
 /* Selected-series Overview statistics. Preserve native monetary units. */
 (() => {
   "use strict";
@@ -4821,7 +4854,7 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     return Math.max(minimum, Math.ceil(width) + 10);
   }
 
-  function grid(f, scale, labels) {
+  function grid(f, scale, labels, side = "left") {
     const project = scale.project || ((value) => value);
     const ceiling = project(scale.hi);
     const span = ceiling - project(scale.lo);
@@ -4829,6 +4862,11 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
       f.top + ((ceiling - project(value)) / span) * (f.bottom - f.top);
     for (const [i, tick] of scale.ticks.entries()) {
       const pos = y(tick);
+      if (side === "right") {
+        f.svg.append(svgElement("line", {x1:f.right, x2:f.right + 4, y1:pos, y2:pos, stroke:"var(--muted)"}),
+          svgElement("text", {x:f.right + 8, y:pos + 3, "text-anchor":"start", "data-axis":"right"}, labels[i]));
+        continue;
+      }
       f.svg.append(
         svgElement("line", {
           x1: f.left,
@@ -5040,7 +5078,7 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     if (!host) return;
     const format = options.format || ((n) => axisFormat.format(n));
     const seriesWithData = series.filter(
-      (s) => s.times.length && s.values.some(Number.isFinite),
+      (s) => !s.detailOnly && s.times.length && s.values.some(Number.isFinite),
     );
     if (!seriesWithData.length) {
       empty(
@@ -5056,28 +5094,42 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     f.svg.append(plot);
     function draw(tMin, tMax) {
       plot.replaceChildren();
-      let vMin = Infinity, vMax = -Infinity;
+      const limits = {left:[Infinity, -Infinity], right:[Infinity, -Infinity]};
       for (const s of seriesWithData) {
+        const limit = limits[s.axis || "left"];
         const start = boundary(s.times, tMin), end = boundary(s.times, tMax, true);
         for (let i = start; i < end; i++) {
-          if (!Number.isFinite(s.values[i])) continue;
-          vMin = Math.min(vMin, s.values[i]);
-          vMax = Math.max(vMax, s.values[i]);
+          const value = s.values[i];
+          if (!Number.isFinite(value)) continue;
+          limit[0] = Math.min(limit[0], value);
+          limit[1] = Math.max(limit[1], value);
         }
       }
       const frame = {...f, svg: plot};
-      if (vMin === Infinity) {
+      if (limits.left[0] === Infinity && limits.right[0] === Infinity) {
         timeTicks(frame, tMin, tMax, x);
         plot.append(svgElement("text", {x: (f.left + f.right) / 2, y: f.height / 2, "text-anchor":"middle"},
           "No recorded values in this window"));
         return;
       }
-      const scale = bounds(vMin, vMax, options.zero);
-      const labels = tickLabels(scale, format);
-      f.left = frame.left = axisLeft(f, labels, 30);
-      const y = grid(frame, scale, labels);
+      const axes = {};
+      for (const side of ["left", "right"]) {
+        const [low, high] = limits[side];
+        if (low === Infinity) continue;
+        const scale = bounds(low, high, options.zero);
+        const labels = tickLabels(scale, side === "right" ? options.rightFormat : format);
+        axes[side] = {scale, labels};
+        const gutter = axisLeft(f, labels, 30);
+        if (side === "left") f.left = frame.left = gutter;
+        else f.right = frame.right = f.width - gutter;
+      }
+      const project = {};
+      for (const [side, axis] of Object.entries(axes))
+        project[side] = grid(frame, axis.scale, axis.labels, side);
       timeTicks(frame, tMin, tMax, x);
       for (const s of seriesWithData) {
+        const y = project[s.axis || "left"];
+        if (!y) continue;
         const color = s.color || primary;
         let gradient;
         if (s.area) {
@@ -5230,7 +5282,7 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
       const rows = series.map((s, n) => {
         const i = boundary(s.times, at);
         const value = s.times[i] !== at ? "No observation" : Number.isFinite(s.values[i])
-          ? (options.detailFormat || format)(s.values[i]) : "Missing";
+          ? (s.detailFormat || options.detailFormat || format)(s.values[i]) : "Missing";
         if (n === 0) options.onInspect?.({stamp, value, pinned});
         return s.label + "  " + value;
       });
@@ -6851,6 +6903,66 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
     return panel(heading, (whole ? "Whole contracts" : "Fractional research benchmark") + " · Sizing record " + plan.asOf,
       facts + explanation + detail, "", "alloc-panel");
   }
+  const equalityNames = {
+    equal_capital:"Equal starting capital per strategy", equal_equity:"Equal deployed equity", capital_step:"Capital required per strategy",
+    standalone_sigma:"Standalone dollar volatility", standalone_drawdown:"Standalone dollar drawdown",
+    portfolio_volatility_contribution:"Contribution to portfolio volatility",
+    portfolio_drawdown_contribution:"Contribution to portfolio drawdown",
+  };
+  function sizingStudy(study, all, panel) {
+    if (!study?.selected || !study.search) return "";
+    const selected = study.selected;
+    const share = n => known(n) ? (100*n).toLocaleString("en-US",{maximumFractionDigits:2}) + "%" : "—";
+    const basis = equalityNames[study.equalityBasis] || study.equalityBasis;
+    const count = Object.keys(selected.contracts).length;
+    const names = new Map(all.map(s => [s.id, s.name]));
+    const target = 1 / count;
+    const funded = study.equalityBasis === "equal_capital";
+    const records = Object.entries(selected.contracts).map(([id,quantity]) => {
+      const achieved = selected.basisShares[id];
+      return '<tr><th scope="row">' + html(names.get(id) || id) + '</th><td>' + fmt(quantity) +
+        '</td><td>' + share(target) + '</td><td>' + share(achieved) + '</td>' +
+        (funded ? '<td>' + money(selected.allowanceByMember[id], 'USD') + '</td><td>' + money(selected.deployedEquityByMember[id], 'USD') + '</td><td>' + money(selected.idleEquityByMember[id], 'USD') + '</td>' : '') + '</tr>';
+    }).join("");
+    const coverage = fmt(study.search.evaluated) + " of " + fmt(study.search.total) + " permitted contract combinations tested.";
+    const scope = study.search.total === 1 ? "Only one permitted contract mix" : study.status === "optimal" ? "Best within the tested limits" : "Best feasible mix found in a limited search";
+    const usesEquity = study.objective === "maximize_assigned_equity";
+    const objective = usesEquity ? "the largest share of opening equity deployed in whole contracts" : "the highest average margin use";
+    const criterion = usesEquity ? tile("Deployed equity", share(selected.equityUtilization), "Objective · share of opening equity") :
+      tile("Mean margin utilization", share(selected.meanUtilization), "Objective across calibration settlements");
+    const tiles = tile("Equal-weight basis", html(basis), share(target) + " target per strategy") +
+      criterion +
+      tile("Peak margin utilization", share(selected.peakUtilization), "Limit " + share(study.utilizationCapBps/10000)) +
+      tile("Maximum drawdown", share(selected.maxDrawdownFraction), "Limit " + share(study.maxDrawdownBps/10000));
+    const risk = study.riskBasis === "portfolio_daily_sigma" ? "Daily volatility of combined net profit and loss" : "Sum of standalone daily dollar volatilities";
+    const riskLimit = known(study.maxRiskBps) ? ' Its limit is ' + share(study.maxRiskBps/10000) + '.' : '';
+    const equalityLimit = funded ? ' Strategy budgets differ by at most one cent when the pool cannot split evenly.' :
+      ' Maximum permitted gap from the equal share: ' + fmt(study.maxWeightDriftBps/100) + ' percentage points.';
+    const constraints = '<p class="alloc-note">' + html(risk) + ' was ' + share(selected.riskFraction) +
+      ' of opening equity.' + riskLimit + equalityLimit + (known(selected.residualEquityUsd) ?
+      ' Undeployed account equity is ' + money(selected.residualEquityUsd,'USD') + ', including the common reserve of ' + money(study.commonReserveUsd,'USD') + '.' : '') + '</p>';
+    const baseline = study.baseline ? '<p class="alloc-note">Original-size comparison · Mean margin use ' +
+      share(study.baseline.meanUtilization) + ' · peak use ' + share(study.baseline.peakUtilization) +
+      ' · maximum drawdown ' + share(study.baseline.maxDrawdownFraction) + ' · ' + html(study.baseline.status) + '.</p>' : '';
+    const later = study.holdout;
+    const check = later ? '<p class="alloc-note">Later test with sizes fixed · ' + html(later.window.join(" to ")) +
+      ' · ' + (later.status === "feasible" ? "Passed the supplied limits" : "Failed a supplied limit") +
+      '. Mean utilization ' + share(later.meanUtilization) + ', peak utilization ' + share(later.peakUtilization) +
+      ', maximum drawdown ' + share(later.maxDrawdownFraction) + '.' +
+      (later.baseline ? ' Original-size comparison on the same later dates: mean utilization ' + share(later.baseline.meanUtilization) + ', maximum drawdown ' + share(later.baseline.maxDrawdownFraction) + '.' : '') + '</p>' :
+      '<p class="alloc-note">Tested on the same dates used to select the sizes. A later test has not been supplied.</p>';
+    const ledger = '<div class="table-wrap alloc-ledger" tabindex="0" role="region" aria-label="Selected quantities and shares"><table>' +
+      '<caption>' + (funded ? 'Each row shows a strategy’s starting allowance, the amount used by its whole contracts, and the cash left in that allowance.' : 'Each row shows one strategy’s planned contracts, target share and measured share under the selected sizing rule.') + '</caption><thead><tr><th scope="col">Strategy</th><th scope="col">Planned contracts</th>' +
+      '<th scope="col">Target share</th><th scope="col">Achieved share</th>' +
+      (funded ? '<th scope="col">Funded capital</th><th scope="col">Deployed equity</th><th scope="col">Idle cash</th>' : '') +
+      '</tr></thead><tbody>' + records + '</tbody></table></div>';
+    return panel("Portfolio sizing decision", scope + (study.evidenceKind === "synthetic" ? " · Synthetic example dated " : " · Historical study dated ") + study.asOf,
+      '<p class="alloc-note">' + (study.search.total === 1 ? 'The permitted sizes left no alternative combination to compare. ' : 'The search favored ' + objective + ' among combinations that met the declared limits. ') +
+      html(coverage) + (funded ? ' Each strategy starts with the same funded allowance, subject to cent rounding. Whole contracts determine how much of its allowance it uses.' : '') + ' The equity and margin charts replay the selected contract counts.</p><dl class="alloc-tiles">' +
+      tiles + '</dl>' + constraints + baseline + check + '<details class="alloc-more"><summary>Selected weights and margin sources</summary>' +
+      ledger + '<p class="alloc-note">Broker or exchange input · ' + html(study.accountMarginSource || study.marginSource) +
+      '<br>Applicable regulatory input · ' + html(study.regulatorySource) + '</p></details>', "", "alloc-panel");
+  }
   function render({all, series, preferred, from, to, panel, jump, marks}) {
     if (series.kind === "benchmark") return "";
     const options = candidates(all, series, to);
@@ -6865,13 +6977,16 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
     const lastTime = series.times?.at(-1);
     const lastDay = known(lastTime) ? new Date(lastTime).toISOString().slice(0,10) : null;
     const construction = strategy ? "" : constructionPanel(series.evidence?.equalTarget, all, to, lastDay, panel);
+    const search = strategy ? "" : sizingStudy(series.evidence?.sizingSearch, all, panel);
+    const notice = !strategy && typeof series.evidence?.sizingNotice === "string" ?
+      '<p class="alloc-note">' + html(series.evidence.sizingNotice) + '</p>' : "";
     const data = portfolio?.allocation;
     if (!data || data.version !== 1) {
       const equity = marks ? '<dl class="equity-marks">' +
         tile("Opening equity", money(marks.opening,series.currency), marks.from) +
         tile("Closing equity", money(marks.closing,series.currency), marks.to) + '</dl>' : "";
       return panel("Capital and contracts", series.name + (series.currency ? " · " + series.currency : ""),
-        equity + '<p class="alloc-note">The source supplied no dated allocation ledger for this selection. See Evidence and methods for the sizing records.</p>',
+        notice + equity + '<p class="alloc-note">The source supplied no dated allocation ledger for this selection. See Evidence and methods for the sizing records.</p>',
         select + charts + (collateral || jump("evidence","View evidence")), "alloc-panel") + construction;
     }
     const {rows, stat, snapshot, starting, budget, configured} = summarize(data,from,to,strategy ? series.id : null);
@@ -6893,12 +7008,11 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
       tile("Latest open contracts",fmt(stat.last),stamp(stat.lastPoint) || "No observation in range") +
       tile("Peak open contracts",fmt(stat.peak),stamp(stat.peakPoint) || "No quantity recorded"));
     const summary = '<div class="alloc-summary">' + funding + positions + '</div>';
-    const largestBudget = rows.reduce((largest, r) => Math.max(largest, r.budget ?? 0), 0);
     const budgetCell = value => {
       const amount = cash(value);
-      if (!known(value) || largestBudget <= 0 || rows.length < 2) return amount;
-      const share = (100 * (value / largestBudget)).toFixed(2);
-      return amount + '<span class="budget-track" aria-hidden="true"><span style="width:' + share + '%"></span></span>';
+      if (!known(value) || !known(budget) || budget <= 0 || rows.length < 2) return amount;
+      const share = (100 * value / budget).toFixed(2);
+      return amount + ' <small>(' + share + '%)</small><span class="budget-track" aria-hidden="true"><span style="width:' + share + '%"></span></span>';
     };
     const row = r => {
       const member = nameMap.get(r.id);
@@ -6923,8 +7037,8 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
       : '<p class="alloc-note">' + html(period) + '</p>';
     const details = '<p class="alloc-note">' + html(fundingHelp) + ' A dash means unavailable.</p>' +
       breakdown + coverage;
-    return panel("Capital and contracts", portfolio.name + " · " + pool + " · " + data.currency + " · " + date,
-      summary + details, select + charts + collateral, "alloc-panel") + construction;
+    return search + panel("Capital and contracts", portfolio.name + " · " + pool + " · " + data.currency + " · " + date,
+      notice + summary + details, select + charts + collateral, "alloc-panel") + construction;
   }
   const api = {summarize, render};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
@@ -7539,22 +7653,23 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
   function marginCharts(margin, series) {
     const records = margin.history.slice().sort((a,b) => a.time - b.time);
     const times = records.map(r => r.time);
-    const curve = (key, label, color) => ({times, values:records.map(r => r[key]), label, color});
-    const common = {height:190, zero:true, gapLimit:gapLimit(series)};
-    const collateral = curve("margin", "Required margin", "var(--gold)");
-    const equity = curve("equity", "Account equity", "var(--brand)");
-    const fraction = curve("ratio", "Share of account equity", "var(--gold)");
-    const amount = new Intl.NumberFormat("en-US", {style:"currency", currency:margin.unit,
-      maximumFractionDigits:2});
+    const currency = new Intl.NumberFormat("en-US", {style:"currency", currency:margin.unit});
     const compact = new Intl.NumberFormat("en-US", {notation:"compact", maximumFractionDigits:2});
-    linePlot("overview-margin-percent", [fraction], {...common, title:"Margin utilization (%)",
-      format:v => pct(v,1), detailFormat:v => pct(v,2)});
-    linePlot("overview-margin-usd", [collateral,equity], {...common,
-      title:"Margin and account equity (" + margin.unit + ")", format:v => compact.format(v), detailFormat:v => amount.format(v)});
-    const plots = '<div class="grid-two"><div>' + legend([[fraction.label,fraction.color]]) + chart("overview-margin-percent") +
-      '</div><div>' + legend([[collateral.label,collateral.color],[equity.label,equity.color]]) + chart("overview-margin-usd") + '</div></div>';
-    return panel("Margin through time", margin.basis + " · " + margin.sampling + " · " + margin.unit,
-      plots, linkView(series.kind === "portfolio" && series.activity ? "activity" : "explorer","Inspect margin"), "standalone");
+    const utilization = {label:"Margin utilization", color:"var(--gold)", times,
+      values:records.map(r => r.ratio), detailFormat:v => pct(v,2)};
+    const equity = {label:"Account equity", color:"var(--brand)", dash:"6 3", axis:"right", times,
+      values:records.map(r => r.equity), detailFormat:currency.format};
+    const required = {label:"Required margin", detailOnly:true, times,
+      values:records.map(r => r.margin), detailFormat:currency.format};
+    const id = "overview-margin-chart";
+    linePlot(id, [utilization, equity, required], {
+      title:"Margin utilization (left, %) and account equity (right, " + margin.unit + ")",
+      height:240, zero:true, gapLimit:gapLimit(series), format:v => pct(v,1), rightFormat:compact.format
+    });
+    const axes = legend([["Left · Margin utilization (%)", utilization.color],
+      ["Right · Account equity (" + margin.unit + ")", equity.color, true]]);
+    return panel("Margin utilization and account equity", margin.basis + " · " + margin.sampling,
+      axes + chart(id), linkView(series.kind === "portfolio" && series.activity ? "activity" : "explorer", "Inspect margin"), "standalone");
   }
 
   function overview(s, a) {
@@ -9800,6 +9915,8 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
     else $view.innerHTML = message + builders[state.view](s, a);
     if (s.kind === "portfolio" && ["overview","activity"].includes(state.view))
       $view.insertAdjacentHTML("beforeend", capitalSummary(s));
+    if (state.view === "overview" && s.kind === "portfolio")
+      $view.insertAdjacentHTML("afterbegin", window.PortfolioPolicy.render(s, escape));
     for (const draw of plots) draw();
     updateScorecard();
     glossary.refresh({ series: s });

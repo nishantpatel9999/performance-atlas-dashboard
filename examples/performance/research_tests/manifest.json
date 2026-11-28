@@ -2,7 +2,7 @@
   "schema": "performance-evidence-v1",
   "report_title": "Multi-asset research",
   "baseline": {
-    "source_data": "report-data /series/0 (embedded payload SHA-256 394cf8ed07422b444c3eae245afc61155d0a539117a0e6c599200e97808b3326)",
+    "source_data": "report-data /series/0 (embedded payload SHA-256 92c61df4d26ee0bbd72a233111e9be57e985e31f77bcc5331742c9a593e80430)",
     "status": "computed_from_synthetic_marks",
     "settings": {
       "series_id": "multi-asset",
@@ -358,6 +358,33 @@
         "currency-carry"
       ]
     },
+    "historicalPolicy": {
+      "baseline": true,
+      "deposits": {
+        "limit": 300000,
+        "reason": "Observed USD funding only. Full inception-to-end gross deposit ledger unconfirmed.",
+        "status": "failed",
+        "time": "2018-12-31",
+        "value": 1000000
+      },
+      "drawdown": {
+        "limit": 0.2,
+        "peakTime": 1673470800000,
+        "reason": "Raw equity baseline. Cash-flow-adjusted drawdown unverified.",
+        "status": "unverified",
+        "time": 1741122000000,
+        "value": 0.15478032390075228
+      },
+      "margin": {
+        "limit": 0.75,
+        "reason": "Schedule baseline. Broker requirement unverified.",
+        "status": "unverified",
+        "time": 1685048400000,
+        "value": 0.2934073143579434
+      },
+      "policyId": "atlas-firm-limits-v1",
+      "status": "failed"
+    },
     "holdingsBasis": "Ending shares of net equity",
     "method": "Simulated weekday closes across calm, stress and recovery regimes.",
     "seed": 41729,
@@ -393,26 +420,27 @@
       {
         "role": "standalone report",
         "file": "report.html",
-        "sha256": "40e1ef547b276ae23128a6da88507b043f09e75d4986ffb58701d7aeb962e2cc"
+        "sha256": "6c63abb606a0c012276c853c14113d7a209c4e6d17ff243e9d40eafbd89f628f"
       },
       {
         "role": "canonical embedded JSON",
         "selector": "#report-data",
-        "sha256": "394cf8ed07422b444c3eae245afc61155d0a539117a0e6c599200e97808b3326"
+        "sha256": "92c61df4d26ee0bbd72a233111e9be57e985e31f77bcc5331742c9a593e80430"
       }
     ],
     "code_version": {
       "theme.js": "621af9ee06d7f82fc2647e1677c6cf27923bb12258fb9b5df23dbc41e78d67fd",
+      "portfolio-policy.js": "5b6fa08aa70d66adc63ee6097c207d86f0869be871171b75a4edc3b96ee12f9b",
       "overview-stats.js": "5dd3bd7c268431e7ac56e3ec37aac9fdeb76bdc04dfbe41607e186cebf5cfd0c",
       "metrics.js": "c3f7ebd204ce976ade6d074c32bd2a837031cef937b0c1cdb9d0712a635cbe0c",
       "details.js": "427f76ab5da72fd8608041d0a7d756faf465acde1296db7e3b5026fb667cd879",
-      "charts.js": "a957b159b4acbe23e6e3b6641045252e8fdb02c422f17b177ee57117addc055f",
+      "charts.js": "b60fc86fe0e6414ad3654f7fc868b7dd69b3a33220b016bae81dd0989162e9ff",
       "glossary.js": "03c701f08e09bb2a0a3a6e5d01d4af777ac90a466f598307e0e95f93f8ce94d7",
       "source-findings.js": "d7303f19708a3fb3add70bb468d5d5e15e0cac6f69b275fa1624c1ed0fb813b1",
-      "allocation.js": "eb4b571c58a3f895ec048c9173edaa2d2361b6770d18c9b63a857bc3ac66fe28",
-      "app.js": "68e67ad212d385430225a9f173febcc6d7f7e21f923697d39fa890940b94ec12",
-      "evidence.py": "ed1aec8f9883ef977c7af44bfdf001a517e2eb709878c49878abd08529f87aed",
-      "inputs.py": "b391e743fc376bb7836dbc213c5d95010dc02b808da898a408b3de0bde17621d",
+      "allocation.js": "381582992b2b6c544b1d26faae950ba3fdfc5ff98a54143e436403c8bdf74c40",
+      "app.js": "f82c04a99ce1df7dcb575e414765609e6b2c4dfd2a77c257ae116f81df038b7d",
+      "evidence.py": "77ecd7c7ebe963bf91ae7cdbf90279810f4c7404b9aa5f859a96e625230098a4",
+      "inputs.py": "94657edaff4ecb7050f90551d345b03c533ef6f924bde5ec42dfd46194b2bbba",
       "activity.py": "0a65b8fa48fbccc2b866b88a503dcce6fec1f350331613fe75cf87769c5122fa",
       "demo.py": "2c9965f396c0951030cb45662118c6d4c4024883cf6af69ec8561c67e1013a8e"
     },
@@ -421,12 +449,12 @@
       "skill": "performance-atlas-report",
       "repository": "nishantpatel9999/performance-atlas-dashboard",
       "channel": "main",
-      "version": "2026.11.28+22ce2d64a67f",
-      "revision": "22ce2d64a67f716f29187f93accc97ca7254ad4a",
-      "revision_utc": "2026-11-28T17:01:43Z",
-      "built_utc": "2026-11-28T17:01:43Z"
+      "version": "2026.11.28+eb4c46c07308",
+      "revision": "eb4c46c07308bf102480f562814fce6c25858542",
+      "revision_utc": "2026-11-28T17:43:35Z",
+      "built_utc": "2026-11-28T17:43:35Z"
     },
-    "run_command": "SOURCE_DATE_EPOCH=1795885303 python atlas_release.py --revision 22ce2d64a67f716f29187f93accc97ca7254ad4a build --demo --output report.html\npython atlas_release.py --revision 22ce2d64a67f716f29187f93accc97ca7254ad4a evidence --html report.html --series multi-asset",
+    "run_command": "SOURCE_DATE_EPOCH=1795887815 python atlas_release.py --revision eb4c46c07308bf102480f562814fce6c25858542 build --demo --output report.html\npython atlas_release.py --revision eb4c46c07308bf102480f562814fce6c25858542 evidence --html report.html --series multi-asset",
     "command_directory": "Report directory with the standalone atlas_release.py launcher."
   },
   "robustness": {
@@ -13555,6 +13583,33 @@
       }
     ]
   },
+  "historical_portfolio_policy": {
+    "policyId": "atlas-firm-limits-v1",
+    "status": "failed",
+    "baseline": true,
+    "drawdown": {
+      "status": "unverified",
+      "value": 0.15478032390075228,
+      "limit": 0.2,
+      "time": 1741122000000,
+      "reason": "Raw equity baseline. Cash-flow-adjusted drawdown unverified.",
+      "peakTime": 1673470800000
+    },
+    "margin": {
+      "status": "unverified",
+      "value": 0.2934073143579434,
+      "limit": 0.75,
+      "time": 1685048400000,
+      "reason": "Schedule baseline. Broker requirement unverified."
+    },
+    "deposits": {
+      "status": "failed",
+      "value": 1000000,
+      "limit": 300000,
+      "time": "2018-12-31",
+      "reason": "Observed USD funding only. Full inception-to-end gross deposit ledger unconfirmed."
+    }
+  },
   "portfolio_allocation": {
     "series_field": "allocation",
     "basis": "Full supplied allocation history. A peak uses simultaneous observed portfolio quantities.",
@@ -13670,7 +13725,7 @@
       },
       "seed": "Deterministic ranking",
       "cost_model": "Commissions and slippage from the four sleeve ledgers.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 394cf8ed07422b444c3eae245afc61155d0a539117a0e6c599200e97808b3326) /trades",
+      "source_data": "report-data /series/0 (embedded payload SHA-256 92c61df4d26ee0bbd72a233111e9be57e985e31f77bcc5331742c9a593e80430) /trades",
       "metrics": {
         "baseline": {
           "count": 472,
@@ -13721,7 +13776,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "Commissions and slippage from the four sleeve ledgers.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 394cf8ed07422b444c3eae245afc61155d0a539117a0e6c599200e97808b3326)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 92c61df4d26ee0bbd72a233111e9be57e985e31f77bcc5331742c9a593e80430)"
     },
     {
       "family": "shuffle",
@@ -13730,7 +13785,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "Commissions and slippage from the four sleeve ledgers.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 394cf8ed07422b444c3eae245afc61155d0a539117a0e6c599200e97808b3326)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 92c61df4d26ee0bbd72a233111e9be57e985e31f77bcc5331742c9a593e80430)"
     },
     {
       "family": "monte_carlo",
@@ -13739,7 +13794,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "Commissions and slippage from the four sleeve ledgers.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 394cf8ed07422b444c3eae245afc61155d0a539117a0e6c599200e97808b3326)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 92c61df4d26ee0bbd72a233111e9be57e985e31f77bcc5331742c9a593e80430)"
     },
     {
       "family": "parameter_neighbors",
@@ -13748,7 +13803,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "Commissions and slippage from the four sleeve ledgers.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 394cf8ed07422b444c3eae245afc61155d0a539117a0e6c599200e97808b3326)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 92c61df4d26ee0bbd72a233111e9be57e985e31f77bcc5331742c9a593e80430)"
     },
     {
       "family": "signal_cadence",
@@ -13757,7 +13812,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "Commissions and slippage from the four sleeve ledgers.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 394cf8ed07422b444c3eae245afc61155d0a539117a0e6c599200e97808b3326)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 92c61df4d26ee0bbd72a233111e9be57e985e31f77bcc5331742c9a593e80430)"
     },
     {
       "family": "price_perturbation",
@@ -13766,7 +13821,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "Commissions and slippage from the four sleeve ledgers.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 394cf8ed07422b444c3eae245afc61155d0a539117a0e6c599200e97808b3326)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 92c61df4d26ee0bbd72a233111e9be57e985e31f77bcc5331742c9a593e80430)"
     },
     {
       "family": "costs",
@@ -13775,7 +13830,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "Commissions and slippage from the four sleeve ledgers.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 394cf8ed07422b444c3eae245afc61155d0a539117a0e6c599200e97808b3326)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 92c61df4d26ee0bbd72a233111e9be57e985e31f77bcc5331742c9a593e80430)"
     },
     {
       "family": "other_markets",
@@ -13784,7 +13839,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "Commissions and slippage from the four sleeve ledgers.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 394cf8ed07422b444c3eae245afc61155d0a539117a0e6c599200e97808b3326)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 92c61df4d26ee0bbd72a233111e9be57e985e31f77bcc5331742c9a593e80430)"
     },
     {
       "family": "chronology",
@@ -13793,7 +13848,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "Commissions and slippage from the four sleeve ledgers.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 394cf8ed07422b444c3eae245afc61155d0a539117a0e6c599200e97808b3326)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 92c61df4d26ee0bbd72a233111e9be57e985e31f77bcc5331742c9a593e80430)"
     }
   ],
   "families": [
