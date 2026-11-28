@@ -94,6 +94,16 @@ One HTML file holds the data, calculations and charts. It opens from disk and wo
 
 Reports support system, light and dark themes, phone layouts, keyboard navigation, hover definitions and a searchable glossary.
 
+| Calendar returns | Drawdowns |
+| --- | --- |
+| ![Signed monthly and yearly calendar returns with full-history averages, from the synthetic demo](docs/calendar-preview.png) | ![Depth, duration and recovery of every drawdown episode, from the synthetic demo](docs/drawdowns-preview.png) |
+
+| Activity and margin | |
+| --- | --- |
+| ![Active strategy counts and overnight margin per session, with drill-down to the spike](docs/margin-preview.png) | |
+
+These screenshots come from the [synthetic demo report](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) included in this repository. Every number visible in them traces to `examples/performance/report.json` and its evidence files.
+
 ## Create a report with an AI agent
 
 Copy this prompt into an agent that can read your files and run commands. Replace the bracketed fields with your project and output locations.
