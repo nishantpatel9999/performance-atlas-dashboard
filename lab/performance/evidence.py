@@ -370,6 +370,9 @@ def _original_accounts(manifest, series, supplied, source):
             manifest["source_accounts"][key] = series[key]
     if match and "cost_pct_of_gross" in manifest.get("costs", {}):
         manifest["costs"]["denominator"] = blocks["costs"]["denominator"]
+    if series["kind"] == "portfolio":
+        from .portfolio_policy import assess
+        manifest["historical_portfolio_policy"] = assess(series)
     if series.get("allocation") is not None:
         manifest["portfolio_allocation"] = _allocation_evidence(series["allocation"])
     _measured_exposure(manifest, series)
@@ -705,7 +708,12 @@ def _exact_demo(bundle, series):
     if series.get("evidence", {}).get("type") != "synthetic":
         return False
     from .demo import demo_bundle
-    return bundle == demo_bundle()
+    from .portfolio_policy import assess
+    demo = demo_bundle()
+    for item in demo["series"]:
+        if item["kind"] == "portfolio":
+            item["evidence"]["historicalPolicy"] = assess(item)
+    return bundle == demo
 
 
 def _demo_evidence(series, by_id):

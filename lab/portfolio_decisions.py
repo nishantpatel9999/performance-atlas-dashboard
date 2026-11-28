@@ -115,3 +115,36 @@ def forward_evidence(index, pnl, record):
     selected = pnl.loc[mask]
     return {"observations": len(selected), "start": str(selected.index[0].date()),
             "end": str(selected.index[-1].date()), "netPnlFractionOfOpeningCapital": float(selected.sum())}
+
+
+def daily_policy_gate(drawdown, verdict):
+    """A daily return replay lacks the account funding and intraday requirement ledgers."""
+    if __package__:
+        from .capital import firm_policy
+    else:
+        from capital import firm_policy
+    limit = firm_policy()["maxDrawdownBps"] / 10000
+    if drawdown is not None and -drawdown > limit:
+        return "failed", "blocked (portfolio policy failed)"
+    if verdict not in ("no", "stays out"):
+        verdict = "paper"
+    return "unverified", f"{verdict} (portfolio policy unverified)"
+
+
+def guard_book_report(report):
+    """Apply the daily replay gate to new decisions and to legacy saved report inputs."""
+    if "rule" in report:
+        rule = report["rule"]
+        status, decision = daily_policy_gate(report["perf"]["entry"]["s"]["mdd"],
+                                             rule.get("baselineDecision", rule["decision"]))
+        rule.setdefault("baselineDecision", rule["decision"])
+        rule.update(policyStatus=status, decision=decision, money_ok=False)
+    if "proposal" in report:
+        prop = report["proposal"]
+        if len(prop["members"]) < 2:
+            return
+        status, decision = daily_policy_gate(prop["mdd"], "paper")
+        prop.setdefault("baselineDecision", prop["decision"])
+        prop.update(policyStatus=status, decision=decision, status="blocked" if status == "failed" else "paper")
+        for name in prop["members"]:
+            report["strats"][name].update(money_ok=False, proposed=decision)

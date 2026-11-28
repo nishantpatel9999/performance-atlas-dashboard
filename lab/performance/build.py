@@ -7,12 +7,13 @@ import tempfile
 from pathlib import Path
 
 from .inputs import validate_bundle
+from .portfolio_policy import assess
 from .provenance import current_stamp, render_stamp
 
 
 ASSET_DIR = Path(__file__).resolve().parent
-SCRIPTS = ("overview-stats.js", "metrics.js", "details.js", "charts.js", "glossary.js", "source-findings.js", "allocation.js", "app.js")
-STYLES = ("style.css", "overview-stats.css", "glossary.css", "correlations.css", "source-findings.css", "allocation.css")
+SCRIPTS = ("portfolio-policy.js", "overview-stats.js", "metrics.js", "details.js", "charts.js", "glossary.js", "source-findings.js", "allocation.js", "app.js")
+STYLES = ("portfolio-policy.css", "style.css", "overview-stats.css", "glossary.css", "correlations.css", "source-findings.css", "allocation.css")
 THEME_SLOT = "<!--REPORT_THEME-->"
 STYLE_SLOT = "<!--REPORT_STYLE-->"
 DATA_SLOT = "<!--REPORT_DATA-->"
@@ -23,6 +24,9 @@ BUILD_SLOT = "<!--REPORT_BUILD-->"
 def render_bundle(bundle, output, *, build_stamp=None):
     """Write one atomic v1 report. A fixed build stamp also reproduces its timestamp."""
     data = validate_bundle(bundle)
+    for item in data["series"]:
+        if item["kind"] == "portfolio":
+            item["evidence"] = {**item.get("evidence", {}), "historicalPolicy": assess(item)}
     template = (ASSET_DIR / "template.html").read_text(encoding="utf-8")
     # Older custom templates only have the original four slots.
     if BUILD_SLOT not in template:

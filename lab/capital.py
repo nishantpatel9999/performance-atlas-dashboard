@@ -1,9 +1,39 @@
 """Dated settlement-to-settlement futures replay. All money is integer USD cents."""
 import argparse
 import json
+import sys
 from collections import Counter
 from datetime import date, datetime
+from fractions import Fraction
 from pathlib import Path
+
+
+FIRM_POLICY_ID = "atlas-firm-limits-v1"
+FIRM_MAX_DRAWDOWN_BPS = 2000
+FIRM_MAX_UTILIZATION_BPS = 7500
+FIRM_MAX_GROSS_DEPOSITS_CENTS = 30_000_000
+
+
+def firm_policy():
+    """Absolute portfolio limits. Gross deposits include opening equity."""
+    return {"id": FIRM_POLICY_ID, "maxDrawdownBps": FIRM_MAX_DRAWDOWN_BPS,
+            "utilizationCapBps": FIRM_MAX_UTILIZATION_BPS,
+            "maxGrossDepositsCents": FIRM_MAX_GROSS_DEPOSITS_CENTS}
+
+
+def fixed_pool_policy(spec):
+    """Keep actual funding intact; tighten policy ceilings without mutating caller inputs."""
+    if not isinstance(spec, dict):
+        raise ValueError("Expected a sizing problem object")
+    effective = dict(spec)
+    requested = {}
+    for key, ceiling in firm_policy().items():
+        if key == "id":
+            continue
+        requested[key] = spec.get(key)
+        value = integer(spec, key, int(key == "utilizationCapBps")) if key in spec else ceiling
+        effective[key] = min(value, ceiling)
+    return effective, requested
 
 
 class Missing(ValueError):
@@ -64,16 +94,20 @@ def ceildiv(n, d):
     return -(-n // d)
 
 
+def external_flows(session, active):
+    flows = session.get("flows", {})
+    if not isinstance(flows, dict) or set(flows) - (active | {"reserve"}):
+        raise ValueError("Unknown or ineligible funding destination")
+    return {k: integer(flows, k) for k in flows}
+
+
 def session_result(spec, session, state, members):
     stamp = day(session, "date")
     obs = field(session, "observations")
     active = {k for k, v in members.items() if v["admission"] <= stamp}
     if not isinstance(obs, dict) or set(obs) != active:
         raise Missing(f"expected observations for {sorted(active)}")
-    flows = session.get("flows", {})
-    if not isinstance(flows, dict) or set(flows) - (active | {"reserve"}):
-        raise ValueError("Unknown or ineligible funding destination")
-    flows = {k: integer(flows, k) for k in flows}
+    flows = external_flows(session, active)
     transfers = session.get("transfers", {})
     if not isinstance(transfers, dict) or set(transfers) - active:
         raise ValueError("Unknown reserve transfer destination")
@@ -228,7 +262,7 @@ def session_result(spec, session, state, members):
     return row
 
 
-def replay(spec):
+def _settlements(spec):
     """Return a verified prefix and an explicit gap if an observation is absent."""
     if field(spec, "funding") not in ("siloed", "pooled"):
         raise ValueError("funding must be pooled or siloed")
@@ -285,6 +319,138 @@ def replay(spec):
     return result
 
 
+def audit_deposits(spec, result, breaches, gaps):
+    deposits = result["openingReserve"]
+    deposit_cap = spec["maxGrossDepositsCents"]
+
+    def check_deposits(stamp, stage):
+        if deposits > deposit_cap and "gross_deposits" not in breaches:
+            breaches["gross_deposits"] = {"date": stamp, "stage": stage,
+                                          "grossExternalDeposits": deposits}
+
+    check_deposits(None, "opening")
+    # Deposits recorded after an unrelated pricing gap can still prove a breach.
+    # Missing cash-flow dates leave the observed total as a lower bound.
+    records = {s["date"]: s for s in spec["sessions"]}
+    deposit_complete = True
+    for stamp in result["sessionDates"]:
+        session = records.get(stamp)
+        if session is None:
+            deposit_complete = False
+            gaps.append({"date": stamp, "check": "gross_deposits", "reason": "missing session"})
+            continue
+        active = {k for k, m in result["admissions"].items() if m["admission"] <= stamp}
+        try:
+            flows = external_flows(session, active)
+        except ValueError as exc:
+            # The settlement replay already rejects malformed flows on completed
+            # rows. A later unverified cash record cannot certify a deposit total.
+            deposit_complete = False
+            gaps.append({"date": stamp, "check": "gross_deposits", "reason": str(exc)})
+            continue
+        deposits += sum(value for value in flows.values() if value > 0)
+        check_deposits(stamp, "external_flow")
+
+    return deposits, deposit_complete
+
+
+def audit_drawdown(result, limit, breaches, gaps):
+    previous = result["openingReserve"]
+    index = high = Fraction(1)
+    max_dd = dd_date = None
+    checked = 0
+    for row in result["rows"]:
+        stamp = row["date"]
+        gross = row["netPnl"] + row["cost"]
+        before_flow = previous + gross
+        after_flow = before_flow + row["fundingFlow"]
+        if index is not None:
+            # Previous holdings earn gross variation before the dated funding.
+            # Fills and costs use cash after that funding and internal transfers.
+            for base, change in ((previous, gross), (after_flow, -row["cost"])):
+                if not change:
+                    continue
+                if base <= 0:
+                    gaps.append({"date": stamp, "check": "drawdown",
+                                 "reason": "P&L or cost has no positive capital base"})
+                    index = None
+                    break
+                index *= Fraction(base + change, base)
+                if index <= 0:
+                    # A trading loss has exhausted the linked wealth index.
+                    # A later cash injection cannot undo that loss.
+                    break
+            if index is not None:
+                checked += 1
+                high = max(high, index)
+                depth = (high - index) / high
+                if max_dd is None or depth > max_dd:
+                    max_dd, dd_date = depth, stamp
+                if depth * 10000 > limit and "drawdown" not in breaches:
+                    breaches["drawdown"] = {"date": stamp, "drawdownFraction": float(depth)}
+                if index <= 0:
+                    index = None
+                    gaps.append({"date": stamp, "check": "drawdown",
+                                 "reason": "cannot continue linked returns after trading capital exhaustion"})
+        previous = row["equity"]
+
+    return max_dd, dd_date, checked
+
+
+def audit_utilization(result, limit, breaches, gaps):
+    peak_use = use_date = None
+    bases = Counter()
+    for row in result["rows"]:
+        stamp, close, margin = row["date"], row["equity"], row["margin"]
+        broker = row["brokerClose"]
+        if broker and datetime.fromisoformat(broker["time"]).date().isoformat() != stamp:
+            gaps.append({"date": stamp, "check": "utilization",
+                         "reason": "broker timestamp does not match the supplied settlement date"})
+            continue
+        if close > 0:
+            bases[row["marginBasis"]] += 1
+            use = Fraction(margin, close)
+            if peak_use is None or use > peak_use:
+                peak_use, use_date = use, stamp
+        else:
+            gaps.append({"date": stamp, "check": "utilization",
+                         "reason": "nonpositive closing equity; margin fraction undefined"})
+        if margin > 0 and 10000 * margin > limit * close:
+            breaches.setdefault("utilization", {"date": stamp, "margin": margin, "equity": close,
+                                                "marginBasis": row["marginBasis"]})
+
+    return peak_use, use_date, bases
+
+
+def settlement_policy(spec, result, requested):
+    """Audit cash flows and matched settlements without changing the replay path."""
+    limits = {key: spec[key] for key in requested}
+    breaches, gaps = {}, []
+    deposits, deposit_complete = audit_deposits(spec, result, breaches, gaps)
+    if result["status"] != "complete":
+        gaps.append({**result["gap"], "check": "settlement_path"})
+    max_dd, dd_date, linked = audit_drawdown(result, limits["maxDrawdownBps"], breaches, gaps)
+    peak_use, use_date, bases = audit_utilization(result, limits["utilizationCapBps"], breaches, gaps)
+    status = "breached" if breaches else "unverified" if gaps else "within_observed_limits"
+    return {"status": status, "scope": "Supplied external cash entries and settlement marks only",
+            "firmPolicy": firm_policy(), "requestedLimits": requested, "limits": limits,
+            "blockReasons": list(breaches), "breaches": breaches, "gaps": gaps,
+            "grossExternalDeposits": deposits, "depositCoverageComplete": deposit_complete,
+            "expectedCloses": len(result["sessionDates"]), "settlementRows": len(result["rows"]),
+            "checkedCloses": sum(bases.values()), "linkedDrawdownCloses": linked,
+            "marginBasisCounts": dict(bases), "peakUtilization": None if peak_use is None else float(peak_use),
+            "peakUtilizationDate": use_date, "maxDrawdownFraction": None if max_dd is None else float(max_dd),
+            "maxDrawdownDate": dd_date}
+
+
+def replay(spec):
+    """Return the original settlement records and a separate, scoped policy decision."""
+    effective, requested = fixed_pool_policy(spec)
+    result = _settlements(effective)
+    result["policy"] = settlement_policy(effective, result, requested)
+    return result
+
+
 def activity(bundle):
     """Atlas activity sidecar for completed settlements, with the expected calendar."""
     rows = []
@@ -312,7 +478,10 @@ def main():
     except (ValueError, OSError) as exc:
         parser.exit(2, f"{exc}\n")
     print(json.dumps(activity(output) if args.activity else output, allow_nan=False))
-    return 0 if output["status"] == "complete" else 1
+    policy = output["policy"]
+    if args.activity and policy["status"] != "within_observed_limits":
+        print(f"Settlement policy {policy['status']}. See full replay for reasons and gaps.", file=sys.stderr)
+    return 0 if output["status"] == "complete" and policy["status"] == "within_observed_limits" else 1
 
 
 if __name__ == "__main__":

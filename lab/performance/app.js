@@ -2866,6 +2866,8 @@
     else $view.innerHTML = message + builders[state.view](s, a);
     if (s.kind === "portfolio" && ["overview","activity"].includes(state.view))
       $view.insertAdjacentHTML("beforeend", capitalSummary(s));
+    if (state.view === "overview" && s.kind === "portfolio")
+      $view.insertAdjacentHTML("afterbegin", window.PortfolioPolicy.render(s, escape));
     for (const draw of plots) draw();
     updateScorecard();
     glossary.refresh({ series: s });

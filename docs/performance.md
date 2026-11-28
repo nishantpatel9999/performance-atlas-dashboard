@@ -271,9 +271,19 @@ tailscale serve status
 
 Open the HTTPS URL printed by Serve, check the selected portfolio and compare the downloaded HTML with the built file. Retain the offline HTML and include the verified private address in the handoff. Use the final HTML endpoint for the hosted calendar check if a reader link redirects there. [Tailscale Serve documentation](https://tailscale.com/docs/reference/tailscale-cli/serve)
 
+### Check portfolio limits and equal-weight labels
+
+For every portfolio report combined drawdown against 20%, same-time required margin/equity against 75%, and cumulative external deposits including the opening deposit against USD $300,000. Apply any stricter effective caps. Withdrawals do not restore deposit headroom. Trading gains may lift equity above $300,000. Show measured breaches at their actual timestamps. Label missing broker or intraday coverage unverified and withhold a full pass. Check [the complete evidence requirements](portfolio-sizing.md#hard-limits-for-every-portfolio).
+
+“Build an equal-weight portfolio” triggers `sizing-search` with `equal_capital` and the default `maximize_assigned_equity` objective. Use `maximize_mean_utilization` only when the customer explicitly asks to optimize margin use. Show the common reserve, equal funded allowances, whole quantities, deployed amounts and unused cash by strategy. For an explicitly requested `equal_equity` study, label the denominator as total deployed equity. Label all other named methods by their own bases.
+
+### Build a portfolio series from a sizing search
+
+Use a dedicated portfolio series with `sizingSearchFile` pointing to the original local search input and an explicit `periodsPerYear`. For equal capital, the input may omit the default objective. `maximize_assigned_equity` ranks feasible books by sourced assigned cash divided by the fixed opening pool. `maximize_mean_utilization` ranks them by average required margin divided by marked equity across settlements. The builder evaluates the input and generates the equity and required margin histories from the selected replay. Retain the CLI receipt for verification. If no vector is selected, read the build diagnostic and report the CLI status. Pair `sizingHoldoutFile` with `sizingSearchFile` on the same series to replay the frozen lots on later settlements. For an existing baseline series, use `series.evidence.sizingNotice` to identify its sizing rule. See the [configuration and commands](portfolio-sizing.md#run-the-search-and-activate-it-in-a-report).
+
 ### Show the target and the assigned strategy budgets
 
-For an equal-target portfolio, supply a dated construction record under
+For an explicitly named capital-step budget benchmark, supply a dated construction record under
 `series.evidence.equalTarget`. Include every member, even one assigned zero
 contracts. The Overview compares each assigned share with the equal target.
 For example, two strategies each have a $100 target. Capital steps of $40

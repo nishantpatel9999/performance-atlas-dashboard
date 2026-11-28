@@ -76,7 +76,11 @@ The portfolio manager seat reviews candidates against the existing book and cons
 
 For futures portfolios, [the portfolio sizing guide](docs/portfolio-sizing.md) defines how much capital stands behind each contract, when contract counts rise and fall, and how much capital the whole portfolio needs. It covers margin stress, drawdown reserves, siloed and pooled funding, concentration checks, deleveraging, micro contracts and the sizing evidence a report must show. The same method sizes the portfolio in the report and in the account, so the report stays an honest preview of the account.
 
-For an equal-target futures book, [construct and check the portfolio](docs/portfolio-sizing.md#construct-an-equal-target-futures-portfolio) before preparing its report. The worked example shows how two equal target budgets produce different whole-contract counts and achieved shares. It also shows how to identify an unfundable member, a breached reserve and the best feasible result among the budgets tested.
+For a named capital-step budget benchmark, [construct and check the portfolio](docs/portfolio-sizing.md#construct-an-equal-target-futures-portfolio) before preparing its report. The worked example shows how two equal target budgets produce different whole-contract counts and achieved shares. It also shows how to identify an unfundable member, a breached reserve and the best feasible result among the budgets tested.
+
+Every portfolio has three hard maximums: 20% combined drawdown, 75% required margin divided by same-time account equity, and USD $300,000 in cumulative external deposits including opening funding. Withdrawals never restore deposit headroom. Trading gains may take account equity above $300,000. Apply tighter limits when specified. Withhold a full pass where intraday marks, broker requirements or deposit records are unverified. [Portfolio limits and evidence](docs/portfolio-sizing.md#hard-limits-for-every-portfolio)
+
+**“Build an equal-weight portfolio” triggers `sizing-search`.** It uses `equal_capital` with `maximize_assigned_equity` by default. Fund each strategy equally after the common reserve, then search the permitted quantities for the largest feasible share of opening cash deployed. Use `maximize_mean_utilization` only when the customer explicitly asks to optimize margin use. Keep unused cash with the strategy. Use `equal_equity` only for an explicitly requested equal deployed equity study. Other methods require their own explicit names. Source each member's minimum order, increment and cap, then search the affordable permitted sizes. Report a single permitted mix as **fixed-only**. Compare the selected book with the fixed baseline on later held-out dates. [Try the interactive sizing report](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/sizing-report.html) · [Open its configuration](examples/performance/sizing-report.json) · [Run the whole-contract search](docs/portfolio-sizing.md#optimize-a-whole-contract-portfolio)
 
 ## The reporting layer
 
@@ -146,11 +150,11 @@ inside my project].
 
 4. For futures contract portfolios, state the funding model, capital step per
    contract and margin evidence. Use siloed or pooled funding with documented
-   stress margins, drawdown reserves and utilization ceilings. Label every
-   deviation as a choice with its reason.
+   stress margins, drawdown reserves and utilization ceilings. Preserve the
+   hard limits and document any tighter operating limits.
 
-   When I request an equal-target portfolio, freeze the included IDs, total sizing
-   budget and funding model. Give each member 1/N of the target. Use its own
+   For an explicitly requested capital-step budget benchmark, freeze the included
+   IDs, total sizing budget and funding model. Give each member 1/N of the target. Use its own
    capital per permitted order, rounding rule and order limit. Show target and
    achieved dollars, whole contracts, achieved shares and percentage-point drift.
    Label fractional paper comparisons and explicit one-order exceptions.
@@ -160,6 +164,34 @@ inside my project].
    Verify the saved evidence.equalTarget against the gate or the dated account replay.
    Keep blocked candidates and missing evidence visible. Never infer the deposit
    from the most expensive contract or assume utilization reaches its ceiling.
+
+   Apply the 20% portfolio drawdown, 75% margin/equity and USD $300,000 gross
+   external deposit limits to every portfolio, including opening funding. Use
+   tighter effective limits. Withdrawals leave deposit headroom unchanged.
+   Trading gains may raise equity above that amount. Mark missing intraday or
+   broker coverage unverified and withhold the full pass.
+   When I say “build an equal-weight portfolio”, run sizing-search. Use
+   equal_capital and maximize_assigned_equity by default. An omitted basis
+   or equal_weight selects equal_capital. An omitted objective in that mode
+   selects maximize_assigned_equity. Use maximize_mean_utilization only
+   when I explicitly ask to optimize margin use.
+   Reserve common cash, split funded starting capital equally, and fit sourced
+   deployment costs to each allowance. Keep unused cash with each strategy.
+   Use equal_equity only for explicitly equal deployed equity and name other
+   methods only when requested. Keep the mandate when evidence is missing.
+
+   Retain the fixed sizing rule as a comparison when available.
+   Follow the sizing-search method in docs/portfolio-sizing.md. Name the equality
+   basis, its denominator, and every binding limit. Source each member's
+   deployment equity per unit. Check per-security broker and statutory requirements.
+   Keep standalone risk and drawdown separate from their combined portfolio measures.
+   Supply the original input in sizingSearchFile and set periodsPerYear explicitly.
+   Add sizingHoldoutFile on that series for a later ledger. Show the search outcome,
+   its coverage and the frozen quantities' performance and breaches on held-out dates.
+   Source each member's minimum order, increment and cap. Search all permitted
+   sizes through affordability. Label a single permitted mix fixed-only. Omit
+   maxRiskBps unless a separate volatility cap is specified. Use the established
+   hard limits without asking for them again. Report the CLI status on failure.
 
    For capital and contracts, show the portfolio funding model, dated deposits
    and marked equity, each member's sizing budget and configured quantity, and

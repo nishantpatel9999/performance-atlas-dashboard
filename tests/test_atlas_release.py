@@ -122,6 +122,28 @@ class ReleaseTests(unittest.TestCase):
                 receipt["members"][0]["budget"] += 1
         self.assertFalse(any("input.json" in url or "receipt.json" in url for url in self.git.urls))
 
+    def test_pinned_search_loads_verified_modules_for_cli_and_builds(self):
+        sha = self.git.heads[0]
+        root = Path(__file__).resolve().parents[1]
+        children = self.git.responses[f"{release.API}/git/trees/{'5' * 40}"]["tree"]
+        for name in ("capital.py", "equal_target.py", "sizing_search.py"):
+            children.append(self.git.file(sha, "lab", name, (root / "lab" / name).read_bytes()))
+        with caller_project():
+            data = json.loads((root / "examples/performance/sizing-search.json").read_bytes())
+            Path("sizing.json").write_text(json.dumps(data))
+            self.assertEqual(self.invoke("--revision", sha, "sizing-search", "sizing.json")[0], 0)
+            data.update(maxRiskBps=0)
+            Path("sizing.json").write_text(json.dumps(data))
+            self.assertEqual(self.invoke("--revision", sha, "sizing-search", "sizing.json")[0], 1)
+            Path("sizing.json").write_text("{")
+            self.assertEqual(self.invoke("--revision", sha, "sizing-search", "sizing.json")[0], 2)
+            self.git.urls.clear()
+            with patch.object(release.subprocess, "run") as child:
+                child.return_value.returncode = 0
+                self.assertEqual(self.invoke("--revision", sha, "build")[0], 0)
+            self.assertIn(f"{release.RAW}/{sha}/lab/sizing_search.py", self.git.urls)
+            self.assertFalse(any("sizing.json" in url for url in self.git.urls))
+
     def test_resolve_queries_again_and_uses_the_utc_committer_date(self):
         for sha, date in zip(self.git.heads, ["2025.12.31", "2026.01.01"]):
             status, output, error = self.invoke("resolve")

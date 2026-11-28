@@ -9,6 +9,8 @@ Start with the portfolio the owner wants to inspect. Record its identity, decisi
 5. Verify each portfolio identity and effective date in HTML, PDF and exported evidence where those outputs are requested. For an unavailable input, state which decision or measurement remains unknown. For an imported backtest record its original engine.
 6. On mobile and desktop, open peak intraday and closing margin from the summary. Check timestamps and available position evidence. Reconcile the page-specific downloads to the selected scope. Verify the common rolling window, section navigation, session alignment, heatmap totals, themes and touch and keyboard controls.
 
+Apply the 20% maximum combined drawdown, 75% maximum required margin/equity and USD $300,000 gross external deposit cap to every portfolio. Count opening funding and every later external deposit. Withdrawals never restore headroom, and trading gains may raise marked equity above $300,000. Apply tighter limits. Withhold a full pass if broker, intraday or funding coverage is unverified. For a request to build an equal-weight portfolio, verify the `sizing-search` receipt with `equal_capital` and the default `maximize_assigned_equity` objective. Expect `maximize_mean_utilization` only when the customer explicitly requests margin optimization. Reconcile equal funded starting allowances after common reserve, sourced deployments and idle cash by member. Use the [portfolio policy and evidence rules](portfolio-sizing.md#hard-limits-for-every-portfolio).
+
 ## Reader acceptance
 
 1. Open the delivered HTML from disk as a recipient. Identify the portfolio, scope, currency, dates and build version. Check the same journey at phone width using the visible menu and series picker.

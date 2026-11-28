@@ -182,12 +182,9 @@ class InputTests(unittest.TestCase):
         report = bundle(marked(name=attack, evidence={"note": attack}))
         template = "<html><!--REPORT_THEME--><!--REPORT_STYLE--><!--REPORT_DATA--><!--REPORT_SCRIPTS--></html>"
         (self.root / "template.html").write_text(template)
-        (self.root / "style.css").write_text("body { color: black }")
         scripts = ["theme.js", *build.SCRIPTS]
-        for name in build.STYLES[1:]:
-            (self.root / name).write_text("/* " + name + " */")
-        for name in scripts:
-            (self.root / name).write_text("// " + name + "\n")
+        for name in (*build.STYLES, *scripts):
+            (self.root / name).write_bytes((build.ASSET_DIR / name).read_bytes())
         out = self.root / "nested/report.html"
         with patch.object(build, "ASSET_DIR", self.root), patch.dict("os.environ", {"SOURCE_DATE_EPOCH": "1735689600"}):
             self.assertEqual(build.render_bundle(report, out), out)
@@ -196,8 +193,10 @@ class InputTests(unittest.TestCase):
             html = out.read_text()
             self.assertNotIn("</ScRiPt>", html)
             self.assertNotIn("<!--REPORT_", html)
-            self.assertIn("<style>body { color: black }</style>", html)
-            self.assertEqual(sorted(scripts, key=html.index), scripts)
+            for name in build.STYLES:
+                self.assertIn("<style>" + (self.root / name).read_text() + "</style>", html)
+            offsets = [html.index((self.root / name).read_text()) for name in scripts]
+            self.assertEqual(offsets, sorted(offsets))
             data = re.search(r'<script id="report-data" type="application/json">(.*?)</script>', html, re.S)
             self.assertEqual(json.loads(data[1]), report)
             out.chmod(0o640)

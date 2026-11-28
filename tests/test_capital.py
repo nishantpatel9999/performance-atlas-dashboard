@@ -128,3 +128,138 @@ class CapitalTests(unittest.TestCase):
             self.assertEqual(json.loads(subprocess.check_output(cmd))["status"], "complete")
             sidecar = json.loads(subprocess.check_output(cmd + ["--activity"]))
             self.assertEqual(sidecar["rows"][0]["overnight"], 1)
+
+
+class CapitalPolicyTests(unittest.TestCase):
+    def test_gross_deposits_use_opening_and_each_external_credit_including_after_a_gap(self):
+        s = fixture(3)
+        s["openingReserve"] = 29_999_000
+        s["sessions"][0]["transfers"] = {"a": 50}
+        s["sessions"][1]["flows"] = {"reserve": -500, "a": 1}
+        b = replay(s)
+        self.assertEqual(b["status"], "complete")
+        p = b["policy"]
+        self.assertEqual(p["status"], "breached")
+        self.assertEqual(p["grossExternalDeposits"], 30_000_001)
+        self.assertEqual(p["blockReasons"], ["gross_deposits"])
+        self.assertEqual(p["breaches"]["gross_deposits"]["date"], s["sessionDates"][1])
+        self.assertEqual(len(b["rows"]), 3)
+        del s["sessions"][0]["observations"]["a"]["sigma"]
+        partial = replay(s)
+        self.assertEqual(partial["status"], "incomplete")
+        self.assertEqual(partial["policy"]["status"], "breached")
+        self.assertEqual(partial["policy"]["grossExternalDeposits"], 30_000_001)
+        self.assertEqual(partial["policy"]["checkedCloses"], 0)
+
+    def test_boundary_deposits_tighter_limits_and_opening_only_breach(self):
+        s = fixture()
+        s.update(openingReserve=29_999_000, maxDrawdownBps=5000, utilizationCapBps=9900)
+        s["sessions"][1]["observations"]["a"]["longPnl"] = 1000
+        p = replay(s)["policy"]
+        self.assertEqual(p["status"], "within_observed_limits")
+        self.assertEqual(p["grossExternalDeposits"], 30_000_000)
+        self.assertEqual(p["limits"]["maxDrawdownBps"], 2000)
+        self.assertEqual(p["limits"]["utilizationCapBps"], 7500)
+        s["maxGrossDepositsCents"] = 999
+        b = replay(s)
+        self.assertEqual(b["policy"]["breaches"]["gross_deposits"]["stage"], "opening")
+        s["maxGrossDepositsCents"] = True
+        with self.assertRaises(ValueError):
+            replay(s)
+
+    def test_time_weighted_drawdown_respects_pnl_before_funding_and_cost_after_funding(self):
+        s = fixture(2)
+        s["sessions"][1].update(flows={"a": 1000})
+        s["sessions"][1]["observations"]["a"].update(longPnl=-200, direction=0, costPerSide=18)
+        b = replay(s)
+        # Existing position lost 20% before the deposit. Exit cost then
+        # consumed 18/1800 of the funded account. Linked return = .8*.99.
+        self.assertEqual(b["rows"][-1]["equity"], 1782)
+        self.assertAlmostEqual(b["policy"]["maxDrawdownFraction"], .208)
+        self.assertEqual(b["policy"]["blockReasons"], ["drawdown"])
+        s["sessions"][1]["observations"]["a"]["costPerSide"] = 0
+        p = replay(s)["policy"]
+        self.assertEqual(p["maxDrawdownFraction"], .2)
+        self.assertEqual(p["status"], "within_observed_limits")
+        s["maxDrawdownBps"] = 1999
+        self.assertEqual(replay(s)["policy"]["status"], "breached")
+
+    def test_matched_broker_margin_boundary_one_cent_and_stale_mark(self):
+        s = fixture(1)
+        s["sessions"][0]["brokerClose"] = {"source":"Synthetic broker", "time":"2020-01-01T16:00:00-05:00",
+            "quantities":{"a":1}, "margin":750, "adjustments":{"house":650}}
+        self.assertEqual(replay(s)["policy"]["peakUtilization"], .75)
+        self.assertEqual(replay(s)["policy"]["status"], "within_observed_limits")
+        mark = s["sessions"][0]["brokerClose"]
+        mark.update(margin=751, adjustments={"house":651})
+        p = replay(s)["policy"]
+        self.assertEqual(p["breaches"]["utilization"]["marginBasis"], "broker_requirement")
+        self.assertEqual(p["blockReasons"], ["utilization"])
+        mark["time"] = "2020-01-02T16:00:00-05:00"
+        p = replay(s)["policy"]
+        self.assertEqual(p["status"], "unverified")
+        self.assertIsNone(p["peakUtilization"])
+        self.assertTrue(p["gaps"])
+
+    def test_partial_replay_retains_confirmed_prefix_breach_and_distinguishes_gaps(self):
+        s = fixture()
+        del s["sessions"][1]
+        p = replay(s)["policy"]
+        self.assertEqual(p["status"], "unverified")
+        self.assertFalse(p["depositCoverageComplete"])
+        s["utilizationCapBps"] = 999
+        b = replay(s)
+        self.assertEqual(len(b["rows"]), 1)
+        self.assertEqual(b["policy"]["status"], "breached")
+        self.assertEqual(b["policy"]["blockReasons"], ["utilization"])
+        self.assertEqual(b["policy"]["gaps"][0]["date"], s["sessionDates"][1])
+
+    def test_cli_breach_keeps_bundle_and_activity_rows(self):
+        s = fixture(1)
+        s["maxGrossDepositsCents"] = 999
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "policy.json")
+            path.write_text(json.dumps(s))
+            for flags in ([], ["--activity"]):
+                cmd = [sys.executable, "-m", "lab.capital", str(path), *flags]
+                run = subprocess.run(cmd, capture_output=True, text=True)
+                self.assertEqual(run.returncode, 1)
+                self.assertEqual(len(json.loads(run.stdout)["rows"]), 1)
+
+    def test_linked_drawdown_uses_prior_wealth_peak_across_withdrawal_and_deposit(self):
+        s = fixture(4)
+        for row in s["sessions"][1:]:
+            row["observations"]["a"]["canFill"] = False
+        s["sessions"][1]["observations"]["a"]["longPnl"] = 1000
+        s["sessions"][1]["flows"] = {"a": -1000}
+        s["sessions"][2]["observations"]["a"]["longPnl"] = -100
+        s["sessions"][2]["flows"] = {"a": 2000}
+        s["sessions"][3]["observations"]["a"]["longPnl"] = -290
+        s["maxDrawdownBps"] = 1900
+        good = replay(s)
+        self.assertEqual([r["equity"] for r in good["rows"]], [1000, 1000, 2900, 2610])
+        self.assertEqual(good["policy"]["grossExternalDeposits"], 3000)
+        self.assertEqual(good["policy"]["maxDrawdownFraction"], .19)
+        self.assertEqual(good["policy"]["status"], "within_observed_limits")
+        s["maxDrawdownBps"] = 1899
+        bad = replay(s)
+        self.assertEqual(bad["rows"], good["rows"])
+        self.assertEqual(bad["summary"], good["summary"])
+        self.assertEqual(bad["policy"]["blockReasons"], ["drawdown"])
+
+    def test_withdrawal_to_zero_and_trading_exhaustion_have_different_policy_results(self):
+        s = fixture(2)
+        last = s["sessions"][-1]
+        last["observations"]["a"]["direction"] = 0
+        last["flows"] = {"a": -1000}
+        p = replay(s)["policy"]
+        self.assertEqual(p["status"], "unverified")
+        self.assertEqual(p["maxDrawdownFraction"], 0)
+        self.assertEqual(p["blockReasons"], [])
+        self.assertEqual(p["gaps"][0]["check"], "utilization")
+        last["flows"] = {"a": 1000}
+        last["observations"]["a"]["longPnl"] = -1000
+        p = replay(s)["policy"]
+        self.assertEqual(p["status"], "breached")
+        self.assertEqual(p["maxDrawdownFraction"], 1)
+        self.assertEqual(p["blockReasons"], ["drawdown"])

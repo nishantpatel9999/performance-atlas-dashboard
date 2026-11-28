@@ -182,7 +182,9 @@ class ReaderJourney(unittest.TestCase):
         member = book["allocation"]["snapshots"][-1]["members"][0]
         name = next(item["name"] for item in series if item["id"] == member["strategyId"])
         row = panel.get_by_role("row").filter(has=page.get_by_role("button", name=name, exact=True))
-        cash = row.get_by_role("cell").first.inner_text()
+        cash, share = row.get_by_role("cell").first.inner_text().split()
+        total = sum(m["sizingBudget"] for m in book["allocation"]["snapshots"][-1]["members"])
+        self.assertEqual(share, f"({100 * member['sizingBudget'] / total:.2f}%)")
         self.assertEqual(float(cash.replace("$", "").replace(",", "")), member["sizingBudget"])
         row.get_by_role("button", name=name).click()
         self.assertEqual(page.get_by_role("heading", level=1).inner_text(), "Strategy overview")

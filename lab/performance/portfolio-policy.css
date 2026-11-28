@@ -1,0 +1,6 @@
+.portfolio-policy { padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--panel); }
+.portfolio-policy h2, .portfolio-policy p, .portfolio-policy dl, .portfolio-policy dd { margin: 0; }
+.portfolio-policy h2 { font-size: 1rem; }
+.portfolio-policy dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem),1fr)); gap: .75rem; margin-top: .5rem; }
+.portfolio-policy p, .portfolio-policy small { color: var(--muted); }
+.portfolio-policy dd { font-variant-numeric: tabular-nums; }

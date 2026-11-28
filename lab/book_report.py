@@ -439,6 +439,7 @@ def compute(cand, returns=None, family=None, book_file=BOOK_FILE, identity="pape
             ax.text(j, i, f"{M[i, j]:.2f}", ha="center", va="center", fontsize=8, color="white" if abs(M[i, j]) > 0.6 else "black")
     ax.grid(False); ax.minorticks_off(); ax.tick_params(which="both", top=False, right=False, bottom=False, left=False)
     fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04); fig.savefig(out / "fig_corr.pdf"); plt.close(fig)
+    decisions.guard_book_report(R)
     (out / "numbers.json").write_text(json.dumps(R, indent=1, default=float))
     (out / "numbers.md").write_text(numbers_md(R))
     print(f"wrote {out / 'numbers.md'}")
@@ -502,6 +503,7 @@ def fig(fname, cap, lab, w=r"\textwidth"):
 
 def build(cand):
     out = WORK / slug(cand); R = json.loads((out / "numbers.json").read_text())
+    decisions.guard_book_report(R)
     tf = out / "text.md"
     if not tf.exists():
         raise SystemExit(f"write {tf} first (sections: {', '.join(SECTIONS)})")
@@ -807,6 +809,7 @@ def construct_compute(name, strategies=None, imports=(), freeze_date=None):
             ax.text(j, i, f"{M[i, j]:.2f}", ha="center", va="center", fontsize=8, color="white" if abs(M[i, j]) > 0.6 else "black")
     ax.grid(False); ax.minorticks_off(); ax.tick_params(which="both", top=False, right=False, bottom=False, left=False)
     fig_.colorbar(im, ax=ax, fraction=0.046, pad=0.04); fig_.savefig(out / "fig_corr.pdf"); plt.close(fig_)
+    decisions.guard_book_report(R)
     (out / "numbers.json").write_text(json.dumps(R, indent=1, default=float))
     (out / "numbers.md").write_text(construct_md(R))
     print(f"wrote {out / 'numbers.md'}")
@@ -871,6 +874,7 @@ def construct_md(R):
 
 def construct_build(name):
     out = WORK_C / slug(name); R = json.loads((out / "numbers.json").read_text()); tf = out / "text.md"
+    decisions.guard_book_report(R)
     if not tf.exists():
         raise SystemExit(f"write {tf} first (sections: {', '.join(SECTIONS_C)})")
     T = {k: tex_escape(v) for k, v in read_text(tf).items()}
@@ -937,7 +941,7 @@ def construct_build(name):
         dec.append([r"\textbf{Proposed book}", r"\multicolumn{4}{r}{\textbf{" + rf"Sharpe {ff(P['sr'])}, max DD {fpc(P['mdd'])}, {P['status']}" + "}}"])
     t_dec = table(r"Strategy & Drop hurts & After luck & $t$ & Proposed", dec,
                   rf"The proposal. A strategy earns its place if dropping it hurts the book in {fpc(KEEP_AT, 0)} of histories or more; it can carry money "
-                  r"with status passed, a full-sample $t$ of 2 or more and a Sharpe ratio after luck above zero. The book carries money only if all its members can.",
+                  r"with status passed, a full-sample $t$ of 2 or more and a Sharpe ratio after luck above zero. A daily replay leaves the portfolio funding and intraday margin gates unverified.",
                   "tab:dec", "lrrrl")
     t_year = table(r" & Book & " + (" & ".join(hd(n) for n in names) if len(names) <= 5 else "Best alone & Worst alone"),
                    [[y, fpc(v["book"])] + ([fpc(v[n]) for n in names] if len(names) <= 5 else

@@ -1,0 +1,11 @@
+{
+  "title": "Whole-contract allocation study",
+  "series": [
+    {
+      "id": "sizing-study",
+      "name": "Synthetic portfolio sizing",
+      "sizingSearchFile": "sizing-search.json",
+      "periodsPerYear": 252
+    }
+  ]
+}

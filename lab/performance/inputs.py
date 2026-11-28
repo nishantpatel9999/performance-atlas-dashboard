@@ -424,6 +424,9 @@ def _validate_series(item, where):
         if not isinstance(item[key], dict):
             raise ValueError(f"{where}.{key} must be an object")
         _json_value(item[key], f"{where}.{key}")
+    if "sizingSearch" in item.get("evidence", {}):
+        from .sizing_report import check_sizing_receipt
+        check_sizing_receipt(item)
     if "equalTarget" in item.get("evidence", {}):
         if item["kind"] != "portfolio":
             raise ValueError("equalTarget requires portfolio scope")
@@ -610,6 +613,8 @@ def _load_marks(series, path):
     series.setdefault("accounting", labels[mode])
     series.setdefault("source", path.name)
     series.setdefault("evidence", {"type": "imported", "method": labels[mode]})
+    if series.get("kind") == "portfolio":
+        series["evidence"] = {**series["evidence"], "markMode": mode, "markFxConverted": convert}
     if convert:
         note = f"Equity uses {fx_col} units of {series.get('currency')} per {source_ccy} at each mark."
         series["notes"] = [*_array(series.get("notes", []), "notes"), note]
@@ -654,6 +659,16 @@ def load_config(path, *, output=None):
     for row in _array(config.get("series"), "series"):
         if not isinstance(row, dict):
             raise ValueError("each series must be a JSON object")
+        if "sizingSearchFile" in row:
+            from .sizing_report import searched_series
+            spec = _read_json(_csv_path(path.parent, row.pop("sizingSearchFile"), output_path))
+            holdout = None
+            if "sizingHoldoutFile" in row:
+                holdout = _read_json(_csv_path(path.parent, row.pop("sizingHoldoutFile"), output_path))
+            generated = searched_series(row, spec, holdout)
+            row.clear()
+            row.update(generated)
+            continue
         if "csv" in row:
             _load_marks(row, _csv_path(path.parent, row.pop("csv"), output_path))
         if "tradesCsv" in row:

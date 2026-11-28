@@ -201,8 +201,9 @@ def main():
               f"| Sharpe of the candidate (net) | {sharpe(cand):.2f} |",
               f"| **Block bootstrap: share of histories with a Sharpe above zero** | **{share:.0%}** |"]
     verdict = "enter at half weight" if share >= 0.9 else "paper, re-test next quarter" if share >= 0.6 else "no"
+    _, verdict = decisions.daily_policy_gate(max_dd(with_c), verdict)
     dd = max_dd(cand)
-    L += ["", f"Routine reading: **{verdict}** ({share:.0%}; 90% or more enters, 60 to 90% paper, below 60% no).",
+    L += ["", f"Routine reading: **{verdict}** ({share:.0%}; bootstrap research screen; daily replay cannot authorize funding).",
           f"Exit levels if it enters (at 15% vol): halve at {1.5 * dd * 100:.1f}% drawdown (1.5 x the worst, {dd * 100:.1f}%), cut at {2 * dd * 100:.1f}%."]
 
     out = ROOT / a.out
