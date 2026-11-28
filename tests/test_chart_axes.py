@@ -106,3 +106,28 @@ class AxisTests(unittest.TestCase):
             chart.press("Home")
             chart.press("ArrowRight")
             self.assertIn("Underwater -0.2%", chart.locator(".timeline-reading").inner_text())
+
+    def test_two_axes_preserve_units_and_share_controls(self):
+        self.page.set_viewport_size({"width": 375, "height": 800})
+        self.page.evaluate("""() => {
+          const times = [10, 20, 30];
+          const series = [{times, label:"Use", values:[0, .3, .1]},
+            {times, label:"Equity", values:[500, 1000, 800], axis:"right", detailFormat:n => "$"+n},
+            {times, label:"Required", values:[0, 300, 80], detailOnly:true, detailFormat:n => "$"+n}];
+          const group = PerformanceCharts.timelineGroup();
+          group.include(series);
+          PerformanceCharts.line(chart, series, {format:n => Math.round(n*100)+"%", rightFormat:String, zero:true, group});
+          window.group = group;
+        }""")
+        self.assertEqual(self.labels()[-1], "30%")
+        right = self.chart.locator('text[data-axis="right"]')
+        self.assertEqual(right.last.text_content(), "1000")
+        self.assertTrue(right.evaluate_all("ns => ns.every(n => n.getBBox().x+n.getBBox().width <= n.ownerSVGElement.viewBox.baseVal.width)"))
+        self.assertEqual(self.chart.locator('path[fill="none"]').count(), 2)
+        self.assertEqual(self.chart.locator(".chart-actions").count(), 1)
+        self.page.evaluate("group.select(20, chart, true)")
+        reading = self.chart.locator(".timeline-reading").inner_text()
+        for label in ("Pinned", "Use 30%", "Equity $1000", "Required $300"):
+            self.assertIn(label, reading)
+        self.page.evaluate("group.range(10, 19)")
+        self.assertEqual(right.last.text_content(), "600")

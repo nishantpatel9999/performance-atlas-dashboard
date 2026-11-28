@@ -90,7 +90,7 @@
     return Math.max(minimum, Math.ceil(width) + 10);
   }
 
-  function grid(f, scale, labels) {
+  function grid(f, scale, labels, side = "left") {
     const project = scale.project || ((value) => value);
     const ceiling = project(scale.hi);
     const span = ceiling - project(scale.lo);
@@ -98,6 +98,11 @@
       f.top + ((ceiling - project(value)) / span) * (f.bottom - f.top);
     for (const [i, tick] of scale.ticks.entries()) {
       const pos = y(tick);
+      if (side === "right") {
+        f.svg.append(svgElement("line", {x1:f.right, x2:f.right + 4, y1:pos, y2:pos, stroke:"var(--muted)"}),
+          svgElement("text", {x:f.right + 8, y:pos + 3, "text-anchor":"start", "data-axis":"right"}, labels[i]));
+        continue;
+      }
       f.svg.append(
         svgElement("line", {
           x1: f.left,
@@ -309,7 +314,7 @@
     if (!host) return;
     const format = options.format || ((n) => axisFormat.format(n));
     const seriesWithData = series.filter(
-      (s) => s.times.length && s.values.some(Number.isFinite),
+      (s) => !s.detailOnly && s.times.length && s.values.some(Number.isFinite),
     );
     if (!seriesWithData.length) {
       empty(
@@ -325,28 +330,42 @@
     f.svg.append(plot);
     function draw(tMin, tMax) {
       plot.replaceChildren();
-      let vMin = Infinity, vMax = -Infinity;
+      const limits = {left:[Infinity, -Infinity], right:[Infinity, -Infinity]};
       for (const s of seriesWithData) {
+        const limit = limits[s.axis || "left"];
         const start = boundary(s.times, tMin), end = boundary(s.times, tMax, true);
         for (let i = start; i < end; i++) {
-          if (!Number.isFinite(s.values[i])) continue;
-          vMin = Math.min(vMin, s.values[i]);
-          vMax = Math.max(vMax, s.values[i]);
+          const value = s.values[i];
+          if (!Number.isFinite(value)) continue;
+          limit[0] = Math.min(limit[0], value);
+          limit[1] = Math.max(limit[1], value);
         }
       }
       const frame = {...f, svg: plot};
-      if (vMin === Infinity) {
+      if (limits.left[0] === Infinity && limits.right[0] === Infinity) {
         timeTicks(frame, tMin, tMax, x);
         plot.append(svgElement("text", {x: (f.left + f.right) / 2, y: f.height / 2, "text-anchor":"middle"},
           "No recorded values in this window"));
         return;
       }
-      const scale = bounds(vMin, vMax, options.zero);
-      const labels = tickLabels(scale, format);
-      f.left = frame.left = axisLeft(f, labels, 30);
-      const y = grid(frame, scale, labels);
+      const axes = {};
+      for (const side of ["left", "right"]) {
+        const [low, high] = limits[side];
+        if (low === Infinity) continue;
+        const scale = bounds(low, high, options.zero);
+        const labels = tickLabels(scale, side === "right" ? options.rightFormat : format);
+        axes[side] = {scale, labels};
+        const gutter = axisLeft(f, labels, 30);
+        if (side === "left") f.left = frame.left = gutter;
+        else f.right = frame.right = f.width - gutter;
+      }
+      const project = {};
+      for (const [side, axis] of Object.entries(axes))
+        project[side] = grid(frame, axis.scale, axis.labels, side);
       timeTicks(frame, tMin, tMax, x);
       for (const s of seriesWithData) {
+        const y = project[s.axis || "left"];
+        if (!y) continue;
         const color = s.color || primary;
         let gradient;
         if (s.area) {
@@ -499,7 +518,7 @@
       const rows = series.map((s, n) => {
         const i = boundary(s.times, at);
         const value = s.times[i] !== at ? "No observation" : Number.isFinite(s.values[i])
-          ? (options.detailFormat || format)(s.values[i]) : "Missing";
+          ? (s.detailFormat || options.detailFormat || format)(s.values[i]) : "Missing";
         if (n === 0) options.onInspect?.({stamp, value, pinned});
         return s.label + "  " + value;
       });

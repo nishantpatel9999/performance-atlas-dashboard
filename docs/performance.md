@@ -291,3 +291,5 @@ Use the date when the sizing inputs and selection were available. Use
 `fractional_benchmark` for a research comparison that permits fractional
 contracts. Supply `reservePolicy` when the source specifies how much cash the
 account keeps for simultaneous margin requirements and losses.
+
+On Overview, the margin chart uses the left scale for utilization and the right scale for account equity in the recorded currency. Select a timestamp for the required margin, account equity and utilization together. Both lines use the same time window and the same matched records as the margin statistic.

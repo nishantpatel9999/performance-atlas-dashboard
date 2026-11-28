@@ -67,3 +67,5 @@ net closed-trade win rate, and mean net trade return in percent. Expand each
 card to verify its denominator, coverage and source. Show missing trade capital
 as unavailable. Keep dollar expectancy separate. Follow the input examples in
 [Overview measures](../../../docs/performance.md#overview-measures).
+
+When margin and equity are available, verify one combined Overview chart on desktop and mobile. Check the left percentage scale, the separate right account-currency scale, and the required margin amount at a pinned timestamp. Reconcile the percentage to margin divided by equity at that timestamp after zooming.

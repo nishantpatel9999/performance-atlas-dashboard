@@ -604,22 +604,23 @@
   function marginCharts(margin, series) {
     const records = margin.history.slice().sort((a,b) => a.time - b.time);
     const times = records.map(r => r.time);
-    const curve = (key, label, color) => ({times, values:records.map(r => r[key]), label, color});
-    const common = {height:190, zero:true, gapLimit:gapLimit(series)};
-    const collateral = curve("margin", "Required margin", "var(--gold)");
-    const equity = curve("equity", "Account equity", "var(--brand)");
-    const fraction = curve("ratio", "Share of account equity", "var(--gold)");
-    const amount = new Intl.NumberFormat("en-US", {style:"currency", currency:margin.unit,
-      maximumFractionDigits:2});
+    const currency = new Intl.NumberFormat("en-US", {style:"currency", currency:margin.unit});
     const compact = new Intl.NumberFormat("en-US", {notation:"compact", maximumFractionDigits:2});
-    linePlot("overview-margin-percent", [fraction], {...common, title:"Margin utilization (%)",
-      format:v => pct(v,1), detailFormat:v => pct(v,2)});
-    linePlot("overview-margin-usd", [collateral,equity], {...common,
-      title:"Margin and account equity (" + margin.unit + ")", format:v => compact.format(v), detailFormat:v => amount.format(v)});
-    const plots = '<div class="grid-two"><div>' + legend([[fraction.label,fraction.color]]) + chart("overview-margin-percent") +
-      '</div><div>' + legend([[collateral.label,collateral.color],[equity.label,equity.color]]) + chart("overview-margin-usd") + '</div></div>';
-    return panel("Margin through time", margin.basis + " · " + margin.sampling + " · " + margin.unit,
-      plots, linkView(series.kind === "portfolio" && series.activity ? "activity" : "explorer","Inspect margin"), "standalone");
+    const utilization = {label:"Margin utilization", color:"var(--gold)", times,
+      values:records.map(r => r.ratio), detailFormat:v => pct(v,2)};
+    const equity = {label:"Account equity", color:"var(--brand)", dash:"6 3", axis:"right", times,
+      values:records.map(r => r.equity), detailFormat:currency.format};
+    const required = {label:"Required margin", detailOnly:true, times,
+      values:records.map(r => r.margin), detailFormat:currency.format};
+    const id = "overview-margin-chart";
+    linePlot(id, [utilization, equity, required], {
+      title:"Margin utilization (left, %) and account equity (right, " + margin.unit + ")",
+      height:240, zero:true, gapLimit:gapLimit(series), format:v => pct(v,1), rightFormat:compact.format
+    });
+    const axes = legend([["Left · Margin utilization (%)", utilization.color],
+      ["Right · Account equity (" + margin.unit + ")", equity.color, true]]);
+    return panel("Margin utilization and account equity", margin.basis + " · " + margin.sampling,
+      axes + chart(id), linkView(series.kind === "portfolio" && series.activity ? "activity" : "explorer", "Inspect margin"), "standalone");
   }
 
   function overview(s, a) {
