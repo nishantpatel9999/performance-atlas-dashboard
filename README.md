@@ -6,7 +6,7 @@ AI coding assistant: **Kiro, Kiro Crew** (LLM: **Opus 5.5**).
 
 [Copy the AI agent prompt](#create-a-report-with-an-ai-agent) · [Try the synthetic demo](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) · [Try the capital and contracts example](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/capital-and-contracts.html) · [Offline HTML](https://raw.githubusercontent.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) · [Reporting guide](docs/performance.md) · [Portfolio sizing guide](docs/portfolio-sizing.md) · [Example input manifest](examples/performance/report.json)
 
-![Portfolio overview showing funding, sizing budgets and open contract counts](docs/performance-preview.png)
+![Interactive portfolio overview with the equity curve, total return, risk and capital details](docs/performance-preview.png)
 
 ## Start here
 

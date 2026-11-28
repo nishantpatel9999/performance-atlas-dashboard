@@ -55,35 +55,36 @@
 </script>
     <style>:root {
   color-scheme: light;
-  --paper: #f1f4f8;
+  --signal: #f2ce81;
+  --paper: #f6f5f2;
   --panel: #ffffff;
-  --ink: #19273c;
-  --muted: #485870;
-  --soft: #596a81;
-  --line: #d6dfe9;
-  --faint: #f0f4f9;
-  --brand: #225ab8;
+  --ink: #202838;
+  --muted: #4e596b;
+  --soft: #606b79;
+  --line: #d6d9de;
+  --faint: #eff1f5;
+  --brand: #225ca6;
   --brand-soft: #e6effc;
-  --gain: #09734e;
+  --gain: #00735f;
   --gold: #965700;
-  --loss: #b53b37;
+  --loss: #ad4039;
   --loss-soft: #fcecea;
   --activity: #006f80;
   --overnight: #80600b;
   --margin: #7546ab;
   --intraday: #ad501c;
   --grid: #dce3ed;
-  --action: #233f74;
+  --action: #2c4068;
   --action-text: #ffffff;
   --action-hover: #172f5d;
   --focus: #386dcc;
-  --rail: #19283d;
+  --rail: #222a3c;
   --rail-text: #f3f6fb;
-  --rail-sub: #beccdd;
-  --rail-active: #314b71;
-  --rail-hover: #263b57;
+  --rail-sub: #cbd1de;
+  --rail-active: #39445c;
+  --rail-hover: #303a50;
   --rail-line: #40516a;
-  --rail-icon: #b2d1ff;
+  --rail-icon: var(--signal);
   --serif: "Iowan Old Style", "Baskerville", "Georgia", serif;
   --sans:
     "Inter", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial,
@@ -857,6 +858,47 @@ tbody tr:last-child th {
   outline: 2px solid var(--brand);
   outline-offset: 0;
 }
+.heat button[data-month-choice] {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .heat button[data-month-choice] { min-height: 44px; }
+}
+.heat button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+.heat button[data-month-choice]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.heat-detail {
+  margin-block: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.heat-detail h3 { margin: 0 0 8px; font-size: 1rem; }
+.heat-detail dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  margin: 0;
+  gap: 8px 16px;
+}
+.heat-detail dt { color: var(--muted); font-size: .75rem; }
+.heat-detail dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.heat-detail + .heat-wrap { max-height: 18rem; overflow: auto; }
+.heat-detail + .heat-wrap thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); }
+.heat-detail + .heat-wrap thead th:first-child { z-index: 3; }
 .heat-scale {
   display: flex;
   align-items: center;
@@ -1426,18 +1468,18 @@ dialog select {
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #111823;
-  --panel: #1c2635;
-  --ink: #e6edf8;
-  --muted: #bfcbdd;
-  --soft: #aabbd2;
-  --line: #38465c;
-  --faint: #233045;
+  --paper: #131720;
+  --panel: #1f2532;
+  --ink: #f1f2f6;
+  --muted: #c0c7d5;
+  --soft: #aeb7c7;
+  --line: #3a4253;
+  --faint: #252e40;
   --brand: #8dbbff;
   --brand-soft: #293e60;
-  --gain: #65dba8;
-  --gold: #f3bd6d;
-  --loss: #ff998f;
+  --gain: #6cddc1;
+  --gold: #f4c476;
+  --loss: #ff9e94;
   --loss-soft: #432f35;
   --activity: #5ed5df;
   --overnight: #f2cb71;
@@ -1448,7 +1490,7 @@ dialog select {
   --action-text: #152944;
   --action-hover: #c6dbff;
   --focus: #9bcaff;
-  --rail: #101b2c;
+  --rail: #191f2d;
 }
 @media print {
   .rail,
@@ -1884,6 +1926,196 @@ html:has(#series-picker[open]) { overflow: hidden; }
   .ranges button, .scope button { min-height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .rail { transition: none; } }
+
+/* Report shell */
+.brand { gap: 10px; margin: 0 9px 32px; }
+.brand span { font-size: 12px; font-weight: 500; letter-spacing: .015em; }
+.brand strong { font: 500 32px/.94 var(--serif); letter-spacing: -.055em; }
+.brand-mark { width: 38px; height: 38px; }
+.rail nav { gap: 18px; }
+.nav-group { display: grid; gap: 2px; }
+.nav-group .rail-label { margin: 0 12px 4px; }
+.nav-link { border-radius: 5px; }
+.nav-link[aria-current="page"] { box-shadow: inset 3px 0 var(--signal); }
+.rail-bottom { margin-top: auto; }
+.rail nav + .rail-bottom { position: relative; top: 12px; }
+#breadcrumb { color: var(--muted); font-size: 13px; }
+.topbar { height: 54px; }
+main { max-width: 1576px; padding-block-start: clamp(22px, 2.25vw, 36px); }
+.heading-row { align-items: flex-end; gap: 12px 24px; }
+h1 { font-size: clamp(35px, 3.55vw, 56px); letter-spacing: -.05em; }
+#range-summary { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.history-context { max-width: min(42%, 40rem); text-align: end; }
+.decision-summary { margin: 0; }
+.decision-summary summary { display: inline-flex; gap: 6px; color: var(--muted); font-weight: 600; }
+.decision-summary summary::before { content: ""; width: 6px; height: 6px; background: var(--brand); border-radius: 50%; }
+#selection-timing { color: var(--gold); font-size: 12px; margin-block-start: 3px; }
+#content .atlas-term:not(:hover):not(:focus-visible) { text-decoration: none; }
+#content .atlas-term:hover, #content .atlas-term:focus-visible { text-decoration: underline dotted; }
+.history-controls { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.filterbar { margin: 18px 0 20px; padding: 9px 0; gap: 14px; }
+.scope, .ranges { border: 0; border-radius: 6px; padding: 3px; background: var(--faint); }
+.scope { border: 1px solid var(--line); }
+.scope button, .ranges button { font-size: 12px; min-height: 30px; border-radius: 4px; }
+.scope button[aria-pressed="true"] { background: var(--action); color: var(--action-text); }
+.ranges button[aria-pressed="true"] { color: var(--ink); font-weight: 650; }
+.history-controls .series-field { flex: 1; }
+.history-controls .series-field select { max-width: 100%; }
+.history-controls #series-label {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+#view { scroll-margin-top: 12px; }
+#view:focus-visible, .skip:focus-visible { outline-offset: 3px; }
+.skip { position: fixed; border-radius: 6px; font-weight: 650; }
+.panel, .kpi-strip { border-radius: 10px; }
+.panel { padding: clamp(16px, 1.55vw, 24px); }
+.panel h2 { font-size: clamp(17px, 1.4vw, 21px); letter-spacing: -.032em; }
+.panel-header { margin-bottom: 14px; gap: 10px 18px; }
+.panel-header > div { min-width: 0; }
+.panel-sub, .explain { font-size: 13px; max-width: 90ch; }
+.section-title { margin-top: 26px; }
+.notes { padding: 0; }
+.table-wrap th, .table-wrap td { padding-block: 10px; }
+.section-title, .panel-tools, .toolbar { flex-wrap: wrap; }
+.notice { border-inline-start: 3px solid var(--gold); }
+.chart-reading { text-align: end; font-size: 11px; color: var(--muted); }
+.chart-reading strong { display: block; color: var(--ink); font: 600 23px/1.2 var(--sans); letter-spacing: -.035em; }
+.chart-reading .positive { color: var(--gain); }
+.chart-reading .negative { color: var(--loss); }
+.chart-help > summary { color: var(--brand); font-weight: 600; }
+.chart-help p { margin-top: 5px; max-width: 58ch; }
+.comparison-controls { margin-bottom: 14px; }
+.comparison-controls .toolbar { margin-bottom: 3px; }
+.comparison-controls .evidence-text { margin: 3px 0 9px; }
+.comparison-controls .explain { margin: 6px 0; }
+.overview-hero {
+  grid-template: "curve total" auto "curve supporting" auto / minmax(0, 2.35fr) minmax(225px, 1fr);
+  gap: 0 16px;
+}
+.overview-hero > .panel { grid-area: curve; border-top: 3px solid var(--brand); }
+.overview-total, .overview-metrics { background: var(--faint); border: 1px solid var(--line); padding-inline: 22px; min-width: 0; }
+.overview-total { grid-area: total; display: grid; align-items: end; padding-top: 22px; border-bottom: 0; border-radius: 10px 10px 0 0; }
+.overview-metrics { grid-area: supporting; padding-bottom: 18px; border-top: 0; border-radius: 0 0 10px 10px; }
+.overview-hero .kpi { padding: 11px 0; }
+.overview-hero .kpi + .kpi::before { display: none; }
+.overview-metrics .kpi { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
+.overview-metrics .kpi-value { font-size: 20px; font-weight: 620; margin: 0; }
+.overview-total .kpi-value { font-size: clamp(34px, 3.3vw, 52px); line-height: 1.15; margin-block: 3px; }
+.kpi-value, .metric-list dd { overflow-wrap: anywhere; }
+.overview-hero .kpi-label { font-size: 13px; }
+.overview-metrics .kpi-foot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 900px) {
+  .overview-hero { grid-template: "total" auto "curve" auto "supporting" auto / minmax(0, 1fr); gap: 0; }
+  .overview-total { display: block; padding: 0 16px; background: var(--panel); border-top: 3px solid var(--brand); }
+  .overview-total .kpi { display: flex; align-items: baseline; justify-content: space-between; gap: 7px; padding: 10px 0 8px; border-bottom: 1px solid var(--line); }
+  .overview-total .kpi-value { font-size: 28px; margin: 0; }
+  .overview-total .kpi-foot { display: none; }
+  .overview-hero > .panel { border-block: 0; border-radius: 0; }
+  .overview-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0; border-top: 1px solid var(--line); }
+  .overview-metrics .kpi { display: block; border: 0; padding: 10px; }
+  .overview-metrics .kpi + .kpi { border-left: 1px solid var(--line); }
+  .overview-metrics .kpi-value { font-size: 20px; margin-top: 3px; }
+}
+@media (min-width: 761px) and (max-width: 1150px) {
+  .filterbar { flex-wrap: wrap; }
+  .history-controls { flex-basis: 24rem; }
+  .scope button { padding-inline: 8px; }
+  .range-control { margin-left: auto; }
+}
+@media (max-width: 900px) {
+  .overview-hero { grid-template-columns: minmax(0, 1fr); }
+  .overview-hero > .kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; }
+  .overview-hero .kpi, .overview-hero .kpi:first-child, .overview-hero .kpi + .kpi {
+    display: block; padding: 12px 14px; border-top: 0;
+  }
+  .overview-hero .kpi + .kpi { border-left: 1px solid var(--line); }
+  .overview-hero .kpi .kpi-value, .overview-hero .kpi:first-child .kpi-value {
+    font-size: 25px; line-height: 1.2; margin: 4px 0 0;
+  }
+  .overview-hero .kpi:first-child .kpi-foot { display: none; }
+}
+@media (max-width: 760px) {
+  #sidebar { width: min(280px, 85vw); }
+  #sidebar .nav-group { gap: 1px; }
+  #sidebar .nav-link { min-height: 44px; }
+  #sidebar .rail-bottom { margin-block: 12px; }
+  .topbar { height: 50px; }
+  .heading-row { display: grid; justify-content: stretch; gap: 7px; }
+  .history-context { max-width: 100%; text-align: start; }
+  .decision-summary summary { justify-content: flex-start; gap: 5px; }
+  .filterbar { flex-direction: column; align-items: stretch; margin: 12px 0 14px; padding: 8px 0; gap: 6px; }
+  .history-controls { gap: 7px; }
+  .history-controls .series-field { width: auto; }
+  .history-controls :is(.series-picker-trigger, .series-field select) { width: 100%; max-width: 100%; }
+  .range-control { width: 100%; justify-content: space-between; }
+  .range-control .ranges { flex: 1; justify-content: space-between; padding-block: 1px; }
+  .range-control > .field-label { display: none; }
+  .scope button { min-height: 36px; padding-inline: 8px; }
+  .scope button .icon { display: none; }
+  .ranges button { min-height: 38px; flex: auto; }
+  .panel, .grid-hero .panel { padding: 16px; }
+  .notes { padding: 0; }
+  .panel-header { flex-wrap: wrap; }
+  main { padding: 19px 14px 16px; }
+}
+@media (max-width: 610px) {
+  .overview-hero .panel-header { flex-wrap: nowrap; }
+  .overview-hero .panel-sub { font-size: 12px; }
+  .kpi-strip .kpi { min-width: 0; }
+  .section-title { gap: 3px 12px; }
+  .chart-help { width: 100%; }
+  .chart-reading { text-align: start; }
+}
+@media print {
+  .filterbar, .skip { display: none; }
+  .overview-hero { display: block; }
+}
+
+.trade-headline .panel-tools { flex:0 1 auto; }
+.trade-direction { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; }
+.trade-direction button { padding:.42rem .65rem; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--muted); font:inherit; cursor:pointer; }
+.trade-direction [aria-pressed="true"] { background:var(--brand); color:var(--panel); border-color:var(--brand); }
+.trade-readout { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:.75rem;padding-block:.5rem; }
+.trade-readout span,.chart-reading dt { color:var(--muted);font-size:.81rem; }
+.trade-readout strong,.chart-reading dd { display:block;color:var(--ink);font-size:clamp(1.3rem,2.7vw,1.85rem);font-weight:650;font-variant-numeric:tabular-nums;line-height:1.3;overflow-wrap:anywhere; }
+.trade-outcomes>div { display:flex;overflow:hidden;width:100%;height:7px;border-radius:4px;margin-top:.75rem; }
+.trade-outcomes p { color:var(--muted);margin:.4rem 0 0;font-size:.82rem; }
+.chart-reading { margin:0 0 .65rem; }
+.chart-reading dd { margin:.12rem 0; }
+.measure-details { margin-top:.7rem; }
+.measure-details summary { cursor:pointer;color:var(--brand);font-size:.85rem;font-weight:600; }
+.measure-details[open] summary { margin-bottom:.5rem; }
+
+/* Chart inspection stays with the figure on desktop and touch screens. */
+.timeline-reading, .chart-actions, .bar-table, .bar-inspection {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.timeline-reading { margin: .35rem 0; overflow-wrap: anywhere; }
+.chart-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
+.chart-actions button, .bar-table button, .bar-inspection button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  min-height: 28px;
+  padding: 2px 9px;
+  cursor: pointer;
+}
+.chart-actions button[aria-pressed="true"] { color: var(--brand); border-color: currentColor; }
+.chart-actions button:disabled { opacity: .5; cursor: default; }
+.bar-table { margin-top: 6px; }
+.bar-table summary, .chart [data-bar-index] { cursor: pointer; }
+.chart [data-selected] { stroke: var(--ink); stroke-width: 2; }
+.bar-inspection { margin-top: .5rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.bar-inspection > strong { color: var(--ink); margin-right: .75rem; }
+.chart .table-wrap { max-height: 18rem; overflow: auto; }
+@media print {
+  .chart-actions, .bar-table, .chart-tip, .chart .count-scale { display: none; }
+}
 </style>
 <style>.atlas-term {
   display: inline;
@@ -2168,6 +2400,68 @@ html:has(#series-picker[open]) { overflow: hidden; }
   }
 }
 </style>
+<style>.evidence-intro, .evidence-risk, .evidence-tests { margin-bottom: 1rem; }
+.evidence-risk, .evidence-history, .test-findings {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.evidence-history { grid-template-columns: minmax(0, 1.7fr) minmax(12rem, 1fr); align-items: start; }
+.evidence-credit { font-size: .82rem; color: var(--muted); line-height: 1.4; margin: .35rem 0 0; overflow-wrap: anywhere; }
+.evidence-history h2 { margin: 0; }
+.evidence-intro .evidence-lead { margin: .5rem 0 0; max-width: 57ch; }
+.evidence-period { border-inline-start: 1px solid var(--line); padding-inline-start: 1.25rem; display: grid; gap: .25rem; }
+.evidence-period span, .evidence-period small { font-size: .8rem; color: var(--muted); }
+.evidence-period strong { color: var(--ink); font-size: 1.03rem; }
+.evidence-intro .evidence-limit { margin: 1rem 0 0; border-inline-start: 3px solid var(--gold); padding: .45rem .75rem; background: var(--faint); color: var(--ink); line-height: 1.5; font-size: .86rem; }
+.evidence-limit b { margin-inline-end: .5em; }
+.evidence-risk-panel { min-width: 0; margin: 0; }
+.evidence-risk-panel .evidence-text { color: var(--muted); line-height: 1.5; margin: .8rem 0 0; }
+.evidence-risk-panel .panel-header, .evidence-tests .panel-header { margin-bottom: .8rem; }
+.evidence-lead, .correlation-pair { font-size: .96rem; line-height: 1.45; color: var(--ink); }
+.sector-bars { padding: 0; margin: .9rem 0; list-style: none; }
+.sector-bars li + li { margin-top: .75rem; }
+.sector-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .65rem; font-size: .93rem; }
+.sector-label strong { margin-right: auto; overflow-wrap: anywhere; }
+.sector-label small { font-weight: 400; color: var(--muted); padding-inline-start: .35em; }
+.sector-label span { color: var(--muted); font-size: .8rem; }
+.sector-label b, .test-values dd, .correlation-reading b { font-variant-numeric: tabular-nums; }
+.sector-meter { height: .5rem; overflow: hidden; border-radius: 1rem; margin-top: .3rem; background: var(--line); }
+.sector-meter i { display: block; height: 100%; border-radius: inherit; background: var(--brand); }
+.correlation-reading { display: flex; align-items: baseline; flex-wrap: wrap; gap: .65rem; }
+.correlation-reading b { font-size: clamp(1.65rem, 2vw, 2.15rem); letter-spacing: -.035em; line-height: 1.1; }
+.correlation-reading span, .correlation-ends { color: var(--muted); font-size: .8rem; }
+.correlation-pair { font-weight: 600; margin: .4rem 0 1rem; }
+.correlation-axis { position: relative; margin: 0 .35rem; height: .34rem; background: var(--line); border-radius: 1rem; }
+.correlation-axis::before { content: ""; position: absolute; height: .9rem; top: -.27rem; left: 50%; width: 1px; background: var(--muted); }
+.correlation-axis i { position: absolute; top: 50%; transform: translate(-50%, -50%); height: .85rem; width: .85rem; border: 2px solid var(--panel); background: var(--brand); border-radius: 50%; }
+.correlation-ends { display: grid; grid-template-columns: 1fr auto 1fr; margin: .4rem 0; }
+.correlation-ends span:last-child { text-align: right; }
+.test-findings { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; }
+.evidence-finding { border: 1px solid var(--line); padding: .9rem; border-radius: .5rem; min-width: 0; overflow-wrap: anywhere; }
+.evidence-finding h3 { color: var(--ink); font-size: 1rem; margin: 0; }
+.evidence-finding > .evidence-text { margin: .35rem 0 .65rem; color: var(--muted); }
+.test-values { display: grid; gap: .6rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.2rem), 1fr)); margin: .8rem 0 .4rem; }
+.test-values dt { color: var(--muted); font-size: .78rem; }
+.test-values dd { font-weight: 650; color: var(--ink); font-size: 1.05rem; margin: .2rem 0 0; }
+.evidence-finding summary, .evidence-risk-panel summary, .evidence-analyst summary {
+  cursor: pointer; color: var(--brand); font-weight: 600; padding: .6rem 0; overflow-wrap: anywhere;
+}
+.evidence-finding summary { font-size: .82rem; }
+.evidence-analyst { padding: .3rem 1rem; border: 1px solid var(--line); border-radius: .5rem; }
+.evidence-analyst > button { margin: .5rem 0 1rem; }
+@media (max-width: 760px) {
+  .evidence-risk, .evidence-history { grid-template-columns: 1fr; }
+  .evidence-period { padding: 0; border: 0; }
+}
+
+/* Keep the status live region available to assistive technology when the
+   selected dates already appear in the evidence heading. */
+body:has(.evidence-period[data-selected-history]) #range-summary {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+</style>
 <style>.alloc-panel { margin-bottom:16px; }
 .alloc-panel .panel-tools { display:flex; flex-wrap:wrap; gap:.5rem; }
 .alloc-select { display:grid; gap:.2rem; font-size:.82rem; color:var(--muted); }
@@ -2194,10 +2488,33 @@ html:has(#series-picker[open]) { overflow: hidden; }
 
 .budget-track { display:block; height:3px; width:4rem; margin:.24rem 0 0 auto; border-radius:2px; background:var(--line); }
 .budget-track > span { display:block; height:100%; border-radius:inherit; background:var(--brand); }
+
+.equity-marks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; margin: 0; }
+@media (max-width: 610px) { .equity-marks { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.alloc-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 28px; }
+.alloc-summary .alloc-group:only-child { grid-column: 1 / -1; }
+.alloc-group { margin: 2px 0 0; }
+.alloc-group h3 { font-size: 14px; color: var(--ink); margin-bottom: 6px; }
+.alloc-tiles { display: block; background: transparent; border: 0; }
+.alloc-tile {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline;
+  gap: 0 10px; border-top: 1px solid var(--line); background: transparent; padding: 8px 0;
+}
+.alloc-tile dt { font-size: 13px; font-weight: 500; }
+.alloc-tile dd { grid-column: 2; grid-row: 1 / 3; margin: 0; font-size: 19px; }
+.alloc-tile small { font-size: 11px; grid-column: 1; }
+.alloc-note { font-size: 12px; }
+.alloc-ledger { margin-block: 12px; }
+@media (max-width: 780px) {
+  .alloc-summary { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 460px) {
+  .alloc-tile dd { max-width: 38vw; white-space: normal; overflow-wrap: anywhere; }
+}
 </style>
   </head>
   <body>
-    <a href="#content" class="skip">Skip to report</a>
+    <a href="#view" class="skip">Skip to report results</a>
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <symbol id="i-grid" viewBox="0 0 24 24">
@@ -2267,10 +2584,10 @@ html:has(#series-picker[open]) { overflow: hidden; }
     <aside id="sidebar" class="rail" aria-label="Report navigation">
       <a class="brand" href="#overview" aria-label="Performance Atlas Dashboard overview">
         <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <rect x="0" y="0" width="40" height="40" rx="11" fill="#c2dcff" />
+          <rect x="0" y="0" width="40" height="40" rx="11" fill="var(--signal)" />
           <g
             fill="none"
-            stroke="#244779"
+            stroke="#242b3c"
             stroke-width="2.3"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -2282,7 +2599,6 @@ html:has(#series-picker[open]) { overflow: hidden; }
         <span>Performance<br /><strong>Atlas</strong></span>
       </a>
       <button type="button" id="close-navigation" class="small-button">Close menu</button>
-      <span class="rail-label">Analysis</span>
       <nav id="navigation" aria-label="Report pages"></nav>
       <div class="rail-bottom">
         <span class="rail-label">Report source</span>
@@ -2313,8 +2629,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
             aria-controls="sidebar"
           >
             <svg class="icon"><use href="#i-menu" /></svg></button
-          ><span class="crumb-root">Workspace</span
-          ><span class="crumb-sep">/</span><span id="breadcrumb">Overview</span>
+          ><span id="breadcrumb">Performance Atlas</span>
         </div>
         <div class="actions">
           <label class="theme-picker" title="Report appearance">
@@ -2358,36 +2673,30 @@ html:has(#series-picker[open]) { overflow: hidden; }
         <div class="heading-row">
           <div>
             <h1 tabindex="-1">Performance overview</h1>
-            <details class="decision-summary">
-              <summary>
-                <h2>Decision</h2>
-                <span id="series-context" class="series-context"></span
-                ><svg class="icon" aria-hidden="true">
-                  <use href="#i-chevron" />
-                </svg>
-              </summary>
-              <p id="note-decision">
-                Use the source status and scope to interpret this history.
-              </p>
-            </details>
+            <p id="range-summary" role="status"></p>
           </div>
-          <div
-            id="scope"
-            class="scope"
-            role="group"
-            aria-label="Report scope"
-          ></div>
+          <div class="history-context">
+            <details class="decision-summary">
+              <summary><span id="history-status"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg></summary>
+              <p id="series-context" class="series-context"></p>
+              <p id="note-decision"></p>
+            </details>
+            <p id="selection-timing" hidden></p>
+          </div>
         </div>
         <div class="filterbar">
-          <div class="series-field">
-            <label for="series-select" id="series-label">Series</label
-            ><select id="series-select"></select>
-            <button type="button" id="series-picker-trigger" class="series-picker-trigger" hidden
-              aria-haspopup="dialog" aria-controls="series-picker" aria-expanded="false"
-              aria-labelledby="series-label series-picker-value">
-              <span id="series-picker-value"></span>
-              <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
-            </button>
+          <div class="history-controls">
+            <div id="scope" class="scope" role="group" aria-label="Report scope"></div>
+            <div class="series-field">
+              <label for="series-select" id="series-label">Series</label
+              ><select id="series-select"></select>
+              <button type="button" id="series-picker-trigger" class="series-picker-trigger" hidden
+                aria-haspopup="dialog" aria-controls="series-picker" aria-expanded="false"
+                aria-labelledby="series-label series-picker-value">
+                <span id="series-picker-value"></span>
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+              </button>
+            </div>
           </div>
           <div class="range-control">
             <span class="field-label">Date range</span>
@@ -2399,8 +2708,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
             ></div>
           </div>
         </div>
-        <p id="range-summary" role="status"></p>
-        <div id="view" aria-live="off"></div>
+        <div id="view" tabindex="-1" role="region" aria-label="Report results" aria-live="off"></div>
         <details id="report-notes" class="notes panel">
           <summary>
             <svg class="icon"><use href="#i-book" /></svg> Reading this report
@@ -2431,7 +2739,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
         </details>
         <footer>
           <span>Performance Atlas Dashboard</span><span id="footer-source"></span>
-          <details id="atlas-build-info"><summary>Build details · 2026.11.28+577bc3d5eeb5</summary><dl><dt>Skill version</dt><dd>2026.11.28+577bc3d5eeb5</dd><dt>Source updated</dt><dd><time datetime="2026-11-28T16:07:45Z">2026-11-28 16:07:45 UTC</time></dd><dt>Git commit</dt><dd><a href="https://github.com/nishantpatel9999/performance-atlas-dashboard/commit/577bc3d5eeb54f9bc12780978453860f53062357"><code>577bc3d5eeb54f9bc12780978453860f53062357</code></a></dd><dt>Report built</dt><dd><time datetime="2026-11-28T16:07:45Z">2026-11-28 16:07:45 UTC</time></dd></dl></details><script id="atlas-build" type="application/json">{"built_utc":"2026-11-28T16:07:45Z","channel":"main","repository":"nishantpatel9999/performance-atlas-dashboard","revision":"577bc3d5eeb54f9bc12780978453860f53062357","revision_utc":"2026-11-28T16:07:45Z","schema":1,"skill":"performance-atlas-report","version":"2026.11.28+577bc3d5eeb5"}</script>
+          <details id="atlas-build-info"><summary>Build details · 2026.11.28+b64bbb8d8c85</summary><dl><dt>Skill version</dt><dd>2026.11.28+b64bbb8d8c85</dd><dt>Source updated</dt><dd><time datetime="2026-11-28T16:30:09Z">2026-11-28 16:30:09 UTC</time></dd><dt>Git commit</dt><dd><a href="https://github.com/nishantpatel9999/performance-atlas-dashboard/commit/b64bbb8d8c853475879860e6cbfdc63658d9de73"><code>b64bbb8d8c853475879860e6cbfdc63658d9de73</code></a></dd><dt>Report built</dt><dd><time datetime="2026-11-28T16:30:09Z">2026-11-28 16:30:09 UTC</time></dd></dl></details><script id="atlas-build" type="application/json">{"built_utc":"2026-11-28T16:30:09Z","channel":"main","repository":"nishantpatel9999/performance-atlas-dashboard","revision":"b64bbb8d8c853475879860e6cbfdc63658d9de73","revision_utc":"2026-11-28T16:30:09Z","schema":1,"skill":"performance-atlas-report","version":"2026.11.28+b64bbb8d8c85"}</script>
         </footer>
       </main>
     </div>
@@ -3106,7 +3414,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
       positiveRate: positive / n });
   }
 
-  function analyze(series, options) {
+  function computeAnalysis(series, options, includeCharts) {
     const cfg = settings(series, options);
     const { times, equity, offset, sourceOpening, exhaustedAt, cutInsideDay } = selection(series, cfg);
     const last = times.length - 1;
@@ -3135,15 +3443,27 @@ html:has(#series-picker[open]) { overflow: hidden; }
       out.meta.offSessionMarks = groups.offSessionMarks;
       const samples = sampled(times, equity, groups, cfg, out);
       Object.assign(summary, ratios(samples.all, cfg));
-      calendar(times, equity, groups, cfg, cutInsideDay, out);
-      rolling(times, equity, groups, samples, cfg, out);
-      distribution(out);
+      if (includeCharts) {
+        calendar(times, equity, groups, cfg, cutInsideDay, out);
+        rolling(times, equity, groups, samples, cfg, out);
+        distribution(out);
+      }
     }
     out.meta.unavailable = summaryKeys.filter((key) => summary[key] === null);
     return out;
   }
 
-  const api = Object.freeze({ analyze, conventions });
+  function analyze(series, options) {
+    return computeAnalysis(series, options, true);
+  }
+
+  function scorecardMeasures(series, options) {
+    const a = computeAnalysis(series, options, false);
+    const { totalReturn, cagr, maxDrawdown, sharpe } = a.summary;
+    return { totalReturn, cagr, maxDrawdown, sharpe, opening: a.meta.baselineTime, end: a.times.at(-1) };
+  }
+
+  const api = Object.freeze({ analyze, scorecardMeasures, conventions });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.PerformanceMetrics = api;
 })();
@@ -3296,7 +3616,8 @@ html:has(#series-picker[open]) { overflow: hidden; }
     if (!range || !horizon) return { ...result, reason: "The date range or equity marks are invalid." };
     const start = Math.max(range.start, horizon.start);
     const end = Math.min(range.end, horizon.end);
-    const rows = series.trades.filter(row => row && finite(row.time) && row.time >= start && row.time <= end && finite(row.pnl));
+    const rows = series.trades.filter(row => row && finite(row.time) && row.time >= start && row.time <= end && finite(row.pnl) &&
+      (!opts.side || (text(row.side) && row.side.trim().toLowerCase() === opts.side)));
     const sides = new Map(), total = tradeBucket();
     if (!rows.length) return { ...result, breakdown: tradeBreakdown(total, sides), reason: "No dated realized trades closed in this range." };
     rows.sort((a, b) => a.time - b.time);
@@ -4159,12 +4480,6 @@ html:has(#series-picker[open]) { overflow: hidden; }
   const DAY = 86400000;
   const primary = "var(--brand)";
   const axisFormat = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
-  const dateFormat = new Intl.DateTimeFormat("en", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
   let chartId = 0;
 
   function svgElement(name, attributes, text) {
@@ -4257,7 +4572,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
       ...opts,
       timeZone: "UTC",
     });
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < (min === max ? 1 : count); i++) {
       const t = min + ((max - min) * i) / (count - 1);
       f.svg.append(
         svgElement(
@@ -4275,7 +4590,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
   }
 
   // Retain both extrema in every horizontal pixel bucket and the endpoints of each run.
-  function runs(times, values, x, gapLimit) {
+  function runs(times, values, x, gapLimit, start = 0, end = values.length) {
     const result = [];
     let run = [],
       bucket = -Infinity,
@@ -4297,7 +4612,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
       if (run.length) result.push(run);
       run = [];
     }
-    for (let i = 0; i < values.length; i++) {
+    for (let i = start; i < end; i++) {
       if (!Number.isFinite(values[i])) {
         endRun();
         continue;
@@ -4318,15 +4633,92 @@ html:has(#series-picker[open]) { overflow: hidden; }
     endRun();
     return result;
   }
-  function nearest(times, t) {
-    let lo = 0,
-      hi = times.length - 1;
+  // Search the source clock in place. Histories can have different clocks and missing values.
+  function boundary(times, t, after = false) {
+    let lo = 0, hi = times.length;
     while (lo < hi) {
-      const mid = Math.floor((lo + hi) / 2);
-      if (times[mid] < t) lo = mid + 1;
-      else hi = mid;
+      const i = lo + Math.floor((hi - lo) / 2);
+      if (after ? times[i] <= t : times[i] < t) lo = i + 1;
+      else hi = i;
     }
-    return lo > 0 && t - times[lo - 1] < times[lo] - t ? lo - 1 : lo;
+    return lo;
+  }
+
+  function timeStamp(time) {
+    return new Date(time).toISOString().replace("T", " ").replace(/ 00:00:00\.000Z$/, " UTC")
+      .replace(/(\.000)?Z$/, " UTC");
+  }
+
+  function timelineGroup() {
+    const members = new Map();
+    let first = Infinity, last = -Infinity, window = null;
+    let at = null, source = null, pinned = false;
+    function notify() {
+      const stamp = at === null ? "" : timeStamp(at);
+      for (const [host, chart] of members) chart.read(at, stamp, source === host, pinned, !!window);
+    }
+    function select(time, host, pin = false) {
+      if (at === time && source === host && pinned === pin) return;
+      at = time;
+      source = host;
+      pinned = pin;
+      notify();
+    }
+    function range(a, b) {
+      a = Math.max(first, Math.round(a));
+      b = Math.min(last, Math.round(b));
+      if (a >= b) return;
+      const full = a === first && b === last;
+      if (full ? !window : window?.[0] === a && window[1] === b) return;
+      window = full ? null : [a, b];
+      if (at < a || at > b) { at = null; source = null; pinned = false; }
+      for (const chart of members.values()) chart.draw(a, b);
+      notify();
+    }
+    return {
+      include(series) {
+        for (const s of series) if (s.times.length) {
+          first = Math.min(first, s.times[0]);
+          last = Math.max(last, s.times.at(-1));
+        }
+      },
+      mount(host, chart) {
+        members.set(host, chart);
+        chart.draw(...(window || [first, last]));
+        chart.read(at, at === null ? "" : timeStamp(at), source === host, pinned, !!window);
+      },
+      get zoomed() { return window !== null; },
+      get at() { return at; },
+      get pinned() { return pinned; },
+      select, range,
+      reveal(host, time) {
+        if (!members.has(host)) return;
+        if (window && (time < window[0] || time > window[1])) range(first, last);
+        select(time, host, true);
+        host.focus();
+      },
+      clear() { select(null, null); },
+      leave(host) { if (!pinned && source === host) select(null, null); },
+      zoom(factor, anchor) {
+        if (last <= first) return;
+        const [a, b] = window || [first, last];
+        const center = Math.max(a, Math.min(b, anchor ?? at ?? (a + b) / 2));
+        const span = Math.max(1, Math.min(last - first, (b - a) / factor));
+        const start = Math.max(first, Math.min(last - span, center - (center - a) / (b - a) * span));
+        range(start, start + span);
+      },
+      reset() { select(null, null); range(first, last); },
+    };
+  }
+
+  function button(label, action, visibleLabel = label) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.setAttribute("aria-label", label);
+    el.title = label;
+    el.textContent = visibleLabel;
+    el.onclick = action;
+    return el;
   }
   function tooltip(host, f) {
     const tip = document.createElement("div");
@@ -4367,222 +4759,272 @@ html:has(#series-picker[open]) { overflow: hidden; }
       );
       return;
     }
-    let tMin = Infinity,
-      tMax = -Infinity,
-      vMin = Infinity,
-      vMax = -Infinity;
-    for (const item of seriesWithData) {
-      tMin = Math.min(tMin, item.times[0]);
-      tMax = Math.max(tMax, item.times.at(-1));
-      for (const v of item.values)
-        if (Number.isFinite(v)) {
-          vMin = Math.min(vMin, v);
-          vMax = Math.max(vMax, v);
+    const group = options.group || timelineGroup();
+    if (!options.group) group.include(seriesWithData);
+    const f = frame(host, options.title || "Time series", options.height || 235, 30);
+    const plot = svgElement("g", {});
+    f.svg.append(plot);
+    function draw(tMin, tMax) {
+      plot.replaceChildren();
+      let vMin = Infinity, vMax = -Infinity;
+      for (const s of seriesWithData) {
+        const start = boundary(s.times, tMin), end = boundary(s.times, tMax, true);
+        for (let i = start; i < end; i++) {
+          if (!Number.isFinite(s.values[i])) continue;
+          vMin = Math.min(vMin, s.values[i]);
+          vMax = Math.max(vMax, s.values[i]);
         }
-    }
-    const scale = bounds(vMin, vMax, options.zero);
-    const labelWidth =
-      Math.max(...scale.ticks.map((v) => format(v).length)) * 6.2 + 10;
-    const f = frame(
-      host,
-      options.title || "Time series",
-      options.height || 235,
-      Math.max(30, Math.min(83, labelWidth)),
-    );
-    const x = (t) =>
-      f.left + ((t - tMin) / (tMax - tMin || 1)) * (f.right - f.left);
-    const y = grid(f, scale, format);
-    timeTicks(f, tMin, tMax, x);
-    for (const s of seriesWithData) {
-      const color = s.color || primary;
-      let gradient;
-      if (s.area) {
-        const id = "area-" + ++chartId;
-        gradient = svgElement("linearGradient", {
-          id,
-          x1: "0",
-          x2: "0",
-          y1: "0",
-          y2: "1",
-        });
-        gradient.append(
-          svgElement("stop", {
-            offset: "0%",
-            "stop-color": color,
-            "stop-opacity": s.area === "under" ? 0.04 : 0.21,
-          }),
-          svgElement("stop", {
-            offset: "100%",
-            "stop-color": color,
-            "stop-opacity": s.area === "under" ? 0.24 : 0.025,
-          }),
-        );
-        const defs = svgElement("defs", {});
-        defs.append(gradient);
-        f.svg.append(defs);
       }
-      for (const run of runs(
-        s.times,
-        s.values,
-        x,
-        s.gapLimit || options.gapLimit,
-      )) {
-        const path = run
-          .map(
-            (i, j) =>
-              (j === 0 ? "M" : "L") +
-              x(s.times[i]).toFixed(2) +
-              "," +
-              y(s.values[i]).toFixed(2),
-          )
-          .join(" ");
+      const frame = {...f, svg: plot};
+      if (vMin === Infinity) {
+        timeTicks(frame, tMin, tMax, x);
+        plot.append(svgElement("text", {x: (f.left + f.right) / 2, y: f.height / 2, "text-anchor":"middle"},
+          "No recorded values in this window"));
+        return;
+      }
+      const scale = bounds(vMin, vMax, options.zero);
+      f.left = frame.left = Math.max(30, Math.min(83, Math.max(...scale.ticks.map(v => format(v).length)) * 6.2 + 10));
+      const y = grid(frame, scale, format);
+      timeTicks(frame, tMin, tMax, x);
+      for (const s of seriesWithData) {
+        const color = s.color || primary;
+        let gradient;
         if (s.area) {
-          const base = s.area === "under" ? y(0) : f.bottom;
-          const area =
-            path +
-            " L" +
-            x(s.times[run.at(-1)]).toFixed(2) +
-            "," +
-            base +
-            " L" +
-            x(s.times[run[0]]).toFixed(2) +
-            "," +
-            base +
-            " Z";
-          f.svg.append(
-            svgElement("path", { d: area, fill: "url(#" + gradient.id + ")" }),
+          const id = "area-" + ++chartId;
+          gradient = svgElement("linearGradient", {
+            id,
+            x1: "0",
+            x2: "0",
+            y1: "0",
+            y2: "1",
+          });
+          gradient.append(
+            svgElement("stop", {
+              offset: "0%",
+              "stop-color": color,
+              "stop-opacity": s.area === "under" ? 0.04 : 0.21,
+            }),
+            svgElement("stop", {
+              offset: "100%",
+              "stop-color": color,
+              "stop-opacity": s.area === "under" ? 0.24 : 0.025,
+            }),
           );
+          const defs = svgElement("defs", {});
+          defs.append(gradient);
+          plot.append(defs);
         }
-        if (run.length === 1)
-          f.svg.append(
-            svgElement("circle", {
-              cx: x(s.times[run[0]]),
-              cy: y(s.values[run[0]]),
-              r: 2,
-              fill: color,
-            }),
-          );
-        else
-          f.svg.append(
-            svgElement("path", {
-              d: path,
-              fill: "none",
-              stroke: color,
-              "stroke-width": s.width || 1.9,
-              "stroke-linejoin": "round",
-              "stroke-linecap": "round",
-              "stroke-dasharray": s.dash || "none",
-            }),
-          );
-      }
-    }
-    const times = seriesWithData[0].times;
-    inspectTime(
-      host,
-      f,
-      times,
-      x,
-      options.title || "Time series",
-      (t) => {
-        const rows = [];
-        for (const item of seriesWithData) {
-          const j = nearest(item.times, t);
-          if (item.times[j] === t) {
-            const value = item.values[j];
-            rows.push(
-              item.label +
-                "  " +
-                (Number.isFinite(value)
-                  ? (options.detailFormat || format)(value)
-                  : "—"),
+        for (const run of runs(
+          s.times,
+          s.values,
+          x,
+          s.gapLimit || options.gapLimit,
+          boundary(s.times, tMin), boundary(s.times, tMax, true),
+        )) {
+          const path = run
+            .map(
+              (i, j) =>
+                (j === 0 ? "M" : "L") +
+                x(s.times[i]).toFixed(2) +
+                "," +
+                y(s.values[i]).toFixed(2),
+            )
+            .join(" ");
+          if (s.area) {
+            const base = s.area === "under" ? y(0) : f.bottom;
+            const area =
+              path +
+              " L" +
+              x(s.times[run.at(-1)]).toFixed(2) +
+              "," +
+              base +
+              " L" +
+              x(s.times[run[0]]).toFixed(2) +
+              "," +
+              base +
+              " Z";
+            plot.append(
+              svgElement("path", { d: area, fill: "url(#" + gradient.id + ")" }),
             );
           }
+          if (run.length === 1)
+            plot.append(
+              svgElement("circle", {
+                cx: x(s.times[run[0]]),
+                cy: y(s.values[run[0]]),
+                r: 2,
+                fill: color,
+              }),
+            );
+          else
+            plot.append(
+              svgElement("path", {
+                d: path,
+                fill: "none",
+                stroke: color,
+                "stroke-width": s.width || 1.9,
+                "stroke-linejoin": "round",
+                "stroke-linecap": "round",
+                "stroke-dasharray": s.dash || "none",
+              }),
+            );
         }
-        return rows;
-      },
-      tMin,
-      tMax,
-    );
-  }
-
-  function inspectTime(
-    host,
-    f,
-    times,
-    x,
-    title,
-    describe,
-    min,
-    max,
-    sparse = false,
-  ) {
+      }
+    }
     const tip = tooltip(host, f);
-    const cursor = svgElement("line", {
-      y1: f.top,
-      y2: f.bottom,
-      class: "crosshair",
-      visibility: "hidden",
-    });
-    f.svg.append(cursor);
+    host.querySelector(".chart-tip").setAttribute("role", "status");
+    const reading = document.createElement("div");
+    reading.className = "timeline-reading";
+    reading.id = "timeline-reading-" + ++chartId;
+    const tools = document.createElement("div");
+    tools.className = "chart-actions";
+    const pin = button("Pin observation", () => toggle(group.at ?? lastSeen ?? pick(to, "last")), "Pin");
+    const zoomIn = button("Zoom in", () => group.zoom(2), "+");
+    const zoomOut = button("Zoom out", () => group.zoom(.5), "−");
+    const reset = button("Reset chart view", () => group.reset(), "Reset");
+    const windowLabel = document.createElement("span");
+    tools.append(pin, zoomIn, zoomOut, reset, windowLabel);
+    host.append(reading, tools);
     host.tabIndex = 0;
-    host.setAttribute(
-      "aria-label",
-      title + ". Use left and right arrow keys to inspect points.",
-    );
-    let index = times.length - 1;
-    function showAt(i) {
-      index = Math.max(0, Math.min(times.length - 1, i));
-      const t = times[index],
-        pos = x(t);
-      cursor.setAttribute("visibility", "visible");
-      cursor.setAttribute("x1", pos);
-      cursor.setAttribute("x2", pos);
-      const intraday =
-        index > 0 && Math.floor(t / DAY) === Math.floor(times[index - 1] / DAY);
-      const stamp =
-        dateFormat.format(t) +
-        (intraday
-          ? " · " + new Date(t).toISOString().slice(11, 16) + " UTC"
-          : "");
-      tip.show(pos, stamp, describe(t, index));
+    host.setAttribute("role", "group");
+    host.setAttribute("aria-label", (options.title || "Time series") +
+      ". Left and right arrows inspect dates. Enter pins. Plus and minus zoom. Zero resets.");
+    host.setAttribute("aria-describedby", reading.id);
+    const cursor = svgElement("line", {y1: f.top, y2: f.bottom, class: "crosshair", visibility: "hidden"});
+    const brush = svgElement("rect", {y: f.top, height: f.bottom - f.top, fill: "var(--brand)",
+      "fill-opacity": .16, "pointer-events": "none", visibility: "hidden"});
+    f.svg.append(brush, cursor);
+    let lastSeen = null;
+    let from, to, drag = null, pending = 0, pointerTime;
+    const x = t => f.left + (from === to ? .5 : (t - from) / (to - from)) * (f.right - f.left);
+    const clock = px => Math.round(from + (to - from) * (px - f.left) / (f.right - f.left));
+    function pick(t, mode) {
+      let best = null;
+      for (const s of seriesWithData) {
+        const times = s.times;
+        let i = boundary(times, t, mode === "next" || mode === "last");
+        if (mode === "previous" || mode === "last") i--;
+        if (mode === "nearest" && i && (i === times.length || t-times[i-1] < times[i]-t)) i--;
+        const v = times[i];
+        if (v >= from && v <= to && (best === null || Math.abs(v-t) < Math.abs(best-t))) best = v;
+      }
+      return best;
     }
-    function hide() {
-      tip.hide();
-      cursor.setAttribute("visibility", "hidden");
+    function toggle(t) {
+      if (t === null) return;
+      if (group.pinned && group.at === t) group.clear();
+      else group.select(t, host, true);
     }
-    function point(e) {
-      const pos = e.clientX - host.getBoundingClientRect().left;
-      const t = min + ((pos - f.left) / (f.right - f.left)) * (max - min);
-      const i = nearest(times, t);
-      if (
-        sparse &&
-        Math.abs(x(times[i]) - pos) > 9 &&
-        Math.abs(times[i] - t) > DAY / 2
-      )
-        hide();
-      else showAt(i);
-    }
-    host.onpointermove = point;
-    host.onpointerdown = point;
-    host.onpointerleave = (e) => {
-      if (e.pointerType !== "touch") hide();
-    };
-    host.onblur = hide;
-    host.onkeydown = (e) => {
-      if (!["ArrowLeft", "ArrowRight", "Home", "End", "Escape"].includes(e.key))
+    function read(at, stamp, active, pinned, zoomed) {
+      const visible = at !== null && at >= from && at <= to;
+      cursor.setAttribute("visibility", visible ? "visible" : "hidden");
+      pin.setAttribute("aria-pressed", String(pinned));
+      pin.textContent = pinned ? "Unpin" : "Pin";
+      pin.setAttribute("aria-label", pinned ? "Unpin observation" : "Pin observation");
+      pin.title = pin.getAttribute("aria-label");
+      reset.disabled = !zoomed && !pinned && at === null;
+      zoomOut.disabled = !zoomed;
+      zoomIn.disabled = to - from <= 1;
+      if (!visible) {
+        options.onInspect?.(null);
+        if (lastSeen < from || lastSeen > to) lastSeen = null;
+        reading.textContent = "Tap to pin · Drag to zoom · Arrows to inspect";
+        tip.hide();
         return;
-      e.preventDefault();
-      if (e.key === "Escape") hide();
-      else
-        showAt(
-          e.key === "Home"
-            ? 0
-            : e.key === "End"
-              ? times.length - 1
-              : index + (e.key === "ArrowLeft" ? -1 : 1),
-        );
+      }
+      lastSeen = at;
+      const px = x(at);
+      cursor.setAttribute("x1", px);
+      cursor.setAttribute("x2", px);
+      const rows = series.map((s, n) => {
+        const i = boundary(s.times, at);
+        const value = s.times[i] !== at ? "No observation" : Number.isFinite(s.values[i])
+          ? (options.detailFormat || format)(s.values[i]) : "Missing";
+        if (n === 0) options.onInspect?.({stamp, value, pinned});
+        return s.label + "  " + value;
+      });
+      reading.textContent = (pinned ? "Pinned · " : "") + stamp + " · " + rows.join(" · ");
+      if (active) tip.show(px, stamp, rows);
+      else tip.hide();
+    }
+    function position(e) {
+      const matrix = f.svg.getScreenCTM();
+      if (!matrix) return null;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+      return {x: Math.max(f.left, Math.min(f.right, p.x)),
+        inside: p.x >= f.left - 1 && p.x <= f.right + 1 && p.y >= f.top && p.y <= f.bottom};
+    }
+    function inspectAt(px) {
+      const t = clock(px), closest = pick(t, "nearest");
+      return closest !== null && Math.abs(x(closest) - px) <= 12 ? closest : t;
+    }
+    function cancelHover() { cancelAnimationFrame(pending); pending = 0; }
+    f.svg.style.touchAction = "pan-y";
+    f.svg.onpointermove = e => {
+      const p = position(e);
+      if (!p || e.isPrimary === false) return;
+      if (drag) {
+        if (drag.id !== e.pointerId) return;
+        brush.setAttribute("x", Math.min(drag.x, p.x));
+        brush.setAttribute("width", Math.abs(drag.x - p.x));
+        brush.setAttribute("visibility", "visible");
+      } else if (!group.pinned && p.inside) {
+        pointerTime = inspectAt(p.x);
+        if (!pending) pending = requestAnimationFrame(() => {
+          pending = 0;
+          if (!group.pinned) group.select(pointerTime, host);
+        });
+      } else if (!p.inside) { cancelHover(); group.leave(host); }
     };
-    return { showAt, hide };
+    f.svg.onpointerdown = e => {
+      const p = position(e);
+      if (e.button !== 0 || e.isPrimary === false || !p?.inside) return;
+      cancelHover();
+      host.focus({preventScroll: true});
+      drag = {id: e.pointerId, x: p.x, clientX: e.clientX};
+      f.svg.setPointerCapture(e.pointerId);
+    };
+    f.svg.onpointerup = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const start = drag, p = position(e);
+      drag = null;
+      brush.setAttribute("visibility", "hidden");
+      if (!p) return;
+      if (Math.abs(e.clientX - start.clientX) < 5) toggle(inspectAt(p.x));
+      else group.range(clock(Math.min(start.x, p.x)), clock(Math.max(start.x, p.x)));
+    };
+    f.svg.onlostpointercapture = f.svg.onpointercancel = () => {
+      drag = null;
+      brush.setAttribute("visibility", "hidden");
+    };
+    host.onpointerleave = () => { cancelHover(); if (!drag) group.leave(host); };
+    host.onfocusout = e => { if (!host.contains(e.relatedTarget)) group.leave(host); };
+    host.onkeydown = e => {
+      if (e.target !== host || e.altKey || e.metaKey || e.ctrlKey) return;
+      const t = group.at;
+      let time;
+      switch (e.key) {
+        case "Home": time = pick(from, "first"); break;
+        case "End": time = pick(to, "last"); break;
+        case "ArrowLeft": time = t === null ? pick(to, "last") : pick(t, "previous"); break;
+        case "ArrowRight": time = t === null ? pick(from, "first") : pick(t, "next"); break;
+        case "Enter": case " ": toggle(t ?? pick(to, "last")); break;
+        case "+": case "=": group.zoom(2); break;
+        case "-": group.zoom(.5); break;
+        case "0": group.reset(); break;
+        case "Escape": group.clear(); break;
+        default: return;
+      }
+      cancelHover();
+      if (time != null) group.select(time, host, group.pinned);
+      e.preventDefault();
+    };
+    group.mount(host, {draw(a, b) {
+      from = a;
+      to = b;
+      windowLabel.textContent = group.zoomed ? "Showing " + timeStamp(a) + " – " + timeStamp(b) : "";
+      draw(a, b);
+    }, read});
   }
 
   // Session labels identify the trading day. Only a supplied clock identifies a close instant.
@@ -4933,6 +5375,110 @@ html:has(#series-picker[open]) { overflow: hidden; }
     return {showAt, inspectMargin, hide, resetZoom, zoomToSession, zoomBy};
   }
 
+  // Build tables on demand. The pager retains only the starting offsets of visited pages.
+  const barSelections = new WeakMap();
+  function barInspector(host, data, options, format) {
+    const choices = document.createElement("details");
+    choices.className = "bar-table";
+    const summary = document.createElement("summary");
+    summary.textContent = options.countScale ? "Explore bins" : "Explore bars";
+    choices.append(summary);
+    const detail = document.createElement("section");
+    detail.className = "bar-inspection";
+    detail.hidden = true;
+    host.append(choices, detail);
+    let selected = null;
+    function table(headers) {
+      const wrap = document.createElement("div");
+      wrap.className = "table-wrap";
+      const table = document.createElement("table");
+      const headings = table.createTHead().insertRow();
+      for (const label of headers) {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = label;
+        headings.append(th);
+      }
+      wrap.append(table);
+      return [wrap, table.createTBody()];
+    }
+    function inspect(i, focus = true) {
+      const item = data[i];
+      if (selected !== null) host.querySelector('[data-bar-index="' + selected + '"]')?.removeAttribute("data-selected");
+      selected = i;
+      barSelections.set(host, {data, i});
+      host.querySelector('[data-bar-index="' + i + '"]')?.setAttribute("data-selected", "");
+      const heading = document.createElement("strong");
+      heading.tabIndex = -1;
+      heading.textContent = item.label + " · " + (item.detail || format(item.value));
+      const close = button("Close bar details", () => {
+        detail.hidden = true;
+        const bar = host.querySelector('[data-bar-index="' + i + '"]');
+        bar.removeAttribute("data-selected");
+        selected = null;
+        barSelections.delete(host);
+        bar.focus();
+      }, "Close");
+      detail.replaceChildren(heading, close);
+      detail.hidden = false;
+      const source = options.observations;
+      if (source) {
+        const pages = document.createElement("div");
+        detail.append(pages);
+        const starts = [0];
+        function page(moveFocus) {
+          pages.replaceChildren();
+          let count = 0, cursor = starts.at(-1);
+          const [wrap, body] = table(source.show ? [...source.headers, "Inspect"] : source.headers);
+          for (; cursor < source.length; cursor++) {
+            if (!source.matches(item, cursor)) continue;
+            if (count === 10) break;
+            const row = body.insertRow();
+            for (const value of source.cells(cursor)) row.insertCell().textContent = value;
+            if (source.show) {
+              const index = cursor;
+              row.insertCell().append(button("Show on timeline", () => source.show(index)));
+            }
+            count++;
+          }
+          if (count) pages.append(wrap);
+          if (starts.length > 1 || cursor < source.length) {
+            const previous = button("Previous observations", () => { starts.pop(); page(-1); }, "Previous");
+            previous.disabled = starts.length === 1;
+            const next = button("Next observations", () => { starts.push(cursor); page(1); }, "Next");
+            next.disabled = cursor === source.length;
+            const label = document.createElement("span");
+            const first = 1 + (starts.length - 1) * 10;
+            label.textContent = first + "–" + (first + count - 1);
+            const nav = document.createElement("div");
+            nav.className = "chart-actions";
+            nav.append(previous, label, next);
+            pages.append(nav);
+            if (moveFocus) (moveFocus > 0 && !next.disabled || previous.disabled ? next : previous).focus();
+          }
+        }
+        page(0);
+      }
+      if (focus) heading.focus();
+    }
+    choices.ontoggle = () => {
+      if (!choices.open || choices.children.length > 1) return;
+      const [wrap, body] = table([options.countScale ? "Bin" : "Bar", options.countScale ? "Observations" : "Value"]);
+      data.forEach((item, i) => {
+        if (!Number.isFinite(item.value)) return;
+        const row = body.insertRow();
+        row.insertCell().append(button(item.label, () => inspect(i)));
+        row.insertCell().textContent = options.countScale ? format(item.value) : item.detail || format(item.value);
+      });
+      choices.append(wrap);
+    };
+    return {inspect, restore() {
+      const saved = barSelections.get(host);
+      if (saved?.data === data) inspect(saved.i, false);
+      else barSelections.delete(host);
+    }};
+  }
+
   function bars(host, data, options = {}) {
     if (!host) return;
     const usable = data.filter((d) => Number.isFinite(d.value));
@@ -4986,6 +5532,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
       ),
     );
     const tip = tooltip(host, f);
+    const inspector = barInspector(host, data, options, format);
     data.forEach((item, i) => {
       if (!Number.isFinite(item.value)) return;
       const x = f.left + i * width,
@@ -4999,6 +5546,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
         rx: Math.min(2, width * 0.1),
         fill: item.color || (v < 0 ? "var(--loss)" : primary),
         tabindex: "0",
+        "data-bar-index": i,
       });
       const help = isCount ? item.label + " · " + item.detail : item.detail || item.label + " · " + format(v);
       box.append(svgElement("title", {}, help));
@@ -5006,6 +5554,24 @@ html:has(#series-picker[open]) { overflow: hidden; }
       box.onpointerenter = box.onfocus = () =>
         tip.show(x, item.label, [item.detail || format(v)]);
       box.onpointerleave = box.onblur = tip.hide;
+      box.onclick = () => inspector.inspect(i);
+      box.onkeydown = e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inspector.inspect(i); }
+        else if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+          e.preventDefault();
+          const step = e.key === "ArrowLeft" || e.key === "End" ? -1 : 1;
+          let j = e.key === "Home" ? 0 : e.key === "End" ? data.length - 1 : i + step;
+          while (j >= 0 && j < data.length && !Number.isFinite(data[j].value)) j += step;
+          f.svg.querySelector('[data-bar-index="' + j + '"]')?.focus();
+        }
+      };
+      if (isCount && v === 0) {
+        const hit = svgElement("rect", {x, y: f.top, width, height: f.bottom - f.top, fill: "transparent", "aria-hidden": "true"});
+        hit.onclick = box.onclick;
+        hit.onpointerenter = box.onpointerenter;
+        hit.onpointerleave = box.onpointerleave;
+        f.svg.append(hit);
+      }
       f.svg.append(box);
       if (i % stride === 0)
         f.svg.append(
@@ -5016,6 +5582,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
           ),
         );
     });
+    inspector.restore();
     if (isCount) {
       host.dataset.countScale = logarithmic ? "log" : "linear";
       const control = document.createElement("button");
@@ -5032,10 +5599,10 @@ html:has(#series-picker[open]) { overflow: hidden; }
         bars(host, data, options);
         host.querySelector(".count-scale").focus();
       };
-      host.append(control);
+      host.insertBefore(control, host.querySelector(".bar-table"));
     }
   }
-  window.PerformanceCharts = { line, bars, activity, empty };
+  window.PerformanceCharts = { line, bars, activity, empty, timelineGroup };
 })();
 
 </script>
@@ -5099,7 +5666,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
     ["Possible holiday interval", "A gap that the weekday rule allows as a possible market holiday. A supplied session calendar gives more precise dates.", "Possible holiday intervals"],
     ["Observation", "A value recorded by the source at a particular time.", "Observations", "Recorded observations", "Valid return observations", "Latest recorded value"],
     ["Mean observation", "The sum of the recorded values divided by the number of recorded values.", "Arithmetic mean", "Arithmetic average"],
-    ["Heatmap", "A table that uses color to show the size and direction of a value. In the monthly return chart, a dot means no value.", "Monthly return heatmap"],
+    ["Heatmap", "A table that uses color to show the size and direction of a value. In the monthly return chart, a dash means no measured return.", "Monthly return heatmap"],
 
     // Drawdowns and return risk.
     ["Drawdown", "The percentage fall from a previous equity high to a later value. Equity of 80 after a high of 100 is a 20% drawdown.", "Drawdowns", "Drawdown history", "Peak-to-trough loss"],
@@ -5688,6 +6255,182 @@ html:has(#series-picker[open]) { overflow: hidden; }
 
 </script>
 <script>
+// Present source findings in their original scope. Full inputs stay in the series download.
+window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, panel, statList}) {
+  const text = value => typeof value === "string" ? value.trim() : "";
+  const record = value => value && typeof value === "object" && !Array.isArray(value);
+  const list = value => Array.isArray(value) ? value : [];
+  const day = value => /^\d{4}-\d\d-\d\d$/.test(text(value)) ? value : "";
+  const paragraph = value => value ? '<p class="evidence-text">' + escape(value) + '</p>' : "";
+  const disclosure = (title, body) => body ? '<details><summary>' + escape(title) + '</summary>' + body + '</details>' : "";
+  const downloadButton = '<button type="button" class="small-button" data-source-download>Download full source records (JSON)</button>';
+
+  function download(series) {
+    const blob = new Blob([JSON.stringify(series)], {type: "application/json"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = (series.id.replace(/[^a-z0-9_-]/gi, "-") || "series") + "-source-records.json";
+    link.href = url;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  // Only scalar fields belong in a definition list. Nested data, including long
+  // contribution histories, remains lossless in the download.
+  function fields(obj) {
+    if (!record(obj)) return "";
+    const rows = Object.entries(obj).filter(([, v]) =>
+      text(v) || Number.isFinite(v) || typeof v === "boolean");
+    if (!rows.length) return "";
+    return '<dl class="metric-list source-records">' + rows.map(([k, v]) =>
+      '<div><dt>' + escape(niceKey(k)) + '</dt><dd class="source-value">' + escape(v) + '</dd></div>'
+    ).join("") + '</dl>';
+  }
+
+  function riskPanels(s) {
+    const e = s.evidence || {}, c = e.concentration || {}, sizing = e.portfolioSizing || {};
+    const sectors = list(c.sector_shares).filter(v => text(v?.sector) &&
+      Number.isFinite(v.share_of_peak_margin) && v.share_of_peak_margin >= 0 && v.share_of_peak_margin <= 1)
+      .sort((a, b) => b.share_of_peak_margin - a.share_of_peak_margin);
+    const sections = [];
+    if (sectors.length) {
+      const when = day(c.peak_margin_date);
+      const schedule = day(sizing.margin_source_date);
+      const unit = text(c.currency) || text(s.currency);
+      const bars = values => '<ol class="sector-bars">' + values.map(v => {
+        const share = v.share_of_peak_margin * 100;
+        const instruments = list(c.instrument_contributors_at_peak)
+          .filter(row => row?.sector === v.sector && text(row.instrument)).map(row => row.instrument);
+        const codes = instruments.length ? ' <small>' + escape(instruments.join(", ")) + '</small>' : "";
+        const amount = Number.isFinite(v.margin_at_peak) && unit && unit !== "INDEX"
+          ? decimal(v.margin_at_peak) + " " + unit : "";
+        return '<li><div class="sector-label"><strong>' + escape(v.sector) + codes + '</strong><span>' +
+          escape(amount) + '</span><b>' + pct(v.share_of_peak_margin) + '</b></div>' +
+          '<div class="sector-meter" role="meter" aria-label="' + escape(v.sector + " share of peak margin") +
+          '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + share + '" aria-valuetext="' +
+          escape(pct(v.share_of_peak_margin) + " of peak margin") + '"><i style="width:' + share + '%"></i></div></li>';
+      }).join("") + "</ol>";
+      const title = sectors[0].share_of_peak_margin > 0.5
+        ? sectors[0].sector + " accounted for more than half of peak margin."
+        : sectors[0].sector + " had the largest share of peak margin.";
+      sections.push(panel("Where collateral was concentrated", "Peak overnight margin" + (when ? " · " + when : " · date unspecified"),
+        '<p class="evidence-lead">' + escape(title) + '</p>' + bars(sectors.slice(0, 4)) +
+        (sectors.length > 4 ? disclosure("Other sectors", bars(sectors.slice(4))) : "") +
+        paragraph((schedule ? "Schedule dated " + schedule + ". " : "") +
+          "Collateral measures the margin required on that day. Losses can have a different mix."), "", "evidence-risk-panel"));
+    }
+    const pairs = list(e.memberCorrelations).filter(v => text(v?.left) && text(v.right) &&
+      Number.isFinite(v.daily_pnl_correlation) && Math.abs(v.daily_pnl_correlation) <= 1 &&
+      Number.isSafeInteger(v.matched_days) && v.matched_days >= 2)
+      .sort((a, b) => Math.abs(b.daily_pnl_correlation) - Math.abs(a.daily_pnl_correlation));
+    if (pairs.length) {
+      const v = pairs[0], r = v.daily_pnl_correlation;
+      const names = pair => text(pair.left) + " and " + text(pair.right);
+      const displayed = decimal(r, 4);
+      const active = Math.abs(r) < 0.05 ? "Near zero" : r > 0 ? "Positive relationship" : "Inverse relationship";
+      const endpoints = '<div class="correlation-ends"><span>−1 · Opposite</span><span>0</span><span>+1 · Together</span></div>';
+      const more = pairs.length > 1 ? disclosure("Other reported pairs (" + count(pairs.length - 1) + ")",
+        statList(pairs.slice(1).map(p => [names(p), decimal(p.daily_pnl_correlation, 4) + " · " + count(p.matched_days) + " matched days"]))) : "";
+      sections.push(panel("How members move together", pairs.length > 1 ? "Strongest relationship by magnitude · daily P&L" : "Daily profit and loss · source history",
+        '<div class="correlation-reading"><b>' + displayed + '</b><span>' + active + '</span></div>' +
+        '<p class="correlation-pair">' + escape(names(v)) + '</p>' +
+        '<div class="correlation-axis" aria-hidden="true"><i style="left:' + (r + 1) * 50 + '%"></i></div>' + endpoints +
+        paragraph(count(v.matched_days) + " matched days. " + (Math.abs(r) < 0.05 ? "Little linear relationship in this sample. " : "") +
+          "Members can still lose together.") + more, "", "evidence-risk-panel"));
+    }
+    return sections.length ? '<div class="evidence-risk">' + sections.join("") + "</div>" : "";
+  }
+
+  function results(container) {
+    if (Array.isArray(container)) return container.filter(record);
+    return Object.entries(container || {}).flatMap(([family, group]) => {
+      const values = group?.results ?? group;
+      return (Array.isArray(values) ? values : [values])
+        .filter(v => record(v) && (v.family == null || v.family === family)).map(v => ({...v, family}));
+    });
+  }
+
+  function testDates(r, sizing) {
+    const cfg = r.settings || {};
+    if (day(cfg.fit_end) && day(cfg.check_end)) return "Selection through " + cfg.fit_end + ". Replay through " + cfg.check_end + ".";
+    const start = day(r.start) || day(cfg.start) || day(cfg.window_start) || day(cfg.first);
+    const end = day(r.end) || day(cfg.end) || day(cfg.window_end) || day(cfg.last);
+    if (start && end) return start + " to " + end + ".";
+    if (start) return "Test start " + start + ".";
+    if (end) return "Test through " + end + ".";
+    const window = list(sizing?.sizing_window);
+    if (r.family === "portfolio_sizing" && window.length === 2 && window.every(day))
+      return "Sizing window " + window[0] + " to " + window[1] + ". Historical measures use the full replay.";
+    return "Test dates unspecified.";
+  }
+
+  function testMeasures(r) {
+    const m = record(r.metrics) ? {...r, ...r.metrics} : r;
+    const values = [];
+    const add = (key, label, format) => {
+      if (Number.isFinite(m[key])) values.push([label, format(m[key])]);
+    };
+    const dollars = v => decimal(v) + " USD";
+    const percentage = v => decimal(v) + "%";
+    if (typeof m.passed === "boolean") values.push(["Source gate", m.passed ? "Passed" : "Failed"]);
+    add("net_pnl_usd", "Net profit or loss", dollars);
+    add("max_drawdown_percent", "Maximum drawdown", percentage);
+    add("max_drawdown_pct", "Maximum drawdown", percentage);
+    add("historical_drawdown_pct", "Historical drawdown", percentage);
+    add("portfolio_drawdown_usd", "Portfolio drawdown", dollars);
+    if (Number.isFinite(m.settings?.account_usd)) add("pool_requirement", "Required pool", dollars);
+    add("margin_utilization", "Margin utilization", v => pct(v, 2));
+    add("net_sharpe", "Net Sharpe ratio", v => decimal(v, 3));
+    add("net_t", "Net t-statistic", v => decimal(v, 2));
+    add("session_marks", "Session marks", count);
+    if (Number.isSafeInteger(m.feasible) && Number.isSafeInteger(m.combinations_tested))
+      values.push(["Feasible combinations", count(m.feasible) + " of " + count(m.combinations_tested)]);
+    add("cost_multiplier", "Break-even cost multiple", v => decimal(v) + "×");
+    add("retained_net_usd", "Net P&L after removal", dollars);
+    add("sharpe", "Sharpe ratio", decimal);
+    add("max_drawdown", "Maximum drawdown", v => pct(v, 2));
+    const percentiles = list(r.settings?.percentiles);
+    for (const [key, label, format] of [
+      ["annualized_additive_net_return", "Annualized additive net return", v => pct(v, 2)],
+      ["maximum_additive_drawdown", "Maximum additive drawdown", v => pct(v, 2)],
+      ["net_sharpe", "Net Sharpe ratio", v => decimal(v)],
+    ]) {
+      const distribution = m[key];
+      if (percentiles.length && percentiles.length <= 5 && percentiles.every(Number.isFinite) &&
+          Array.isArray(distribution) && distribution.length === percentiles.length && distribution.every(Number.isFinite)) {
+        values.push([label + " (percentiles " + percentiles.join(", ") + ")", distribution.map(format).join(" / ")]);
+      }
+    }
+    return values.length ? '<dl class="test-values">' + values.map(([label, value]) =>
+      '<div><dt>' + escape(label) + '</dt><dd>' + escape(value) + '</dd></div>').join("") + '</dl>' : fields(r.metrics);
+  }
+
+  function testPanel(e) {
+    const incomplete = new Set(["not_run", "not_available", "unavailable", "not_applicable", "skipped", "blocked", "pending", "running", "planned"]);
+    const completed = r => text(r.status) && !incomplete.has(r.status.toLowerCase().replace(/[ -]/g, "_"));
+    const render = (r, prior) => {
+      const title = text(r.label) || text(r.name) || niceKey(text(r.family) || "Research test");
+      const notes = text(r.explanation) || text(r.finding) || text(r.reason);
+      const extra = Object.fromEntries(Object.entries(r).filter(([k]) => !["family","label","status","name","reason","explanation","finding"].includes(k)));
+      return '<article class="evidence-finding"><h3>' + escape(title) + '</h3>' +
+        paragraph((prior ? "Earlier source review. " : "") + testDates(r, e.portfolioSizing)) +
+        testMeasures(r) + paragraph(notes) +
+        disclosure("Analyst details · " + title, fields({status:r.status, ...extra}) + fields(r.settings) + fields(r.metrics)) + '</article>';
+    };
+    const records = results(e.results).filter(completed);
+    // Lead with checks on a later sample when the source identifies both cutoffs.
+    const laterCheck = r => Boolean(day(r.settings?.fit_end) && day(r.settings?.check_end));
+    const cards = records.sort((a,b) => Number(laterCheck(b)) - Number(laterCheck(a))).map(r => render(r, false));
+    if (!cards.length) cards.push(...results(e.originalReview?.results).filter(completed).map(r => render(r, true)));
+    return cards.length ? panel("What the tests found", "Each test uses the dates shown. A historical replay can differ from future trading.",
+      '<div class="test-findings">' + cards.join("") + "</div>", "", "standalone evidence-tests") : "";
+  }
+
+  return {download, downloadButton, fields, riskPanels, testPanel, disclosure, paragraph};
+};
+
+</script>
+<script>
 /* Overview of a single portfolio's dated capital and contract evidence. */
 (function (root) {
   "use strict";
@@ -5772,7 +6515,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
       p.allocation?.snapshots?.some(s => s.date <= to && s.members?.some(m => m.strategyId === series.id)) ||
       p.allocation?.observations?.some(r => r.date <= to && own(r.byStrategy,series.id))));
   }
-  function render({all, series, preferred, from, to, panel, jump}) {
+  function render({all, series, preferred, from, to, panel, jump, marks}) {
     if (series.kind === "benchmark") return "";
     const options = candidates(all, series, to);
     const portfolio = options.find(p => p.id === preferred) || options[0];
@@ -5781,12 +6524,15 @@ html:has(#series-picker[open]) { overflow: hidden; }
       options.map(p => '<option value="' + html(p.id) + '"' + (p === portfolio ? ' selected' : '') + '>' + html(p.name) + '</option>').join("") +
       '</select></label>' : "";
     const collateral = portfolio ? '<button type="button" class="small-button" data-allocation-activity="' +
-      html(portfolio.id) + '">View collateral in Activity and margin →</button>' : "";
-    const charts = '<button type="button" class="small-button" data-allocation-charts>Performance charts ↓</button>';
+      html(portfolio.id) + '">Activity and margin →</button>' : "";
+    const charts = '<button type="button" class="small-button" data-allocation-charts>Equity curve ↑</button>';
     const data = portfolio?.allocation;
     if (!data || data.version !== 1) {
-      return panel("Capital and contracts", portfolio?.name || series.name,
-        '<p class="alloc-note">Allocation records are unavailable for this selection. See Evidence and methods for the supplied inputs.</p>',
+      const equity = marks ? '<dl class="equity-marks">' +
+        tile("Opening equity", money(marks.opening,series.currency), marks.from) +
+        tile("Closing equity", money(marks.closing,series.currency), marks.to) + '</dl>' : "";
+      return panel("Capital and contracts", series.name + (series.currency ? " · " + series.currency : ""),
+        equity + '<p class="alloc-note">The source supplied no dated allocation ledger for this selection. See Evidence and methods for the sizing records.</p>',
         select + charts + (collateral || jump("evidence","View evidence")), "alloc-panel");
     }
     const {rows, stat, snapshot, starting, budget, configured} = summarize(data,from,to,strategy ? series.id : null);
@@ -5807,7 +6553,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
       tile("Configured contracts",fmt(configured),"Planned position sizes") +
       tile("Latest open contracts",fmt(stat.last),stamp(stat.lastPoint) || "No observation in range") +
       tile("Peak open contracts",fmt(stat.peak),stamp(stat.peakPoint) || "No quantity recorded"));
-    const summary = funding + positions;
+    const summary = '<div class="alloc-summary">' + funding + positions + '</div>';
     const largestBudget = rows.reduce((largest, r) => Math.max(largest, r.budget ?? 0), 0);
     const budgetCell = value => {
       const amount = cash(value);
@@ -5833,8 +6579,11 @@ html:has(#series-picker[open]) { overflow: hidden; }
         ? "Positions were observed, but the source did not supply an open contract count for this selection."
         : basis + ". Open counts use absolute quantities at the same recorded time. " + stat.known + " of " +
       stat.count + " supplied observations have a " + (strategy ? "strategy" : "portfolio") + " count in " + from + " – " + to + ".";
-    const details = '<p class="alloc-note">' + html(fundingHelp) + ' Activity and margin shows the collateral required on a trading day when supplied. A dash means unavailable.</p>' + breakdown +
-      '<p class="alloc-note">' + html(period) + '</p>';
+    const coverage = stat.known
+      ? '<details class="alloc-more"><summary>Position coverage</summary><p class="alloc-note">' + html(period) + '</p></details>'
+      : '<p class="alloc-note">' + html(period) + '</p>';
+    const details = '<p class="alloc-note">' + html(fundingHelp) + ' A dash means unavailable.</p>' +
+      breakdown + coverage;
     return panel("Capital and contracts", portfolio.name + " · " + pool + " · " + data.currency + " · " + date,
       summary + details, select + charts + collateral, "alloc-panel");
   }
@@ -5898,11 +6647,11 @@ html:has(#series-picker[open]) { overflow: hidden; }
   };
   const lastByKind = new Map();
   const cache = new Map();
-  let plots = [],
+  let timelineGroup, plots = [],
     resizeTimer = 0,
     lastWidth = 0;
   function escape(value) {
-    return String(value ?? "").replace(
+    return String(typeof value === "object" ? "" : value ?? "").replace(
       /[&<>"']/g,
       (c) =>
         ({
@@ -6018,6 +6767,8 @@ html:has(#series-picker[open]) { overflow: hidden; }
   function panel(title, sub, body, actions = "", cls = "") {
     return `<section class="panel ${cls}"><header class="panel-header"><div><h2>${escape(title)}</h2>${sub ? `<p class="panel-sub">${escape(sub)}</p>` : ""}</div>${actions ? `<div class="panel-tools">${actions}</div>` : ""}</header>${body}</section>`;
   }
+  const chartReading = (label, value, tone = "") =>
+    `<div class="chart-reading"><span>${escape(label)}</span><strong class="${tone}">${escape(value)}</strong></div>`;
   const linkView = (view, text) =>
     `<button type="button" data-jump="${view}" class="small-button">${escape(text)} ${icons("arrow")}</button>`;
   const empty = (title, reason) =>
@@ -6035,7 +6786,24 @@ html:has(#series-picker[open]) { overflow: hidden; }
   const signedCell = (v) =>
     `<span class="${valClass(v)}">${pct(v, 1, true)}</span>`;
   function linePlot(id, series, opts) {
-    plots.push(() => C.line($(id), series, opts));
+    timelineGroup.include(series);
+    let onInspect;
+    plots.push(() => {
+      const host = $(id);
+      if (!host) return;
+      if (!onInspect && series.length === 1) {
+        const summary = host.closest(".panel")?.querySelector("dl.chart-reading");
+        const term = summary?.querySelector("dt"), value = summary?.querySelector("dd");
+        if (term && value) {
+          const latestLabel = term.textContent, latestValue = value.textContent;
+          onInspect = point => {
+            term.textContent = point ? (point.pinned ? "Pinned · " : "Selected · ") + point.stamp : latestLabel;
+            value.textContent = point ? point.value : latestValue;
+          };
+        }
+      }
+      C.line(host, series, {...opts, group: timelineGroup, onInspect});
+    });
   }
   function barPlot(id, data, opts) {
     plots.push(() => C.bars($(id), data, opts));
@@ -6079,19 +6847,27 @@ html:has(#series-picker[open]) { overflow: hidden; }
     );
     return panel(
       "Drawdown history",
-      "Loss from the running equity high.",
+      "A drawdown starts when equity falls below its previous high. It ends when equity reaches that high again.",
       legend([
         ["Underwater", "var(--loss)"],
         ["Worst to date", "var(--gold)", true],
       ]) + chart(id),
-      large ? "" : linkView("drawdowns", "Explore"),
+      large ? chartReading("Maximum drawdown", pct(a.summary.maxDrawdown, 2), valClass(a.summary.maxDrawdown)) : linkView("drawdowns", "Explore"),
     );
   }
-  function kpis(s, a) {
+  function performanceMetrics(a) {
     const m = a.summary;
     const row = (key, label, value, desc, cls = "") =>
       `<div class="kpi" data-metric="${key}"><div class="kpi-label">${escape(label)}</div><div class="kpi-value ${cls}">${escape(value)}</div><div class="kpi-foot">${escape(desc)}</div></div>`;
-    return `<section aria-label="Performance summary" class="kpi-strip">${row("cagr", "Annual growth (CAGR)", growthPct(m.cagr), "Annualized compound growth", valClass(m.cagr))}${row("maxDrawdown", "Maximum drawdown", pct(m.maxDrawdown, 2), "Worst peak-to-trough loss", m.maxDrawdown < 0 ? "negative" : "")}${row("sharpe", "Sharpe ratio", decimal(m.sharpe), "Excess return per unit of risk")}${row("totalReturn", "Total return", pct(m.totalReturn, 2, true), "Selected period", valClass(m.totalReturn))}</section>`;
+    return [
+      row("totalReturn", "Total return", pct(m.totalReturn, 2, true), "Selected period", valClass(m.totalReturn)),
+      row("cagr", "Annual growth (CAGR)", growthPct(m.cagr), "Annualized compound growth", valClass(m.cagr)),
+      row("maxDrawdown", "Maximum drawdown", pct(m.maxDrawdown, 2), "Worst peak-to-trough loss", m.maxDrawdown < 0 ? "negative" : ""),
+      row("sharpe", "Sharpe ratio", decimal(m.sharpe), "Excess return per unit of risk"),
+    ];
+  }
+  function kpis(s, a) {
+    return `<section aria-label="Performance summary" class="kpi-strip">${performanceMetrics(a).join("")}</section>`;
   }
   const gapLimit = (s) =>
     (({ daily: 10, weekly: 21, monthly: 65, annual: 750 })[s.frequency] || 10) *
@@ -6158,12 +6934,22 @@ html:has(#series-picker[open]) { overflow: hidden; }
       years.map((y) => ({
         label: String(y.year),
         short: String(y.year).slice(compact ? 2 : 0),
+        year: y.year,
         value: y.return,
         color: y.return < 0 ? "var(--loss)" : "var(--gain)",
         detail: `${pct(y.return, 2, true)} · ${y.complete ? "Full year" : "Partial coverage"}`,
       })),
       {
         title: "Calendar year returns",
+        observations: {
+          length: a.months.length, headers: ["Month", "Return", "Coverage"],
+          matches: (bar, i) => a.months[i].year === bar.year,
+          cells: i => {
+            const m = a.months[i];
+            return [m.year + "-" + String(m.month).padStart(2, "0"), pct(m.return, 2, true),
+              m.coverage === "full" ? "Full month" : m.coverage === "gap" ? "Gap" : "Partial month"];
+          },
+        },
         height: compact ? 224 : 220,
         format: (v) => pct(v, 0),
         labelWidth: compact ? 25 : 45,
@@ -6207,7 +6993,38 @@ html:has(#series-picker[open]) { overflow: hidden; }
     return historyAverages.get(s);
   }
 
-  function heatCell(attribute, period, heading, description, scale, unit) {
+  const selectedMonths = new WeakMap();
+  const monthKey = p => p.year + "-" + String(p.month).padStart(2, "0");
+
+  function monthlyPercent(value) {
+    const magnitude = Math.abs(100 * value);
+    const places = magnitude > 0 && magnitude < 0.005
+      ? Math.min(12, -Math.floor(Math.log10(magnitude))) : 2;
+    return pct(value, places, true);
+  }
+
+  function monthDetail(key, period, unit) {
+    const month = new Intl.DateTimeFormat("en-US", {
+      month: "long", year: "numeric", timeZone: "UTC",
+    }).format(new Date(key + "-01T00:00:00Z"));
+    const coverage = { full: "Full month", partial: "Partial month", gap: "Missing observations" };
+    const opening = period?.openingTime, closing = period?.closingTime;
+    const dates = Number.isFinite(opening) && Number.isFinite(closing)
+      ? date(opening) + " – " + date(closing)
+      : Number.isFinite(closing) ? "Closing mark only · " + date(closing) : "Unavailable";
+    return `<h3>${escape(month)}</h3><dl>${[
+      ["Monthly return", Number.isFinite(period?.return) ? monthlyPercent(period.return) : "Unavailable"],
+      ["Change in equity", Number.isFinite(period?.amount) ? decimal(period.amount, 2) + " " + unit : "Unavailable"],
+      ["Coverage", coverage[period?.coverage] || "No recorded marks"],
+      ["Valuation dates (UTC)", dates],
+    ].map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join("")}</dl>`;
+  }
+
+  function heatCell(attribute, period, heading, description, scale, unit, choice, selected) {
+    function content(markup, title) {
+      if (!choice) return markup;
+      return `<button type="button" data-month-choice="${choice}" aria-pressed="${choice === selected}" aria-controls="selected-month-detail" aria-label="${title}">${markup}</button>`;
+    }
     const coverage = period?.coverage;
     const sampleSize = period?.count;
     const info = attribute +
@@ -6216,12 +7033,9 @@ html:has(#series-picker[open]) { overflow: hidden; }
     const value = period?.return;
     if (!Number.isFinite(value)) {
       const title = escape(`${heading} · No measured return` + (description ? ` · ${description}` : ""));
-      return `<td ${info} title="${title}" aria-label="${title}">—</td>`;
+      return `<td ${info} title="${title}" aria-label="${title}">${content("—", title)}</td>`;
     }
-    const magnitude = Math.abs(100 * value);
-    const places = magnitude > 0 && magnitude < 0.005
-      ? Math.min(12, -Math.floor(Math.log10(magnitude))) : 2;
-    const label = pct(value, places, true);
+    const label = monthlyPercent(value);
     const amount = unit && Number.isFinite(period.amount) ? decimal(period.amount, 2) : null;
     const boundaries = Number.isFinite(period.openingTime) && Number.isFinite(period.closingTime)
       ? ` · ${iso(period.openingTime)} to ${iso(period.closingTime)}` : "";
@@ -6231,13 +7045,21 @@ html:has(#series-picker[open]) { overflow: hidden; }
     const color = value < 0 ? "var(--loss)" : "var(--gain)";
     const strength = value === 0 ? 0 : Math.round(8 + 26 * Math.sqrt(Math.min(1, Math.abs(value) / (scale || 1))));
     const amountAttr = amount === null ? "" : ` data-amount="${period.amount}"`;
-    return `<td ${info} data-return="${value}"${amountAttr} data-tip="${title}" title="${title}" aria-label="${title}" tabindex="0" style="background:color-mix(in srgb, ${color} ${strength}%, var(--faint))"><span class="heat-value">${label}</span>${marker ? `<sup>${marker}</sup>` : ""}${amount === null ? "" : `<br><small>${amount}</small>`}</td>`;
+    const markup = `<span class="heat-value">${label}</span>${marker ? `<sup>${marker}</sup>` : ""}${amount === null ? "" : `<br><small>${amount}</small>`}`;
+    return `<td ${info} data-return="${value}"${amountAttr} data-tip="${title}" title="${title}" aria-label="${title}"${choice ? "" : ' tabindex="0"'} style="background:color-mix(in srgb, ${color} ${strength}%, var(--faint))">${content(markup, title)}</td>`;
   }
 
   function heatmap(s, a, compact = false, amounts = null) {
     const years = (compact ? a.years.slice(-4) : a.years.slice()).reverse();
     if (!years.length) return empty("No monthly returns", "Supply at least two dated equity marks.");
-    const months = new Map((amounts?.months || a.months).map(m => [m.year * 12 + m.month, m]));
+    const measured = amounts || D.monthlyAmounts(s, a);
+    const months = new Map(measured.months.map(m => [monthKey(m), m]));
+    const firstKey = measured.months.length ? monthKey(measured.months[0]) : null;
+    const lastKey = measured.months.length ? monthKey(measured.months.at(-1)) : null;
+    const visibleYears = new Set(years.map(y => String(y.year)));
+    const previousKey = selectedMonths.get(s);
+    const selected = previousKey && visibleYears.has(previousKey.slice(0, 4)) &&
+      previousKey >= firstKey && previousKey <= lastKey ? previousKey : lastKey;
     const averages = fullHistoryAverages(s);
     const unit = amounts?.unit;
     const maxReturn = periods => periods.reduce((max, p) =>
@@ -6247,10 +7069,10 @@ html:has(#series-picker[open]) { overflow: hidden; }
       : p?.coverage === "partial" ? `Partial ${name}` : p?.coverage === "full" ? `Full ${name}` : "";
     const rows = years.map(y => {
       const cells = monthNames.map((name, j) => {
-        const month = j + 1, period = months.get(y.year * 12 + month);
-        const key = `${y.year}-${String(month).padStart(2, "0")}`;
+        const key = monthKey({year: y.year, month: j + 1}), period = months.get(key);
+        const choice = firstKey && key >= firstKey && key <= lastKey ? key : null;
         return heatCell(`data-month="${key}"`, period, `${name} ${y.year}`,
-          coverageText(period, "month"), monthScale, unit);
+          coverageText(period, "month"), monthScale, unit, choice, selected);
       });
       cells.push(heatCell(`data-year-return="${y.year}"`, y, `${y.year} year return`,
         coverageText(y, "year"), yearScale, unit));
@@ -6267,7 +7089,20 @@ html:has(#series-picker[open]) { overflow: hidden; }
     const shown = years.concat(a.months.filter(m => shownYears.has(m.year)));
     const notes = [shown.some(m => m.coverage === "partial") ? "† Partial period" : "",
       shown.some(m => m.coverage === "gap") ? "‡ Missing observations" : ""].filter(Boolean).join(" · ");
-    return `<div class="heat-wrap" role="region" aria-label="Monthly returns by year" tabindex="0"><table class="heat" data-monthly-returns aria-label="Monthly and yearly returns in percent"><thead><tr><th scope="col">Year</th>${monthNames.map(m => `<th scope="col">${m}</th>`).join("")}<th scope="col">Year return</th></tr></thead><tbody>${rows.join("")}</tbody><tfoot><tr><th scope="row">Average</th>${footer.join("")}</tr></tfoot></table></div><p class="heat-averages-note">Averages use complete months or years across the full history, including 0% returns.</p><div class="heat-scale"><span class="coverage-key">${notes}</span><span>Loss</span><i style="background:var(--loss)"></i><i style="background:var(--faint)"></i><i style="background:var(--gain)"></i><span>Gain</span></div>`;
+    const detail = selected ? `<section id="selected-month-detail" class="heat-detail" aria-label="Selected month" aria-live="polite" aria-atomic="true">${monthDetail(selected, months.get(selected), measured.unit)}</section>` : "";
+    if (selected) plots.push(() => {
+      const table = document.querySelector("[data-monthly-returns]");
+      table.addEventListener("click", event => {
+        const button = event.target.closest("button[data-month-choice]");
+        if (!button) return;
+        const key = button.dataset.monthChoice;
+        table.querySelector('button[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-pressed", "true");
+        selectedMonths.set(s, key);
+        $("selected-month-detail").innerHTML = monthDetail(key, months.get(key), measured.unit);
+      });
+    });
+    return `<p class="chart-caption">Select a month to see its return, change in equity and coverage.</p>${detail}<div class="heat-wrap" role="region" aria-label="Monthly returns by year" tabindex="0"><table class="heat" data-monthly-returns aria-label="Monthly and yearly returns in percent"><thead><tr><th scope="col">Year</th>${monthNames.map(m => `<th scope="col">${m}</th>`).join("")}<th scope="col">Year return</th></tr></thead><tbody>${rows.join("")}</tbody><tfoot><tr><th scope="row">Average</th>${footer.join("")}</tr></tfoot></table></div><p class="heat-averages-note">Averages use complete months or years across the full history, including 0% returns.</p><div class="heat-scale"><span class="coverage-key">${notes}</span><span>Loss</span><i style="background:var(--loss)"></i><i style="background:var(--faint)"></i><i style="background:var(--gain)"></i><span>Gain</span></div>`;
   }
   function profile(a, s) {
     const m = a.summary,
@@ -6332,12 +7167,25 @@ html:has(#series-picker[open]) { overflow: hidden; }
       `</div>`
     );
   }
+  function binObservations(length, valueAt, headers, cells) {
+    return {length, headers, cells, matches(bin, i) {
+      const v = valueAt(i);
+      return Number.isFinite(v) && v >= bin.lower && (v < bin.upper || (bin.last && v === bin.upper));
+    }};
+  }
+  function datedValues(times, values, format, label, timeline) {
+    const source = binObservations(values.length, i => values[i], ["Time (UTC)", label],
+      i => [new Date(times[i]).toISOString(), format(values[i])]);
+    source.show = i => timelineGroup.reveal($(timeline), times[i]);
+    return source;
+  }
   function distribution(bins, id, formatter, negativeColors = false, options = {}) {
     barPlot(
       id,
       bins.map((b, i) => ({
         label: `${formatter(b.lower)} to ${formatter(b.upper)}`,
         short: formatter((b.lower + b.upper) / 2),
+        lower: b.lower, upper: b.upper, last: i === bins.length - 1,
         value: b.count,
         detail: `${count(b.count)} observations`,
         color: negativeColors
@@ -6352,13 +7200,18 @@ html:has(#series-picker[open]) { overflow: hidden; }
   }
   function overview(s, a) {
     const range = bounds(s);
+    const [total, ...riskAndGrowth] = performanceMetrics(a);
     const allocation = window.PerformanceAllocation.render({
       all, series:s, preferred:lastByKind.get("portfolio") || first.id,
       from:iso(range.start), to:iso(range.end), panel, jump:linkView,
+      marks: {opening:a.summary.startEquity, closing:a.summary.endEquity,
+        from:date(a.meta.baselineTime), to:date(a.times.at(-1))},
     });
     return (
-      allocation + kpis(s, a) +
-      `<div class="grid-hero">${equityPanel(s, a)}${annualPanel(a, true)}</div><div class="grid-two calendar-preview">${drawdowns(s, a, "dd-preview", false)}${panel("Monthly returns", "Monthly change in equity. Up to four recent years.", heatmap(s, a, true), linkView("calendar", "All months"))}</div>` +
+      `<div class="grid-hero overview-hero"><div class="overview-total">${total}</div>${equityPanel(s, a)}<section class="overview-metrics" aria-label="Growth and risk">${riskAndGrowth.join("")}</section></div>` +
+      allocation +
+      `<div class="grid-two">${annualPanel(a, true)}${drawdowns(s, a, "dd-preview", false)}</div>` +
+      panel("Monthly returns", "Up to four recent years.", heatmap(s, a, true), linkView("calendar", "All months"), "standalone calendar-preview") +
       profile(a, s)
     );
   }
@@ -6391,7 +7244,11 @@ html:has(#series-picker[open]) { overflow: hidden; }
         empty: `A complete ${state.months}-month window and a defined denominator are required.`,
       },
     );
-    return panel(title, desc, chart(id));
+    const latest = a.rolling[key].at(-1);
+    const lastDate = a.rolling.times.at(-1);
+    const value = Number.isFinite(latest)
+      ? `<dl class="chart-reading"><dt>Last window · ${date(lastDate)}</dt><dd>${escape(isPct ? pct(latest,2) : decimal(latest,2))}</dd></dl>` : "";
+    return panel(title, desc, value + chart(id));
   }
   function drawdownView(s, a) {
     const m = a.summary;
@@ -6429,7 +7286,6 @@ html:has(#series-picker[open]) { overflow: hidden; }
       });
     }
     return (
-      kpis(s, a) +
       `<div class="grid-hero">${drawdowns(s, a, "dd-full", true)}${panel(
         "Drawdown statistics",
         "Measured at the supplied equity marks.",
@@ -6447,14 +7303,17 @@ html:has(#series-picker[open]) { overflow: hidden; }
           ["Drawdown episodes", count(a.episodes.length)],
         ]),
       )}</div>` +
+      kpis(s, a) +
       `<div class="toolbar">${rollingControl()}</div><div class="grid-two">${rollingPanel(s, a, "maxDrawdown", `Rolling ${state.months}-month drawdown`, "Worst peak-to-trough loss wholly inside each window.", "dd-window")}${panel(
         "Return distribution",
         `${periodUnit(s)} close-to-close returns.`,
-        distribution(a.bins, "risk-distribution", (v) => pct(v, 1), true, { countScale: "auto" }),
+        distribution(a.bins, "risk-distribution", (v) => pct(v, 1), true, {
+          countScale: "auto", observations: datedValues(a.returns.times, a.returns.values, v => pct(v, 4), "Return", "dd-full"),
+        }),
       )}</div>` +
       panel(
         "Drawdown episodes",
-        "Deepest first. Duration runs from the peak to recovery or the last selected mark.",
+        "Largest losses appear first. Days count from the peak until recovery. Open means equity had not recovered by the last selected mark.",
         history,
         "",
         "standalone",
@@ -6497,8 +7356,23 @@ html:has(#series-picker[open]) { overflow: hidden; }
       "standalone",
     );
     return (
-      coverage +
-      `<div class="toolbar">${rollingControl()}<span>Each point uses a complete trailing window.</span></div><div class="grid-two">` +
+      `<div class="toolbar">${rollingControl()}<span>Compare the same trailing period at each date.</span></div><div class="grid-two">` +
+      rollingPanel(
+        s,
+        a,
+        "return",
+        "Rolling return",
+        "Growth from the opening equity mark to the window close.",
+        "rolling-return",
+      ) +
+      rollingPanel(
+        s,
+        a,
+        "maxDrawdown",
+        `Rolling ${state.months}-month drawdown`,
+        "Both the peak and the later trough must be inside the window.",
+        "rolling-dd",
+      ) +
       rollingPanel(
         s,
         a,
@@ -6526,38 +7400,17 @@ html:has(#series-picker[open]) { overflow: hidden; }
       rollingPanel(
         s,
         a,
-        "maxDrawdown",
-        `Rolling ${state.months}-month drawdown`,
-        "Both the peak and the later trough must be inside the window.",
-        "rolling-dd",
-      ) +
-      rollingPanel(
-        s,
-        a,
         "volatility",
         "Rolling volatility",
         "Annualized dispersion of close-to-close returns.",
         "rolling-vol",
       ) +
-      rollingPanel(
-        s,
-        a,
-        "return",
-        "Rolling return",
-        "Growth from the opening equity mark to the window close.",
-        "rolling-return",
-      ) +
-      "</div>"
+      "</div>" + coverage
     );
   }
   function calendarView(s, a) {
     const amounts = D.monthlyAmounts(s, a);
-    const amountNote =
-      s.currency === "INDEX" || amounts.unit !== s.currency
-        ? "The second line shows the change in " + amounts.unit + "."
-        : "The second line shows the change in " +
-          amounts.unit +
-          " equity. It measures P&L for a funded account without external cash flows.";
+    const amountNote = "Each cell shows return (%) above change in equity (" + amounts.unit + ").";
     const rows = [...a.years]
       .reverse()
       .map((y) => [
@@ -6581,9 +7434,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
       )}</div>` +
       panel(
         "Monthly return heatmap",
-        "Each cell shows the percentage return. Year return uses the opening and closing equity for the selected part of that year. " +
-          amountNote +
-          " A dash marks an unavailable value.",
+        amountNote + " Year return uses the opening and closing equity within the selected dates. A dash means no measured return.",
         heatmap(s, a, false, amounts),
         "",
         "standalone",
@@ -6605,31 +7456,23 @@ html:has(#series-picker[open]) { overflow: hidden; }
       .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
       .replace(/[_-]/g, " ")
       .replace(/^./, (c) => c.toUpperCase());
-  const sourceRecords = (obj, label, limit = Infinity) => {
-    if (!obj || !Object.keys(obj).length)
-      return empty(
-        "No " + label.toLowerCase(),
-        "The source did not supply these records.",
-      );
-    return `<dl class="metric-list source-records">${Object.entries(obj)
-      .slice(0, limit)
-      .map(([k, v]) => {
-        let val =
-          typeof v === "number" ? decimal(v, Number.isInteger(v) ? 0 : 4) : v;
-        if (typeof v === "object" && v !== null) val = JSON.stringify(v);
-        return `<div><dt>${escape(niceKey(k))}</dt><dd class="source-value">${escape(val ?? "—")}</dd></div>`;
-      })
-      .join("")}</dl>`;
-  };
+  const findings = window.AtlasSourceFindings({escape, decimal, pct, count, niceKey, panel, statList});
+  const sourceRecords = obj => findings.fields(obj) +
+    (Object.values(obj).some(v => v !== null && typeof v === "object") ? findings.downloadButton : "");
   function sourceDates(s) {
     const h = s.evidence?.sourceHorizon;
     if (!h || ![h.start, h.end].every(t => Number.isSafeInteger(t) && Math.abs(t) <= 8.64e15)
         || h.start > h.end) return null;
     return `${date(h.start)} – ${date(h.end)} UTC`;
   }
+  let tradeDirection = "";
+  function tradeScope(range) {
+    return tradeDirection ? {...range, side:tradeDirection} : range;
+  }
   function tradesView(s) {
     const range = bounds(s);
-    const r = D.trades(s, range);
+    const allTrades = D.trades(s, range);
+    const r = tradeDirection ? D.trades(s, tradeScope(range)) : allTrades;
     const unit = s.currency === "INDEX" ? "index points" : s.currency;
     const amount = (v) =>
       Number.isFinite(v) ? decimal(v, 2) + " " + unit : "—";
@@ -6654,7 +7497,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
       if (countConflict) scope.push(`Counts disagree. The ledger has ${count(datedCount)} dated closes. The summary lists ${count(sourceCount)} source closes.`);
       else if (sourceCount === undefined) scope.push(`${count(datedCount)} dated closes in the displayed history.`);
       else scope.push(`${count(datedCount)} of ${count(sourceCount)} source closes have dated rows in the displayed history.`);
-      scope.push(`${count(r.count)} supplied closes in the selected dates.`);
+      scope.push(`${count(allTrades.count)} supplied closes in the selected dates.`);
     } else scope.push("The source supplied no dated trade ledger.");
     if (!r.count && unknownCount) scope.push("Trade count and P&L from dated rows are unknown for this selection.");
     else if (uncertain) scope.push("Statistics use the supplied closes. Streaks require the full sequence.");
@@ -6681,7 +7524,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
     ];
     const unclassified = r.breakdown?.unclassifiedCount || 0;
     const hasSides = !r.count || unclassified !== r.count;
-    const columnKeys = hasSides ? ["all", "long", "short"] : ["all"];
+    const columnKeys = tradeDirection ? [tradeDirection] : hasSides ? ["all", "long", "short"] : ["all"];
     const columns = r.breakdown ? columnKeys.map(key => r.breakdown[key]) : [];
     const tradeRows = fields.map(([label, key, format]) => [
       label,
@@ -6702,7 +7545,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
       "Gross profit and gross loss sum the recorded winning and losing net trade outcomes in each column." +
         sideNote,
       r.breakdown
-        ? table(hasSides ? ["Measure", "All", "Long", "Short"] : ["Measure", "All"], tradeRows)
+        ? table(["Measure", ...columnKeys.map(niceKey)], tradeRows)
         : empty("Trade ledger unavailable", why),
       "",
       "standalone",
@@ -6711,7 +7554,13 @@ html:has(#series-picker[open]) { overflow: hidden; }
       "Trade outcomes",
       "Realized profit or loss per closed trade.",
       r.bins.length
-        ? distribution(r.bins, "trade-hist", (v) => decimal(v, 0), true, { countScale: "auto" })
+        ? distribution(r.bins, "trade-hist", (v) => decimal(v, 0), true, {
+            countScale: "auto", observations: binObservations(r.outcomes.length, i => r.outcomes[i].pnl,
+              ["Closed (UTC)", "Side", "Net P&L"], i => {
+                const t = r.outcomes[i];
+                return [new Date(t.time).toISOString(), t.side, amount(t.pnl)];
+              }),
+          })
         : empty("Trade distribution unavailable", why),
     );
     const recent = r.outcomes.slice(-120);
@@ -6768,12 +7617,18 @@ html:has(#series-picker[open]) { overflow: hidden; }
       barPlot(
         "holding-time",
         holdingBins.map((b) => ({
-          label: b.label,
+          label: b.label, lower: b.min, upper: b.max,
           value: closed.filter(
             (t) => t.holdingHours >= b.min && t.holdingHours < b.max,
           ).length,
         })),
-        { title: "Holding time distribution", height: 160, format: count },
+        { title: "Holding time distribution", height: 160, format: count,
+          observations: binObservations(closed.length, i => closed[i].holdingHours,
+            ["Closed (UTC)", "Holding hours", "Net P&L"], i => {
+              const t = closed[i];
+              return [new Date(t.time).toISOString(), decimal(t.holdingHours, 2), amount(t.pnl)];
+            }),
+        },
       );
     const durations = panel(
       "Holding times",
@@ -6855,16 +7710,32 @@ html:has(#series-picker[open]) { overflow: hidden; }
       `<p class="evidence-text">${escape(s.costModel || "The source did not document its cost model.")}</p>`,
       "", "standalone",
     );
+    const choices = [["", "All trades"], ["long", "Long trades"], ["short", "Short trades"]];
+    const controls = (allTrades.breakdown?.long.count || allTrades.breakdown?.short.count || tradeDirection)
+      ? '<div class="trade-direction" role="group" aria-label="Filter trades by direction">' +
+        choices.filter(([side]) => !side || side === tradeDirection || allTrades.breakdown?.[side].count)
+          .map(([side, label]) => `<button type="button" data-trade-direction="${side}" aria-pressed="${tradeDirection === side}">${label}</button>`).join("") + '</div>' : "";
+    const all = r.breakdown?.all;
+    const headline = all && (r.count || !unknownCount) ? panel(
+      "Trading results", tradeDirection ? niceKey(tradeDirection) + " trades closed in the selected dates." : "Trades closed in the selected dates.",
+      `<div class="trade-readout">${[
+          ["Realized profit or loss",amount(all.netPnl)], ["Closed trades",count(r.count)],
+          ["Win rate",pct(r.winRate)], ["Average trade",amount(r.expectancy)]
+        ].map(([label,value]) => `<div><span>${label}</span><strong>${escape(value)}</strong></div>`).join("")}</div>` +
+      (r.count ? `<div class="trade-outcomes"><div aria-hidden="true">${[r.wins,r.losses,r.flat].map((n,i) =>
+         `<i style="width:${100*n/r.count}%;background:var(--${["gain","loss","muted"][i]})"></i>`).join("")}</div>
+         <p>${count(r.wins)} wins · ${count(r.losses)} losses · ${count(r.flat)} flat</p></div>` : ""),
+      controls, "standalone trade-headline",
+    ) : controls;
     const omissions = [
       !Object.keys(recorded).length && "The source supplied no full-history trade summary.",
       !costRows.length && "The source supplied no numeric execution cost breakdown.",
     ].filter(Boolean).join(" ");
     const sourceNote = omissions ? `<p class="explain">${escape(omissions)}</p>` : "";
-    if (!r.count && unknownCount) return scopeNote + totals + sourceNote + assumptions;
+    if (!r.count && unknownCount) return headline + scopeNote + totals + sourceNote + (s.costModel ? assumptions : "");
     return (
-      scopeNote + (uncertain ? totals : "") +
-      summary +
-      `<div class="grid-two">${chronology}${sizes}</div><div class="grid-two">` +
+      headline + scopeNote +
+      (r.count ? `<div class="grid-two">${chronology}${sizes}</div>` : "") + summary + '<div class="grid-two">' +
       panel(
         "Trade quality",
         "Calculated from the dated ledger.",
@@ -6882,9 +7753,8 @@ html:has(#series-picker[open]) { overflow: hidden; }
           ],
         ]),
       ) +
-      durations +
-      "</div>" +
-      (uncertain ? "" : totals) + sourceNote + assumptions
+      (closed.length ? durations : "") +
+      "</div>" + totals + (s.costModel ? assumptions : "")
     );
   }
 
@@ -7227,7 +8097,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
     plots.push(() => mountCorrelationMatrix($("strategy-correlations"), s));
     return panel(
       "Strategy correlations",
-      "Pearson correlation of sampled strategy returns.",
+      "Correlation shows how strategy returns moved together. Values near +1 indicate similar moves. Values near −1 indicate opposite moves.",
       '<div id="strategy-correlations"></div>',
       "",
       "standalone",
@@ -7301,9 +8171,10 @@ html:has(#series-picker[open]) { overflow: hidden; }
       : new Date(series.times.at(-1)).toISOString().slice(11, 19) + " UTC at last mark";
     const alignment = `<label>Compare by <select id="peer-clock" class="input-select"><option value="exact">Exact timestamp</option>
       <option value="session" ${useSession ? "selected" : ""} ${compatible ? "" : "disabled"}>Trading session</option></select></label>
-      <p class="explain">${escape(original.name)}: ${clock(original)}. ${escape(b.name)}: ${clock(b)}.
-      ${matched} matched marks. Excluded marks: ${am.length - matched} selected, ${bm.length - matched} reference.
-      ${compatible ? "Session calendar: " + escape(left.evidence.sessionCalendar) + "." : "Session matching needs daily marks with the same declared session calendar and an explicit trading date per mark."}</p>`;
+      <details class="chart-help"><summary>${matched} matched marks</summary><p class="explain">${escape(original.name)}: ${clock(original)}. ${escape(b.name)}: ${clock(b)}.
+      Excluded marks: ${am.length - matched} selected, ${bm.length - matched} reference.
+      ${compatible ? "Session calendar: " + escape(left.evidence.sessionCalendar) + "." : "Session matching needs daily marks with the same declared session calendar and an explicit trading date per mark."}</p></details>`;
+    let commonReturn = null;
     let comparison = empty(
         "No shared opening and closing marks",
         "The two histories need at least two common timestamps inside the selected dates.",
@@ -7317,6 +8188,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
           target: state.target,
         }),
       );
+      commonReturn = analyses[0].summary.totalReturn;
       const lines = pair.map((k, i) => ({
         times: k.times,
         values: k.equity.map((e) => (e * 100) / k.equity[0]),
@@ -7334,7 +8206,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
         legend(lines.map((l) => [l.label, l.color])) + chart("peer-chart");
       snapshot = panel(
         "Common-window performance",
-        `${date(pair[0].times[0])} – ${date(pair[0].times.at(-1))}. Both series start at index 100.`,
+        `${date(pair[0].times[0])} – ${date(pair[0].times.at(-1))}. Both series start at index 100. An ending value of 110 means a 10% gain over these shared dates.`,
         table(
           ["Series", "CAGR", "Max drawdown", "Sharpe ratio", "Total return"],
           analyses.map((a, i) => [
@@ -7409,8 +8281,8 @@ html:has(#series-picker[open]) { overflow: hidden; }
             "The reference needs matching opening and closing intervals.",
         );
     return (
-      choices + alignment +
-      `<div class="grid-hero">${panel("Indexed comparison", "Growth of 100 across shared opening and closing marks.", comparison)}${panel("Relative performance", "Measured on paired return intervals.", stats + (rel.reason ? `<p class="chart-caption">${escape(rel.reason)}</p>` : ""))}</div>` +
+      `<div class="comparison-controls">${choices}${alignment}</div>` +
+      `<div class="grid-hero">${panel("Indexed comparison", "Growth of 100 across shared opening and closing marks.", comparison, Number.isFinite(commonReturn) ? chartReading("Selected series return", pct(commonReturn, 2, true), valClass(commonReturn)) : "")}${panel("Relative performance", "Measured on paired return intervals.", stats + (rel.reason ? `<p class="chart-caption">${escape(rel.reason)}</p>` : ""))}</div>` +
       snapshot +
       panel(
         "Rolling correlation",
@@ -7471,12 +8343,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
     );
     function measures(s) {
       if (!score.cache.has(s.id)) {
-        const a = analyze(s, opts);
-        score.cache.set(s.id, {
-          ...a.summary,
-          opening: a.meta.baselineTime,
-          end: a.times.at(-1),
-        });
+        score.cache.set(s.id, M.scorecardMeasures(s, opts));
       }
       return score.cache.get(s.id);
     }
@@ -7540,14 +8407,13 @@ html:has(#series-picker[open]) { overflow: hidden; }
 
   function compareView(s) {
     return (
-      matrixPanel(s) + peerPanel(s) + scorecardPanel(s) + portfolioDetails(s)
+      peerPanel(s) + matrixPanel(s) + portfolioDetails(s) + scorecardPanel(s)
     );
   }
   function evidenceView(s, a) {
     const e = s.evidence || {},
       rows = D.evidenceCoverage(s);
-    const disclosure = (title, body) =>
-      `<details><summary>${escape(title)}</summary>${body}</details>`;
+    const {disclosure, paragraph} = findings;
     const coverage = `<dl class="definitions">${rows.map(row => {
       const scope = row.scope === "source" ? "Full source history" : "Supplied dated observations";
       const detail = row.available ? scope : (row.missing || []).join(", ") || row.reason;
@@ -7559,53 +8425,11 @@ html:has(#series-picker[open]) { overflow: hidden; }
       if (Number.isFinite(previous) && t > previous) maxGap = Math.max(maxGap ?? 0, t - previous);
       previous = t;
     }
-    const seen = Object.entries(e).filter(
-      ([k]) => !["results", "holdingsBasis", "attribution"].includes(k) && !(k === "sourceHorizon" && sourcePeriod),
-    );
-    const statisticCount = Object.keys(s.sourceMetrics || {}).length;
-    const sourceFields = seen.length
-      ? disclosure(`Show ${count(seen.length)} source fields`, sourceRecords(Object.fromEntries(seen), "research evidence"))
-      : "No additional fields supplied.";
-    const sourceStatistics = statisticCount
-      ? disclosure(`Show ${count(statisticCount)} source statistics`, sourceRecords(s.sourceMetrics, "source statistics"))
-      : "No statistics supplied.";
-    const families = {
-      winner_removal: "Remove winning trades",
-      random_removal: "Random trade removal",
-      shuffle: "Change trade order",
-      monte_carlo: "Resample outcomes",
-      parameter_neighbors: "Nearby parameters",
-      signal_cadence: "Signal frequency",
-      price_perturbation: "Perturb prices",
-      costs: "Cost sensitivity",
-      other_markets: "Other markets",
-      chronology: "Out-of-sample and walk-forward",
-    };
-    let records = e.results;
-    if (!Array.isArray(records))
-      records = Object.entries(records || {}).flatMap(([family, group]) => {
-        const items = group?.results ?? group;
-        return (Array.isArray(items) ? items : [items])
-          .filter(v => v && typeof v === "object" && !Array.isArray(v) && (v.family == null || v.family === family))
-          .map(v => ({ ...v, family }));
-      });
-    records = records.filter(r => r && typeof r === "object" && !Array.isArray(r));
-    const tests = records.map(r => {
-      const family = Object.hasOwn(families, r.family) ? families[r.family] : niceKey(r.family || "Research test");
-      const title = r.label || family;
-      const fields = Object.fromEntries(Object.entries(r).filter(([k]) => !["family", "status", "label"].includes(k)));
-      const description = r.label ? `<p class="explain">${escape(family)}</p>` : "";
-      return disclosure(title + " · " + niceKey(r.status || "Status unspecified"),
-        description + (Object.keys(fields).length ? sourceRecords(fields, "source test details") : ""));
-    }).join("");
-    const missingFamilies = Object.entries(families).filter(([id]) => !records.some(r => r.family === id));
-    const missingTests = missingFamilies.length ? disclosure(
-      `${count(missingFamilies.length)} test families without a source result`,
-      `<ul class="evidence-list">${missingFamilies.map(([, label]) => `<li>${escape(label)}</li>`).join("")}</ul>`,
-    ) : "";
-    const noteList = s.notes?.length
-      ? `<ul class="evidence-list">${s.notes.map((n) => `<li>${escape(n)}</li>`).join("")}</ul>`
-      : "";
+    const notes = (s.notes || []).filter(Boolean);
+    const firstLimit = notes.find(n => /absent|gap|omit|assum|reconstruct|restart|unverified|proxy|missing|hindsight/i.test(n));
+    const period = sourcePeriod || "Source dates unspecified";
+    const noteList = notes.length ? '<ul class="evidence-list">' +
+      notes.map(n => '<li>' + escape(n) + '</li>').join("") + '</ul>' : "";
     const methods = [
       [
         "CAGR",
@@ -7648,23 +8472,33 @@ html:has(#series-picker[open]) { overflow: hidden; }
         "Compounded returns use current equity. Fixed-capital contributions use opening capital. External cash flows require a unitized equity series.",
       ],
     ];
-    return (
-      `<div class="grid-two">${panel(
-        "Source and assumptions",
-        "Full source history.",
-        statList([
-          ["Series", s.name],
-          ["Type", kinds[s.kind]],
-          ["Currency or unit", s.currency],
-          ["Asset class", s.assetClass || "Unspecified"],
-          ["Strategy family", s.family || "Unspecified"],
-          ["Displayed equity history (UTC)", date(s.times[0]) + " – " + date(s.times.at(-1))],
-          ["Dates for full-source figures", sourcePeriod || "Source dates unspecified"],
-          ["Source benchmark", byId.get(s.benchmarkId)?.name || "None assigned"],
-          ["Evidence status", s.status || "Unspecified"],
-        ]) +
-          `<p class="explain">${escape(s.source || "Source identity was not supplied.")}</p>${noteList}`,
-      )}${panel(
+    const heldPeriod = sourcePeriod && e.sourceHorizon.start === s.times[0] &&
+      e.sourceHorizon.end === s.times.at(-1);
+    const timeSpan = date(s.times[0]) + " – " + date(s.times.at(-1)) + " UTC";
+    const status = s.status || "The source supplied no validation status.";
+    const sizing = e.portfolioSizing?.sizing_window;
+    const usesLaterSelection = Array.isArray(sizing) && /^\d{4}-\d\d-\d\d$/.test(sizing[0]) &&
+      sizing[0] > iso(s.times[0]) && /fixed quantities selected/i.test(status);
+    const dateSuffix = ", " + iso(s.times[0]) + " through " + iso(s.times.at(-1)) + ".";
+    const label = usesLaterSelection ? "Historical replay with fixed contract quantities." :
+      status.endsWith(dateSuffix) ? status.slice(0, -dateSuffix.length) + "." : status;
+    const caveat = notes.find(n => /omit|restart|absent/i.test(n)) || firstLimit ||
+      (usesLaterSelection ? "Earlier results use quantities chosen during the later sizing window." : "");
+    const sameRange = range.start === s.times[0] && range.end === s.times.at(-1);
+    const history = '<div class="evidence-history"><div><h2>How this history was built</h2>' +
+      '<p class="evidence-lead">' + escape(label) + '</p>' +
+      (s.source ? '<p class="evidence-credit">Source · ' + escape(s.source) + '</p>' : "") + '</div><div class="evidence-period"' +
+      (sameRange ? ' data-selected-history' : '') + '><span>' + (sameRange ? "Selected equity history" : "Full equity history") + '</span>' +
+      '<strong>' + escape(timeSpan) + '</strong><small>' + count(s.times.length) + ' equity marks' +
+      (Array.isArray(s.trades) ? ' · ' + count(s.trades.length) + ' dated closes' : '') + '</small></div></div>';
+    const trust = '<section class="panel evidence-intro">' + history +
+      (sourcePeriod && !heldPeriod ? paragraph("Full source history covers " + period + ".") : "") +
+      (caveat ? '<p class="evidence-limit"><b>Interpret with care</b> ' + escape(caveat) + '</p>' : "") + '</section>';
+    const assumptions = statList([
+      ["Series", s.name], ["Unit", s.currency], ["Source benchmark", byId.get(s.benchmarkId)?.name || "None assigned"],
+      ["Dates for full-source figures", period],
+    ]) + paragraph(s.source) + paragraph(s.accounting) + paragraph(s.costModel);
+    const measurement = panel(
         "Measurement basis",
         "Selected analysis window.",
         statList([
@@ -7691,25 +8525,11 @@ html:has(#series-picker[open]) { overflow: hidden; }
           ],
         ]) +
           `<p class="explain">${escape(s.accounting || "The source did not describe its accounting basis.")}</p><p class="evidence-text">${escape(s.costModel || "The source did not describe its cost model.")}</p>`,
-      )}</div>` +
-      panel(
-        "Research tests",
-        records.length ? "Open a source record to read its findings and settings." : "The source supplied no test records.",
-        tests + missingTests,
-        "",
-        "standalone",
-      ) +
-      panel(
-        "Data coverage",
-        `${count(rows.filter(row => row.available).length)} of ${count(rows.length)} input groups have the required source records.`,
-        disclosure("Availability and input requirements", coverage),
-        "",
-        "standalone",
-      ) +
-      (seen.length || statisticCount
-        ? `<div class="grid-two">${panel("Research evidence", "Full source history.", sourceFields)}
-             ${panel("Source statistics", "The source may use a different return or annualization convention.", sourceStatistics)}</div>`
-        : "") +
+      );
+    const analyst = findings.downloadButton + disclosure("Source and assumptions", assumptions) + measurement +
+      disclosure("Availability and input requirements", coverage) +
+      disclosure("Source notes", noteList) +
+      disclosure("Source statistics", findings.fields(s.sourceMetrics)) +
       panel(
         "Methods",
         "",
@@ -7722,8 +8542,9 @@ html:has(#series-picker[open]) { overflow: hidden; }
         disclosure("Metric definitions", `<dl class="definitions">${methods.map(([k, v]) => `<div><dt>${escape(k)}</dt><dd>${escape(v)}</dd></div>`).join("")}</dl>`),
         "",
         "standalone",
-      )
-    );
+      );
+    return trust + findings.riskPanels(s) + findings.testPanel(e) +
+      '<details class="evidence-analyst"><summary>Analyst records and methods</summary>' + analyst + "</details>";
   }
 
   function explorerItems(s, a) {
@@ -7836,18 +8657,21 @@ html:has(#series-picker[open]) { overflow: hidden; }
           : "No recorded values in this range." },
     );
     const histogram = distribution(bins, "explorer-distribution-" + metric.id, tick, false, {
+      observations: datedValues(times, values, fmt, name, timeline),
       countScale: "auto", height: 135, title: `${name} distribution (${unit})`, empty: "No recorded values to count.",
     });
     const summary = [
-      ["Latest", fmt(values[last])], ["Low", fmt(low)], ["High", fmt(high)],
+      ["Low", fmt(low)], ["High", fmt(high)],
       ["Mean", fmt(recorded ? mean : null)], ["Recorded", count(recorded)], ["Missing", count(values.length - recorded)],
     ];
+    const lastReadout = last < 0 ? '<dl class="chart-reading"><dt>Latest observation</dt><dd>—</dd></dl>' :
+      `<dl class="chart-reading"><dt>Latest · ${date(times[last])}</dt><dd>${escape(fmt(values[last]))}</dd></dl>`;
     return panel(name, metric.description,
-      `<figure><figcaption>Timeline (${escape(unit)})</figcaption>${chart(timeline)}</figure>
+      lastReadout + `<figure><figcaption>Timeline (${escape(unit)})</figcaption>${chart(timeline)}</figure>
        <figure><figcaption>Distribution of values (${escape(unit)})</figcaption>${histogram}</figure>
-       <dl class="explorer-summary">${summary.map(([label, value]) =>
+       <details class="measure-details"><summary>Observation statistics</summary><dl class="explorer-summary">${summary.map(([label, value]) =>
          `<div><dt>${label}</dt><dd>${escape(value)}${label === "Latest" && last >= 0 ? `<small>${date(times[last])} UTC</small>` : ""}</dd></div>`,
-       ).join("")}</dl>`,
+       ).join("")}</dl></details>`,
       "", "explorer-card",
     );
   }
@@ -8253,7 +9077,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
     const chartBody =
       legend(keys) +
       chart("activity-chart") +
-      '<div class="chart-meta"><span>Scroll over the chart to zoom. Drag across dates to inspect a region. Click a date to pin its strategies and contracts.</span>' +
+      '<div class="chart-meta"><details class="chart-help"><summary>Chart controls</summary><p>Scroll over the chart to zoom. Drag across dates to inspect a region. Click a date to pin its strategies and contracts.</p></details>' +
       '<div class="activity-zoom"><button class="small-button" id="activity-zoom-in" aria-label="Zoom in">+</button>' +
       '<button class="small-button" id="activity-zoom-out" aria-label="Zoom out">−</button>' +
       '<button class="small-button" id="activity-zoom-day">Selected session</button>' +
@@ -8268,10 +9092,10 @@ html:has(#series-picker[open]) { overflow: hidden; }
         "Daily strategy activity and overnight margin",
         "The upper chart counts active strategies. The lower chart compares intraday and closing capital requirements in US dollars.",
         chartBody,
-        "",
+        Number.isFinite(peakActive) ? chartReading("Peak active strategies", count(peakActive)) : "",
         "standalone",
       ) +
-      '<div class="grid-two">' +
+      '<div class="grid-hero activity-detail">' +
       panel(
         "Inspect a trading day",
         "",
@@ -8316,13 +9140,23 @@ html:has(#series-picker[open]) { overflow: hidden; }
     document.querySelector(".skip").inert = mobile && !collapse;
   }
   function wireChrome() {
-    $("navigation").innerHTML = Object.entries(views)
-      .map(
-        ([id, [name, icon]]) =>
-          (id === "compare" ? '<div class="nav-divider"></div>' : "") +
-          `<button type="button" class="nav-link" data-view="${id}">${icons(icon)}<span>${escape(name)}</span></button>`,
-      )
-      .join("");
+    const navigation = [
+      ["Performance", ["overview", "calendar", "drawdowns", "rolling"]],
+      ["Positions", ["trades", "activity"]],
+      ["Research", ["compare", "explorer", "evidence"]],
+    ];
+    $("navigation").innerHTML = navigation.map(([group, ids]) => {
+      const buttons = ids.map(id => {
+        const [name, icon] = views[id];
+        return `<button type="button" class="nav-link" data-view="${id}">${icons(icon)}<span>${escape(name)}</span></button>`;
+      }).join("");
+      return `<div class="nav-group" role="group" aria-label="${group}"><span class="rail-label" aria-hidden="true">${group}</span>${buttons}</div>`;
+    }).join("");
+    document.querySelector(".skip").addEventListener("click", event => {
+      event.preventDefault();
+      $view.focus({ preventScroll: true });
+      $view.scrollIntoView({ block: "start", behavior: "instant" });
+    });
     $("dataset-name").textContent = doc.title;
     const nStrategies = all.filter((x) => x.kind === "strategy").length,
       nBooks = all.filter((x) => x.kind === "portfolio").length;
@@ -8459,7 +9293,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
     const s = byId.get(state.id),
       title = viewTitle();
     document.querySelector("h1").textContent = title;
-    $("breadcrumb").textContent = views[state.view][0];
+    $("breadcrumb").textContent = doc.title;
     for (const b of $("navigation").querySelectorAll("[data-view]")) {
       b.hidden = b.dataset.view === "activity" && s.kind !== "portfolio";
       if (b.dataset.view === state.view) b.setAttribute("aria-current", "page");
@@ -8489,21 +9323,27 @@ html:has(#series-picker[open]) { overflow: hidden; }
           `<button type="button" data-range="${r}" ${r === "All" ? 'title="Full history"' : ""} aria-pressed="${state.range === r}">${r === "Custom" ? icons("calendar") : ""}${r}</button>`,
       )
       .join("");
-    const context = [];
-    if (s.kind === "portfolio") {
-      const identity = s.evidence?.portfolioIdentity;
-      const kind = typeof identity === "string" ? identity : identity?.kind ?? identity?.identity;
-      const effective = s.evidence?.decisionRecord?.effectiveDate || identity?.effectiveDate;
-      context.push(escape(kind ? "Portfolio: " + kind.replaceAll("_", " ") : "Portfolio identity unspecified"));
-      if (effective) context.push(escape("Effective " + effective));
-    }
-    if (s.assetClass) context.push(escape(s.assetClass));
-    if (s.kind === "strategy" && s.family) context.push(escape(s.family));
-    if (s.status)
-      context.push(`<span class="context-status">${escape(s.status)}</span>`);
-    $("series-context").innerHTML = context.length
-      ? context.join('<span class="context-sep">·</span>')
-      : escape(doc.description || s.name);
+    const evidence = s.evidence || {};
+    const identity = evidence.portfolioIdentity;
+    const kind = typeof identity === "string" ? identity : identity?.kind ?? identity?.identity;
+    const effective = evidence.decisionRecord?.effectiveDate || identity?.effectiveDate;
+    const context = [s.assetClass, s.family];
+    if (s.kind === "portfolio" && kind) context.push(kind.replaceAll("_", " "));
+    if (effective) context.push("Effective " + effective);
+    $("series-context").textContent = context.filter(Boolean).join(" · ");
+    const status = s.status || "";
+    const historicalSizing = /^historical replay\b/i.test(status) && /\bfixed\b.*\bselected\b/i.test(status);
+    const statusLabel = historicalSizing ? "Historical replay" :
+      status.replace(/, \d{4}-\d{2}-\d{2} through \d{4}-\d{2}-\d{2}\.?$/, "");
+    $("history-status").textContent = statusLabel || (evidence.type === "synthetic" ? "Simulated history" : "About this history");
+    const sizing = evidence.portfolioSizing?.sizing_window;
+    const selectionTiming = $("selection-timing");
+    const laterSizing = historicalSizing && Array.isArray(sizing) && sizing.length === 2 &&
+      sizing.every(day => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day)) &&
+      sizing[0] <= sizing[1] && iso(s.times[0]) < sizing[0];
+    selectionTiming.hidden = !laterSizing;
+    selectionTiming.textContent = laterSizing
+      ? `Earlier results use position sizes selected with ${sizing[0]} to ${sizing[1]} data.` : "";
     $("footer-source").textContent = doc.title;
     $("note-decision").textContent =
       s.evidence?.type === "synthetic"
@@ -8522,6 +9362,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
         ? "Modeled capital reached zero or less. The history ends at the first such mark."
         : "Drawdown uses the supplied equity marks. The available marks determine which losses are visible.";
     plots = [];
+    timelineGroup = C.timelineGroup();
     const opts = bounds(s),
       a = opts.start <= opts.end ? analyze(s) : { times: [] };
     $("range-summary").textContent = "Selected dates · " + date(opts.start) + " – " + date(opts.end) + " UTC";
@@ -8582,6 +9423,7 @@ html:has(#series-picker[open]) { overflow: hidden; }
   function changeSeries(id) {
     const s = byId.get(id);
     if (!s) return;
+    if (id !== state.id) tradeDirection = "";
     state.id = id;
     if (state.view === "activity" && s.kind !== "portfolio") {
       state.view = "overview";
@@ -8633,13 +9475,13 @@ html:has(#series-picker[open]) { overflow: hidden; }
     const range = bounds(s);
     const rangeDates = [iso(range.start), iso(range.end)];
     if (state.view === "trades") {
-      const ledger = D.trades(s, range);
+      const ledger = D.trades(s, tradeScope(range));
       const unit = s.currency === "INDEX" ? "index points" : s.currency;
       const rows = [["series_id", "range_start", "range_end", "close_utc", "side", "net_pnl", "unit", "holding_hours"]];
       for (const trade of ledger.outcomes) {
         rows.push([s.id, ...rangeDates, stamp(trade.time), trade.side, trade.pnl, unit, trade.holdingHours]);
       }
-      download(rows, s, "closed-trades", rangeDates);
+      download(rows, s, tradeDirection ? "closed-trades-" + tradeDirection : "closed-trades", rangeDates);
       return;
     }
     if (state.view === "rolling") {
@@ -8755,6 +9597,10 @@ html:has(#series-picker[open]) { overflow: hidden; }
   document.addEventListener("click", (event) => {
     const b = event.target.closest("button");
     if (!b) return;
+    if (b.hasAttribute("data-source-download")) {
+      findings.download(byId.get(state.id));
+      return;
+    }
     if (b.hasAttribute("data-allocation-charts")) {
       const heading = document.querySelector("#view .grid-hero h2");
       if (heading) {
@@ -8767,6 +9613,12 @@ html:has(#series-picker[open]) { overflow: hidden; }
     if (b.hasAttribute("data-allocation-activity")) {
       changeSeries(b.dataset.allocationActivity);
       navigate("activity");
+      return;
+    }
+    if (b.hasAttribute("data-trade-direction")) {
+      tradeDirection = b.dataset.tradeDirection;
+      render();
+      document.querySelector('[data-trade-direction][aria-pressed="true"]')?.focus({preventScroll:true});
       return;
     }
     if (b.hasAttribute("data-metric-group")) {

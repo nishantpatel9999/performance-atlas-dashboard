@@ -393,7 +393,7 @@
       {
         "role": "standalone report",
         "file": "report.html",
-        "sha256": "a5792d92d37c1e54badeacb933f158b7a37b6be20692c9dffbcd53d5be6b2f00"
+        "sha256": "81bfa8e0542b83102c731eb4e7aa830715004773ba825e9ba8fa96b9bc83edfd"
       },
       {
         "role": "canonical embedded JSON",
@@ -403,12 +403,13 @@
     ],
     "code_version": {
       "theme.js": "621af9ee06d7f82fc2647e1677c6cf27923bb12258fb9b5df23dbc41e78d67fd",
-      "metrics.js": "b65731d83676287042fd610b8c9d77953cfb7fb385bd59a0454265966d419f77",
-      "details.js": "f022d9ad0a5a23e4b861d71076df054cc748aa7ca28e319cd643c0815e833b3c",
-      "charts.js": "7f459e5c295a806a9593450e9821c321367476b029af3ddb866e3e705c369218",
-      "glossary.js": "a0f0ad875115e9a38a087d2844468fdbc58f6e470ade2d7effbd2fd58eabcc60",
-      "allocation.js": "e9ca294f319beb15712e711ffcc96b649512ab6954d5fe6b88de61c05fbcdc6a",
-      "app.js": "c9c4b628ae622ada78399b835264c4d7b8373694c0b089bae1e98b1f515c1b21",
+      "metrics.js": "c3f7ebd204ce976ade6d074c32bd2a837031cef937b0c1cdb9d0712a635cbe0c",
+      "details.js": "427f76ab5da72fd8608041d0a7d756faf465acde1296db7e3b5026fb667cd879",
+      "charts.js": "f420155942669e741446522d0fb72c5572a725e54933c4f2361605834b709add",
+      "glossary.js": "03c701f08e09bb2a0a3a6e5d01d4af777ac90a466f598307e0e95f93f8ce94d7",
+      "source-findings.js": "d7303f19708a3fb3add70bb468d5d5e15e0cac6f69b275fa1624c1ed0fb813b1",
+      "allocation.js": "9d7f4d5ab2b2a8dfe4af86a0233233c5b009c232c9128f128b773647ced00b45",
+      "app.js": "cf566ee00c41b743ca2be690f8af08087cc200ef7a8edf3af7389631ec6ca65b",
       "evidence.py": "ed1aec8f9883ef977c7af44bfdf001a517e2eb709878c49878abd08529f87aed",
       "inputs.py": "d6a7360c05113a2b1068767f5c140ba04dcf4ceb726db5b607a98a92797916e6",
       "activity.py": "0a65b8fa48fbccc2b866b88a503dcce6fec1f350331613fe75cf87769c5122fa",
@@ -419,12 +420,12 @@
       "skill": "performance-atlas-report",
       "repository": "nishantpatel9999/performance-atlas-dashboard",
       "channel": "main",
-      "version": "2026.11.28+577bc3d5eeb5",
-      "revision": "577bc3d5eeb54f9bc12780978453860f53062357",
-      "revision_utc": "2026-11-28T16:07:45Z",
-      "built_utc": "2026-11-28T16:07:45Z"
+      "version": "2026.11.28+b64bbb8d8c85",
+      "revision": "b64bbb8d8c853475879860e6cbfdc63658d9de73",
+      "revision_utc": "2026-11-28T16:30:09Z",
+      "built_utc": "2026-11-28T16:30:09Z"
     },
-    "run_command": "SOURCE_DATE_EPOCH=1795882065 python atlas_release.py --revision 577bc3d5eeb54f9bc12780978453860f53062357 build --demo --output report.html\npython atlas_release.py --revision 577bc3d5eeb54f9bc12780978453860f53062357 evidence --html report.html --series multi-asset",
+    "run_command": "SOURCE_DATE_EPOCH=1795883409 python atlas_release.py --revision b64bbb8d8c853475879860e6cbfdc63658d9de73 build --demo --output report.html\npython atlas_release.py --revision b64bbb8d8c853475879860e6cbfdc63658d9de73 evidence --html report.html --series multi-asset",
     "command_directory": "Report directory with the standalone atlas_release.py launcher."
   },
   "robustness": {
