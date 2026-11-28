@@ -420,7 +420,7 @@
       {
         "role": "standalone report",
         "file": "report.html",
-        "sha256": "f126f01cd3f1326fedd3e38ea4a2eb44141f3790bccc6171e620b474b5ea568e"
+        "sha256": "f8e7fe1fc688bff0951fa5866ee6568964355d9ab029dc86385eee7dac66a8ae"
       },
       {
         "role": "canonical embedded JSON",
@@ -437,11 +437,11 @@
       "charts.js": "2b1732f88741d57fea52bf458fe28f602863b2ab1771f4423c60b0e96a39e2ae",
       "glossary.js": "03c701f08e09bb2a0a3a6e5d01d4af777ac90a466f598307e0e95f93f8ce94d7",
       "source-findings.js": "d7303f19708a3fb3add70bb468d5d5e15e0cac6f69b275fa1624c1ed0fb813b1",
-      "allocation.js": "381582992b2b6c544b1d26faae950ba3fdfc5ff98a54143e436403c8bdf74c40",
-      "report-finder.js": "a4d26c45d8f1c76d21d10e8c8b4358c0f371d569ba17d21c1f50e94b7f4f2cdd",
+      "allocation.js": "3b40ced2eefa617f31ec173cd39070d801158f6e8f0c28ddae60369901dd913b",
+      "report-finder.js": "02a6d61d472e2d51c9cbe1d3e31603654709cde318c8bae1525a8708c21a203b",
       "app.js": "d1b97f83890f2d796804cc34dc855408eb42280646e4c5a1e11d8cb4b5b7535c",
       "evidence.py": "77ecd7c7ebe963bf91ae7cdbf90279810f4c7404b9aa5f859a96e625230098a4",
-      "inputs.py": "94657edaff4ecb7050f90551d345b03c533ef6f924bde5ec42dfd46194b2bbba",
+      "inputs.py": "dc801bae1f0e452cbc5341297d1f63a788234b9579861b0b519460b24a205545",
       "activity.py": "0a65b8fa48fbccc2b866b88a503dcce6fec1f350331613fe75cf87769c5122fa",
       "demo.py": "2c9965f396c0951030cb45662118c6d4c4024883cf6af69ec8561c67e1013a8e"
     },
@@ -450,12 +450,12 @@
       "skill": "performance-atlas-report",
       "repository": "nishantpatel9999/performance-atlas-dashboard",
       "channel": "main",
-      "version": "2026.11.28+e2c78a20bfe2",
-      "revision": "e2c78a20bfe2d73954f41eed152e2b469becaafa",
-      "revision_utc": "2026-11-28T20:53:51Z",
-      "built_utc": "2026-11-28T20:53:51Z"
+      "version": "2026.11.28+80ec97385741",
+      "revision": "80ec973857413e9433b9831d4dee805ee61aa45d",
+      "revision_utc": "2026-11-28T21:28:04Z",
+      "built_utc": "2026-11-28T21:28:04Z"
     },
-    "run_command": "SOURCE_DATE_EPOCH=1795899231 python atlas_release.py --revision e2c78a20bfe2d73954f41eed152e2b469becaafa build --demo --output report.html\npython atlas_release.py --revision e2c78a20bfe2d73954f41eed152e2b469becaafa evidence --html report.html --series multi-asset",
+    "run_command": "SOURCE_DATE_EPOCH=1795901284 python atlas_release.py --revision 80ec973857413e9433b9831d4dee805ee61aa45d build --demo --output report.html\npython atlas_release.py --revision 80ec973857413e9433b9831d4dee805ee61aa45d evidence --html report.html --series multi-asset",
     "command_directory": "Report directory with the standalone atlas_release.py launcher."
   },
   "robustness": {
