@@ -1,12 +1,18 @@
 """Check the monthly percentages a reader sees against independent source returns."""
 import argparse
 import csv
+import gzip
 import hashlib
+from http.client import HTTPException
 import json
 import math
 import os
 import re
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
 
 from .evidence import read_payload
 
@@ -154,11 +160,52 @@ def verify_table(table, expected, view, sid, history):
     return checked
 
 
+def download_verified(url, html, destination):
+    """Save the exact report entity, comparing each decoded block with the reference."""
+    if urlsplit(url).scheme not in {"http", "https"}:
+        raise ValueError("The report URL must use HTTP or HTTPS")
+    digest = hashlib.sha256()
+    mismatch = "The supplied URL did not serve the specified HTML bytes"
+    request = Request(url, headers={"Accept-Encoding": "gzip, identity"})
+    try:
+        with urlopen(request, timeout=60) as response:
+            if not 200 <= response.status < 300:
+                raise ValueError(mismatch)
+            encoding = response.headers.get("Content-Encoding", "identity").strip().lower()
+            if encoding not in {"identity", "gzip", "x-gzip"}:
+                raise ValueError(f"Unsupported report content encoding: {encoding}")
+            body = response if encoding == "identity" else gzip.GzipFile(fileobj=response)
+            with body, html.open("rb") as reference, destination.open("wb") as saved:
+                while chunk := body.read(1024 * 1024):
+                    if chunk != reference.read(len(chunk)):
+                        raise ValueError(mismatch)
+                    saved.write(chunk)
+                    digest.update(chunk)
+                if reference.read(1):
+                    raise ValueError(mismatch)
+    except HTTPError as error:
+        error.close()
+        raise ValueError(mismatch) from error
+    except (EOFError, HTTPException) as error:
+        raise ValueError("Incomplete report response") from error
+    return digest.hexdigest()
+
+
 def verify(html, expected, url=None):
+    if url:
+        with TemporaryDirectory(prefix="atlas-calendar-") as folder:
+            delivered = Path(folder) / "report.html"
+            digest = download_verified(url, html, delivered)
+            return verify_rendered(delivered, expected, digest, hosted=True)
+    with html.open("rb") as source:
+        digest = hashlib.file_digest(source, "sha256").hexdigest()
+    return verify_rendered(html, expected, digest, hosted=False)
+
+
+def verify_rendered(html, expected, digest, *, hosted):
     from playwright.sync_api import sync_playwright
 
-    raw = html.read_bytes()
-    bundle, _ = read_payload(raw.decode())
+    bundle, _ = read_payload(html.read_bytes().decode())
     series = [s for s in bundle["series"] if s["kind"] != "benchmark"] or bundle["series"]
     ids = {s["id"] for s in series}
     if ids != set(expected):
@@ -170,19 +217,7 @@ def verify(html, expected, url=None):
         browser = api.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"))
         page = browser.new_page(viewport={"width": 1440, "height": 960})
         page.on("pageerror", lambda error: errors.append(str(error)))
-        if url:
-            # Verify the network response, then render those same bytes. The
-            # browser's resource-inspection cache can evict a large document.
-            delivered = page.request.get(url, timeout=60_000)
-            try:
-                if not delivered.ok or delivered.body() != raw:
-                    raise ValueError("The supplied URL did not serve the specified HTML bytes")
-                page.route("**/*", lambda route: route.fulfill(response=delivered), times=1)
-                page.goto(delivered.url, timeout=60_000)
-            finally:
-                delivered.dispose()
-        else:
-            page.goto(html.resolve().as_uri())
+        page.goto(html.resolve().as_uri(), timeout=60_000)
         page.wait_for_selector("#series-select")
         kind = None
         for item in series:
@@ -208,7 +243,7 @@ def verify(html, expected, url=None):
     if errors:
         raise ValueError("Browser reported " + "; ".join(errors))
     return {"series_checked": len(ids), "by_series": per_series, "visible_months_checked": counts,
-            "html_sha256": hashlib.sha256(raw).hexdigest(), "served_bytes_verified": bool(url)}
+            "html_sha256": digest, "served_bytes_verified": hosted}
 
 
 def main():
