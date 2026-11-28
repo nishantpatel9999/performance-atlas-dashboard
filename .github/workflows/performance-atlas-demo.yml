@@ -1,0 +1,74 @@
+name: Performance Atlas demo
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-atlas-demo
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.demo.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python -m pip install playwright numpy pandas
+          python -m playwright install --with-deps chromium
+          python -m unittest discover -s tests -p test_release_acceptance.py
+          python -m lab.performance --config examples/performance/report.json --output "$RUNNER_TEMP/calendar.html"
+          python -m lab.performance.verify_calendar --html "$RUNNER_TEMP/calendar.html" --expected examples/performance/monthly-reference.csv
+      - id: demo
+        name: Build and verify the demo for this source revision
+        run: |
+          mkdir -p public
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          python -m lab.performance --demo --output public/index.html
+          python -m lab.performance.evidence --html public/index.html --out "$RUNNER_TEMP/evidence.json"
+          python -m lab.performance.evidence --html public/index.html --check "$RUNNER_TEMP/evidence.json"
+          python - <<'PYTHON'
+          import json, os
+          from pathlib import Path
+          stamp = json.loads(Path(os.environ["RUNNER_TEMP"], "evidence.json").read_text())["provenance"]["report_build"]
+          if stamp["revision"] != os.environ["GITHUB_SHA"]:
+              raise ValueError("Demo source differs from the release revision")
+          PYTHON
+          cp public/index.html public/performance-atlas.html
+          sha256sum public/index.html | cut -d' ' -f1 > public/sha256.txt
+          echo "digest=$(cat public/sha256.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - id: publication
+        uses: actions/deploy-pages@v4
+      - name: Verify both published copies
+        env:
+          SITE: ${{ steps.publication.outputs.page_url }}
+          EXPECTED: ${{ needs.build.outputs.digest }}
+        run: |
+          for path in index.html performance-atlas.html; do
+            curl -fsSL --retry 5 --retry-all-errors "${SITE%/}/$path?revision=$GITHUB_SHA" -o received.html
+            echo "$EXPECTED  received.html" | sha256sum --check
+          done
