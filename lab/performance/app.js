@@ -256,7 +256,7 @@
         ["Underwater", "var(--loss)"],
         ["Worst to date", "var(--gold)", true],
       ]) + chart(id),
-      large ? chartReading("Maximum drawdown", pct(a.summary.maxDrawdown, 2), valClass(a.summary.maxDrawdown)) : linkView("drawdowns", "Explore"),
+      large ? `<div class="chart-reading" data-metric="maxDrawdown"><span>Maximum drawdown</span><strong class="kpi-value ${valClass(a.summary.maxDrawdown)}">${pct(a.summary.maxDrawdown, 2)}</strong></div>` : linkView("drawdowns", "Explore"),
       large ? "" : "standalone",
     );
   }
@@ -270,9 +270,6 @@
       row("maxDrawdown", "Maximum drawdown", pct(m.maxDrawdown, 2), "Worst peak-to-trough loss", m.maxDrawdown < 0 ? "negative" : ""),
       row("sharpe", "Sharpe ratio", decimal(m.sharpe), "Excess return per unit of risk"),
     ];
-  }
-  function kpis(s, a) {
-    return `<section aria-label="Performance summary" class="kpi-strip">${performanceMetrics(a).join("")}</section>`;
   }
   const gapLimit = (s) =>
     (({ daily: 10, weekly: 21, monthly: 65, annual: 750 })[s.frequency] || 10) *
@@ -623,9 +620,96 @@
       axes + chart(id), linkView(series.kind === "portfolio" && series.activity ? "activity" : "explorer", "Inspect margin"), "standalone");
   }
 
+  // Each interpretation links to the records used by the current view. Keep the
+  // route hash intact when moving focus to evidence within this offline report.
+  function readerSummary(s, observation, disclosure, selector, action, dates) {
+    const range = bounds(s);
+    const scope = dates || (date(range.start) + " – " + date(range.end) + " UTC");
+    const command = selector ? `data-reader-target="${escape(selector)}"` : 'data-range="All"';
+    return `<section class="panel standalone reader-summary" data-reader-summary="${state.view}" aria-labelledby="reader-heading">
+      <p class="panel-sub reader-scope">${escape(kinds[s.kind])} · ${escape(s.name)} · ${escape(scope)}</p>
+      <h2 class="reader-observation" id="reader-heading">${escape(observation)}</h2>
+      <p class="reader-disclosure">${escape(disclosure)}</p>
+      <button type="button" class="small-button" ${command}>${escape(action)} ${icons("arrow")}</button>
+    </section>`;
+  }
+
+  function overviewReading(s, a) {
+    const m = a.summary;
+    const unit = D.monthlyAmounts(s, a).unit;
+    const indexed = unit === "index points";
+    const adjusted = s.evidence?.policyHistory?.equityBasis === "flow_adjusted";
+    const basis = indexed ? "The index" : unit.endsWith(" per unit") ? "Unit value" :
+      adjusted ? "Cash-flow-adjusted equity" : "Reported equity";
+    const span = a.meta.baselineTime < a.times.at(-1);
+    const values = decimal(m.startEquity, 2) + " to " + decimal(m.endEquity, 2) + " " + unit;
+    const lead = span ? basis + " moved from " + values + " (" + pct(m.totalReturn, 2, true) + ")." :
+      "One opening mark is available at " + decimal(m.startEquity, 2) + " " + unit + ".";
+    const notes = [];
+    if (span) {
+      notes.push("The opening mark is dated " + date(a.meta.baselineTime) + ".");
+      if (m.maxDrawdown < 0) notes.push("The largest observed decline from a high was " + pct(Math.abs(m.maxDrawdown), 2) + ".");
+    } else notes.push("A period return needs a second mark.");
+    const snapshot = s.kind === "portfolio" && s.allocation?.snapshots?.findLast(row => row.date <= iso(a.times.at(-1)));
+    if (Number.isFinite(snapshot?.cumulativeDeposits))
+      notes.push("Cumulative external deposits including starting funding were " +
+        decimal(snapshot.cumulativeDeposits, 2) + " " + s.allocation.currency + " as of " + snapshot.date + ".");
+    if (a.meta.gaps.length) notes.push("The endpoints span " + count(a.meta.gaps.length) +
+      (a.meta.gaps.length === 1 ? " missing return interval." : " missing return intervals."));
+    if (indexed) notes.push("Index points measure relative value. They do not establish a cash profit.");
+    else if (unit.endsWith(" per unit")) notes.push("The marks measure value per unit. Account cash totals require a separate ledger.");
+    else if (adjusted) notes.push("The source identifies these marks as adjusted for external cash flows.");
+    else notes.push("Deposits and withdrawals can change account equity. Trading profit requires a cash-flow reconciliation.");
+    return readerSummary(s, lead, notes.join(" "), "#equity-chart", "Inspect the opening and closing marks");
+  }
+
+  function drawdownReading(s, a) {
+    const worst = a.episodes.reduce((lowest, e) => !lowest || e.depth < lowest.depth ? e : lowest, null);
+    const lead = worst ? "The deepest observed decline was " + pct(Math.abs(worst.depth), 2) +
+      ", from " + date(worst.peak) + " to " + date(worst.trough) + "." :
+      "The supplied marks show no decline from an earlier high in this window.";
+    const recovery = !worst ? "" : Number.isFinite(worst.recovery) ? "Equity regained that high on " + date(worst.recovery) + ". " :
+      "Equity was still below that high at the last selected mark. ";
+    return readerSummary(s, lead, recovery + "Losses between recorded marks can be larger.", "#dd-full", "Inspect the drawdown path");
+  }
+
+  function rollingReading(s, a) {
+    const r = a.rolling;
+    const last = r.return.findLastIndex(Number.isFinite);
+    const lead = last < 0 ? "No " + state.months + "-month return can be measured on these dates." :
+      "The latest measured " + state.months + "-month return was " + pct(r.return[last], 2, true) + ".";
+    const note = last < 0 ? "A trailing return needs opening and closing marks at the selected window length. Try a shorter window or a longer date range." :
+      "That window runs from " + date(r.openingTimes[last]) + " to " + date(r.times[last]) +
+      ". Adjacent windows can share most of their observations.";
+    return readerSummary(s, lead, note, "#rolling-return", "Inspect the trailing returns");
+  }
+
+  function calendarReading(s, a) {
+    const months = a.months.filter(m => m.coverage === "full" && Number.isFinite(m.return));
+    const lowest = months.reduce((low, m) => !low || m.return < low.return ? m : low, null);
+    const name = m => m.year + "-" + String(m.month).padStart(2, "0");
+    const lead = lowest ? count(months.filter(m => m.return > 0).length) + " of " + count(months.length) +
+      " complete months gained. The lowest monthly return was " + pct(lowest.return, 2, true) + " in " + name(lowest) + "." :
+      "The selected dates contain no complete month with a measured return.";
+    const note = "Only complete months in the selection count here. The calendar labels partial periods and gaps. Its Average row uses the full history.";
+    return readerSummary(s, lead, note, ".calendar-heatmap h2", "Inspect monthly returns and coverage");
+  }
+
+  function explorerReading(s, a) {
+    const worst = a.returns.values.indexOf(a.summary.worst);
+    const lead = Number.isFinite(a.summary.worst) && worst >= 0 ?
+      "The lowest measured " + noteUnit(s) + " return was " + pct(a.summary.worst, 2, true) + " at the " +
+      date(a.returns.times[worst]) + " close." : "These dates contain no measurable close-to-close return.";
+    return readerSummary(s, lead, count(a.meta.validReturns) + " return observations qualify. Missing intervals are excluded.",
+      "#explorer-chart-returns", "Inspect dated return observations");
+  }
+
   function overview(s, a) {
     const range = bounds(s);
     const [total, ...riskAndGrowth] = performanceMetrics(a);
+    const policy = s.kind === "portfolio" ? s.evidence?.historicalPolicy : null;
+    const breaches = policy ? [policy.deposits, policy.drawdown, policy.margin].filter(check => check.status === "failed").length : 0;
+    const alert = breaches ? `<button type="button" class="limit-alert" data-reader-target="[data-portfolio-policy] h2">Full history · ${breaches} portfolio ${breaches === 1 ? "limit exceeded" : "limits exceeded"} ${icons("arrow")}</button>` : "";
     const allocation = window.PerformanceAllocation.render({
       all, series:s, preferred:lastByKind.get("portfolio") || first.id,
       from:iso(range.start), to:iso(range.end), panel, jump:linkView,
@@ -633,9 +717,9 @@
         from:date(a.meta.baselineTime), to:date(a.times.at(-1))},
     });
     return (
-      `<div class="grid-hero overview-hero"><div class="overview-total">${total}<button type="button" class="small-button" data-annual-jump>View all years ${icons("arrow")}</button></div>${equityPanel(s, a)}<section class="overview-metrics" aria-label="Growth and risk">${riskAndGrowth.join("")}</section></div>` +
-      window.OverviewStats.render(s, a, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}) +
+      `<div class="grid-hero overview-hero"><div class="overview-total">${total}${alert}<button type="button" class="small-button" data-annual-jump>View all years ${icons("arrow")}</button></div>${equityPanel(s, a)}<section class="overview-metrics" aria-label="Growth and risk">${riskAndGrowth.join("")}</section></div>` +
       allocation +
+      window.OverviewStats.render(s, a, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}) +
       drawdowns(s, a, "dd-preview", false) +
       panel("Monthly returns", "Up to four recent years.", heatmap(s, a, true), linkView("calendar", "All months"), "standalone calendar-preview") +
       profile(a, s)
@@ -713,7 +797,7 @@
       });
     }
     return (
-      `<div class="grid-hero">${drawdowns(s, a, "dd-full", true)}${panel(
+      drawdownReading(s, a) + `<div class="grid-hero">${drawdowns(s, a, "dd-full", true)}${panel(
         "Drawdown statistics",
         "Measured at the supplied equity marks.",
         statList([
@@ -730,7 +814,6 @@
           ["Drawdown episodes", count(a.episodes.length)],
         ]),
       )}</div>` +
-      kpis(s, a) +
       `<div class="toolbar">${rollingControl()}</div><div class="grid-two">${rollingPanel(s, a, "maxDrawdown", `Rolling ${state.months}-month drawdown`, "Worst peak-to-trough loss wholly inside each window.", "dd-window")}${panel(
         "Return distribution",
         `${periodUnit(s)} close-to-close returns.`,
@@ -785,7 +868,7 @@
       "standalone",
     );
     return (
-      `<div class="toolbar">${rollingControl()}<span>Compare the same trailing period at each date.</span></div><div class="grid-two">` +
+      rollingReading(s, a) + `<div class="toolbar">${rollingControl()}<span>Compare the same trailing period at each date.</span></div><div class="grid-two">` +
       rollingPanel(
         s,
         a,
@@ -841,7 +924,13 @@
     const amounts = D.monthlyAmounts(s, a);
     const amountNote = "Each cell shows return (%) above change in equity (" + amounts.unit + ").";
     return (
-      kpis(s, a) +
+      panel(
+        "Monthly return heatmap",
+        amountNote + " Year return uses the opening and closing equity within the selected dates. A dash means no measured return.",
+        heatmap(s, a, false, amounts),
+        "",
+        "standalone calendar-heatmap",
+      ) +
       annualPanel(s, a) +
       panel(
         "Full-year averages",
@@ -853,13 +942,6 @@
           ["Full-period CAGR", growthPct(a.summary.cagr)],
         ]),
         "", "standalone annual-averages",
-      ) +
-      panel(
-        "Monthly return heatmap",
-        amountNote + " Year return uses the opening and closing equity within the selected dates. A dash means no measured return.",
-        heatmap(s, a, false, amounts),
-        "",
-        "standalone calendar-heatmap",
       )
     );
   }
@@ -913,7 +995,7 @@
     } else scope.push("The source supplied no dated trade ledger.");
     if (!r.count && unknownCount) scope.push("Trade count and P&L from dated rows are unknown for this selection.");
     else if (uncertain) scope.push("Statistics use the supplied closes. Streaks require the full sequence.");
-    const scopeNote = `<p class="${uncertain || !hasLedger ? "notice" : "explain"}">${escape(scope.join(" "))}</p>`;
+    const scopeNote = `<p id="trade-ledger-scope" class="${uncertain || !hasLedger ? "notice" : "explain"}">${escape(scope.join(" "))}</p>`;
     const why =
       r.reason || "Supply dated net profit or loss for each closed trade.";
     const fields = [
@@ -1150,9 +1232,18 @@
       !costRows.length && "The source supplied no numeric execution cost breakdown.",
     ].filter(Boolean).join(" ");
     const sourceNote = omissions ? `<p class="explain">${escape(omissions)}</p>` : "";
-    if (!r.count && unknownCount) return headline + scopeNote + totals + sourceNote + (s.costModel ? assumptions : "");
+    const side = tradeDirection ? tradeDirection + " " : "";
+    const tradeLead = r.count ? "The " + count(r.count) + " dated " + side +
+      (r.count === 1 ? "close shows " : "closes show ") + amount(all.netPnl) + " in realized net P&L." :
+      unknownCount ? "Dated closes do not establish trading profit for this selection." :
+      "The ledger records no " + side + "closes on these dates.";
+    const ledgerLimit = partial ? "The dated ledger is partial. " : countConflict ? "The dated ledger and source count disagree. " : "";
+    const reading = readerSummary(s, tradeLead, ledgerLimit +
+      "Open positions are outside closed-trade P&L. Full-source cost totals have their own dates.",
+      "#trade-ledger-scope", "Check trade ledger coverage");
+    if (!r.count && unknownCount) return headline + scopeNote + totals + reading + sourceNote + (s.costModel ? assumptions : "");
     return (
-      headline + scopeNote +
+      reading + headline + scopeNote +
       (r.count ? `<div class="grid-two">${chronology}${sizes}</div>` : "") + summary + '<div class="grid-two">' +
       panel(
         "Trade quality",
@@ -1550,7 +1641,8 @@
   function peerPanel(s) {
     const peers = all.filter((k) => k.id !== s.id);
     if (!peers.length)
-      return panel(
+      return readerSummary(s, "This report contains only one series.", "A relative result needs a second dated history.",
+        ".empty", "Inspect comparison availability") + panel(
         "Compare series",
         "",
         empty(
@@ -1569,7 +1661,8 @@
     const prompt = !assigned && !onlyPeer ? '<option value="">Choose a comparison series</option>' : "";
     const choices = `<div class="toolbar"><label for="peer-select">Comparison series</label><select class="input-select" id="peer-select">${prompt}${peers.map((k) => `<option value="${escape(k.id)}" ${activeClass(k.id, b?.id)}>${escape(k.name)} · ${kinds[k.kind]}</option>`).join("")}</select></div>
       <p class="evidence-text">${escape(assignment + choiceNote)}</p>`;
-    if (!b) return choices;
+    if (!b) return readerSummary(s, count(peers.length) + " comparison series are available.",
+      "Select a reference to compare the two histories on common dates.", "#peer-select", "Choose a reference") + choices;
     const left = D.sessionSeries(s), right = D.sessionSeries(b);
     const compatible = left && right && left.evidence.sessionCalendar === right.evidence.sessionCalendar;
     const useSession = compatible && state.peerClock === "session";
@@ -1593,7 +1686,7 @@
       <details class="chart-help"><summary>${matched} matched marks</summary><p class="explain">${escape(original.name)}: ${clock(original)}. ${escape(b.name)}: ${clock(b)}.
       Excluded marks: ${am.length - matched} selected, ${bm.length - matched} reference.
       ${compatible ? "Session calendar: " + escape(left.evidence.sessionCalendar) + "." : "Session matching needs daily marks with the same declared session calendar and an explicit trading date per mark."}</p></details>`;
-    let commonReturn = null;
+    let commonReturn = null, referenceReturn = null;
     let comparison = empty(
         "No shared opening and closing marks",
         "The two histories need at least two common timestamps inside the selected dates.",
@@ -1608,6 +1701,7 @@
         }),
       );
       commonReturn = analyses[0].summary.totalReturn;
+      referenceReturn = analyses[1].summary.totalReturn;
       const lines = pair.map((k, i) => ({
         times: k.times,
         values: k.equity.map((e) => (e * 100) / k.equity[0]),
@@ -1701,6 +1795,13 @@
             "The reference needs matching opening and closing intervals.",
         );
     return (
+      readerSummary(original, pair ? "Across shared endpoints, " + original.name + " changed " + pct(commonReturn, 2, true) +
+        " and " + b.name + " changed " + pct(referenceReturn, 2, true) + "." :
+        "There are fewer than two shared marks with " + b.name + ".",
+        (pair ? date(pair[0].times[0]) + " – " + date(pair[0].times.at(-1)) + ". " : "") +
+        count(rel.count) + " paired return intervals qualify for relative measures. " +
+        (rel.reason || "The indexed paths each start at 100."),
+        pair ? "#peer-chart" : "#peer-clock", pair ? "Inspect the common dates" : "Inspect date alignment") +
       `<div class="comparison-controls">${choices}${alignment}</div>` +
       `<div class="grid-hero">${panel("Indexed comparison", "Growth of 100 across shared opening and closing marks.", comparison, Number.isFinite(commonReturn) ? chartReading("Selected series return", pct(commonReturn, 2, true), valClass(commonReturn)) : "")}${panel("Relative performance", "Measured on paired return intervals.", stats + (rel.reason ? `<p class="chart-caption">${escape(rel.reason)}</p>` : ""))}</div>` +
       snapshot +
@@ -1947,7 +2048,7 @@
         ]) +
           `<p class="explain">${escape(s.accounting || "The source did not describe its accounting basis.")}</p><p class="evidence-text">${escape(s.costModel || "The source did not describe its cost model.")}</p>`,
       );
-    const analyst = findings.downloadButton + disclosure("Source and assumptions", assumptions) + measurement +
+    const analyst = findings.downloadButton + disclosure("Source and assumptions", assumptions) + '<div id="reader-measurement">' + measurement + "</div>" +
       disclosure("Availability and input requirements", coverage) +
       disclosure("Source notes", noteList) +
       disclosure("Source statistics", findings.fields(s.sourceMetrics)) +
@@ -1964,7 +2065,12 @@
         "",
         "standalone",
       );
-    return trust + findings.riskPanels(s) + findings.testPanel(e) +
+    const gaps = a.meta.gaps.length;
+    const measured = count(a.times.length) + " selected equity marks provide " + count(a.meta.validReturns) + " valid return observations.";
+    const limitation = gaps ? count(gaps) + " missing " + (gaps === 1 ? "interval was" : "intervals were") +
+      " excluded from return statistics." : "The report's sampling rules detected no missing return intervals.";
+    return readerSummary(s, measured, limitation + " Source tests retain their original dates when you filter the report.",
+      "#reader-measurement", "Check the measurement basis") + trust + findings.riskPanels(s) + findings.testPanel(e) +
       '<details class="evidence-analyst"><summary>Analyst records and methods</summary>' + analyst + "</details>";
   }
 
@@ -2099,7 +2205,7 @@
   }
   function explorerView(s, a) {
     const range = bounds(s);
-    return `<div class="toolbar">${rollingControl()}<span>Rolling measures share this window. Selected dates ${date(range.start)} – ${date(range.end)} UTC.</span></div>
+    return explorerReading(s, a) + `<div class="toolbar">${rollingControl()}<span>Rolling measures share this window. Selected dates ${date(range.start)} – ${date(range.end)} UTC.</span></div>
       ${explorerGroups(explorerItems(s, a))}`;
   }
 
@@ -2275,8 +2381,11 @@
   }
   function activityView(s) {
     const rows = sessionRows(s);
+    const sessionScope = s.activity ? sessionRange(s) : null;
+    const sessionDates = sessionScope ? sessionScope.from + " – " + sessionScope.to + " · session dates" : null;
     if (!rows.length) {
-      return panel(
+      return readerSummary(s, s.activity ? "No activity sessions fall within the selected dates." : "This portfolio has no supplied activity ledger.",
+        "Exposure and margin require dated positions or requirements.", ".empty", "Inspect activity coverage", sessionDates) + panel(
         "Daily strategy activity and overnight margin",
         "",
         empty(
@@ -2504,6 +2613,12 @@
     if (peakScenario) closingLink(rows[byDate.get(peakScenario.date)], peakScenario.amount, "schedule_scenario");
     for (const [basis, {row, point}] of intradayPeaks) links.push({row, time:point.time, amount:point.marginUsd,
       basis, kind:"intraday", label:"Highest observed · " + intradayKind(basis)[0]});
+    const firstPeak = links.find(link => link.basis === "broker_requirement") ||
+      links.find(link => link.basis === "schedule_estimate") || links[0];
+    const marginBasis = firstPeak && (firstPeak.kind === "intraday" ?
+      intradayKind(firstPeak.basis) : marginKind(firstPeak.basis))[0];
+    const marginReading = firstPeak ? "The highest observed " + marginBasis.toLowerCase() + " was " +
+      usd(firstPeak.amount) + " on " + firstPeak.row.date + ". " : "";
     const peakButtons = '<div class="peak-links">' + links.map((link, i) =>
       `<button type="button" class="small-button" data-peak-index="${i}">${escape(link.label)} · ${usd(link.amount)} · ${link.time == null ? link.row.date : new Date(link.time).toISOString()}</button>`).join("") + "</div>";
     const keys = [
@@ -2565,7 +2680,10 @@
         '<p class="chart-caption"><strong>Schedule scenario' + (methodology.schedule_observed ? ' · ' + escape(methodology.schedule_observed) : '') +
         '.</strong> ' + escape(methodology.intradayBasis || s.activity.description || "The source applies a hypothetical margin schedule to these positions.") + '</p>' : '');
     return (
-      panel(
+      readerSummary(s, countKnown ? "At least one strategy held a position in " + count(invested) + " of " +
+        count(countKnown) + " sessions with an active count." : "Active strategy counts are unavailable across " + count(rows.length) + " supplied sessions.",
+        marginReading + count(intradaySessions) + " of " + count(rows.length) + " sessions contain intraday margin samples. Closing marks alone cannot establish the intraday peak.",
+        "#activity-chart", "Inspect session records", sessionDates) + panel(
         "Daily strategy activity and overnight margin",
         "The upper chart counts active strategies. The lower chart compares intraday and closing capital requirements in US dollars.",
         chartBody,
@@ -2859,15 +2977,17 @@
         : "";
     if (state.view === "activity") $view.innerHTML = message + activityView(s);
     else if (opts.start > opts.end || (!a.times.length && state.view !== "explorer"))
-      $view.innerHTML = empty(
-        "No marks in this date range",
-        "There are no recorded equity values on the selected dates.",
-      ) + '<button type="button" class="small-button" data-range="All">Show full history</button>';
+      $view.innerHTML = readerSummary(s, "There are no equity marks on these dates.",
+        "Choose a date range with recorded marks to measure this history.", null, "Show full history");
     else $view.innerHTML = message + builders[state.view](s, a);
     if (s.kind === "portfolio" && ["overview","activity"].includes(state.view))
       $view.insertAdjacentHTML("beforeend", capitalSummary(s));
     if (state.view === "overview" && s.kind === "portfolio")
-      $view.insertAdjacentHTML("afterbegin", window.PortfolioPolicy.render(s, escape));
+      ($view.querySelector(".overview-hero") || $view.firstElementChild)?.insertAdjacentHTML("afterend", window.PortfolioPolicy.render(s, escape));
+    if (a.times.length && state.view === "overview")
+      $view.querySelector(".overview-hero")?.insertAdjacentHTML("afterend", overviewReading(s, a));
+    if (a.times.length && state.view === "calendar")
+      $view.querySelector(".calendar-heatmap")?.insertAdjacentHTML("afterend", calendarReading(s, a));
     for (const draw of plots) draw();
     updateScorecard();
     glossary.refresh({ series: s });
@@ -3076,6 +3196,17 @@
   document.addEventListener("click", (event) => {
     const b = event.target.closest("button");
     if (!b) return;
+    if (b.hasAttribute("data-reader-target")) {
+      const target = $view.querySelector(b.dataset.readerTarget);
+      if (target) {
+        for (let node = target; node; node = node.parentElement)
+          if (node.tagName === "DETAILS") node.open = true;
+        if (target.tabIndex < 0) target.tabIndex = -1;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:"center"});
+      }
+      return;
+    }
     if (b.hasAttribute("data-source-download")) {
       findings.download(byId.get(state.id));
       return;
@@ -3358,6 +3489,7 @@
     previousSelection = signature(selectionParams());
     navigate(state.view, !initial);
   }
+  window.AtlasReportFinder({all, views, state, byId, navigate, changeSeries});
   restoreLocation(true);
   window.addEventListener("popstate", () => restoreLocation());
   window.addEventListener("hashchange", () => restoreLocation());

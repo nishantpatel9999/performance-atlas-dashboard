@@ -97,7 +97,7 @@ class PerformanceThemeTests(unittest.TestCase):
         page = self.page
         controls = page.locator(".topbar button:visible, .topbar select:visible")
         ids = controls.evaluate_all("nodes => nodes.map(el => el.id)")
-        self.assertEqual(set(ids), {"open-navigation", "open-glossary", "open-settings", "export",
+        self.assertEqual(set(ids), {"open-navigation", "report-find", "open-glossary", "open-settings", "export",
                                     self.control.get_attribute("id")})
         reached = []
         for _ in range(len(ids) + 2):  # Includes the skip link.

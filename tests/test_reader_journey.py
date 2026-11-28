@@ -42,6 +42,34 @@ class ReaderJourney(unittest.TestCase):
             menu.click()
         page.locator("#navigation").get_by_role("button", name=label, exact=True).click()
 
+    def test_find_opens_pages_sections_and_histories_without_a_network(self):
+        page = self.reader(375)
+        opener = page.get_by_role("button", name="Find in report")
+        search = page.get_by_role("searchbox")
+        opener.tap()
+        search.fill("calendar")
+        search.press("Enter")
+        self.assertEqual(page.locator("h1").inner_text(), "Calendar returns")
+        self.assertTrue(page.locator(".calendar-heatmap").evaluate(
+            "el => !!(el.compareDocumentPosition(document.querySelector('.annual-performance')) & Node.DOCUMENT_POSITION_FOLLOWING)"))
+        page.keyboard.press("Control+k")
+        search.fill("FULL-YEAR AVERAGES")
+        search.press("ArrowDown")
+        page.keyboard.press("Enter")
+        self.assertEqual(page.locator(":focus").inner_text(), "Full-year averages")
+        opener.tap()
+        search.fill("Missing strategy xyz")
+        self.assertIn("No matches", page.locator("#report-finder [role=status]").inner_text())
+        page.keyboard.press("Escape")
+        self.assertFalse(page.locator("#report-finder").is_visible())
+        series = json.loads(page.locator("#report-data").text_content())["series"]
+        member = next(item for item in series if item["kind"] == "strategy")
+        opener.tap()
+        search.fill(member["name"])
+        page.locator("#report-finder").get_by_role("button", name=member["name"], exact=True).click()
+        self.assertEqual(page.locator("#series-select").input_value(), member["id"])
+        self.assertEqual(page.locator("h1").inner_text(), "Strategy overview")
+
     def test_phone_reads_every_route_for_the_selected_portfolio_or_strategy(self):
         page = self.reader(375)
         errors = []

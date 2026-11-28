@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>Performance Atlas Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%227%22%20fill%3D%22%2318263c%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fffaf0%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2220%22%20stroke-width%3D%221.6%22%20%2F%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2224%22%20rx%3D%2210%22%20ry%3D%2220%22%20stroke-width%3D%221%22%20%2F%3E%3Cpath%20d%3D%22M5%2019h38M5%2029h38M24%204v40%22%20stroke-width%3D%221%22%20%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22m33%2010-6%2017-12%2011%206-17Z%22%20fill%3D%22%2318263c%22%20stroke%3D%22%23fffaf0%22%20stroke-width%3D%221.6%22%20%2F%3E%3Cpath%20d%3D%22m33%2010-9%2014-3-3Z%22%20fill%3D%22%23fffaf0%22%20%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%221.8%22%20fill%3D%22%23adc4ff%22%20%2F%3E%3C%2Fsvg%3E" />
+    <meta name="theme-color" content="#18263c" />
     <!--REPORT_THEME-->
     <!--REPORT_STYLE-->
   </head>
@@ -12,32 +14,36 @@
     <a href="#view" class="skip">Skip to report results</a>
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
+        <symbol id="i-atlas" viewBox="0 0 48 48">
+          <g fill="none" stroke="currentColor">
+            <circle cx="24" cy="24" r="20" stroke-width="1.6" />
+            <ellipse cx="24" cy="24" rx="10" ry="20" stroke-width="1" />
+            <path d="M5 19h38M5 29h38M24 4v40" stroke-width="1" />
+          </g>
+          <path d="m33 10-6 17-12 11 6-17Z" fill="var(--rail)" stroke="currentColor" stroke-width="1.6" />
+          <path d="m33 10-9 14-3-3Z" fill="currentColor" />
+          <circle cx="24" cy="24" r="1.8" fill="var(--signal)" />
+        </symbol>
         <symbol id="i-grid" viewBox="0 0 24 24">
-          <rect x="3" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="3" width="7" height="7" rx="1.5" />
-          <rect x="3" y="14" width="7" height="7" rx="1.5" />
-          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          <path d="M3.5 4.5h17v15h-17zM3.5 9.5h17M10 9.5v10" />
         </symbol>
         <symbol id="i-drawdown" viewBox="0 0 24 24">
-          <path d="M3 4v16h18M5 7l5 5 3-3 6 7m-4 0h4v-4" />
+          <path d="M3.5 4v16h17M6 7l5 5 3-2 6 7m-5-.5 5 .5-.5-5" />
         </symbol>
         <symbol id="i-wave" viewBox="0 0 24 24">
-          <path d="M2 14c3 0 3-8 6-8s4 13 7 13 4-10 7-10" />
+          <path d="M2 13h3c2 0 2-8 5-8s3 14 6 14 2-8 5-8h1" />
         </symbol>
         <symbol id="i-calendar" viewBox="0 0 24 24">
-          <rect x="3" y="5" width="18" height="16" rx="3" />
-          <path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3" />
+          <path d="M4 5.5h16v15H4zM4 10h16M8 3v5m8-5v5M7.5 14h2m3 0h2m-7 3h2" />
         </symbol>
         <symbol id="i-trades" viewBox="0 0 24 24">
-          <path d="M4 7h16m-4-4 4 4-4 4m4 6H4m4-4-4 4 4 4" />
+          <path d="M3 7h16l-4-4m4 4-4 4M21 17H5l4-4m-4 4 4 4" />
         </symbol>
         <symbol id="i-compare" viewBox="0 0 24 24">
-          <path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-8h4v8z" />
+          <path d="M3 20h18M5 17V9h3v8m3 0V4h3v13m3 0v-6h3v6" />
         </symbol>
         <symbol id="i-book" viewBox="0 0 24 24">
-          <path
-            d="M3 4c4-.7 6-.1 9 2 3-2.1 5-2.7 9-2v15c-4-.7-6-.1-9 2-3-2.1-5-2.7-9-2zm9 2v15"
-          />
+          <path d="M3.5 4.5C7 4 9.5 5 12 7c2.5-2 5-3 8.5-2.5v14c-3.5-.5-6 .5-8.5 2.5-2.5-2-5-3-8.5-2.5ZM12 7v14" />
         </symbol>
         <symbol id="i-portfolio" viewBox="0 0 24 24">
           <rect x="3" y="7" width="18" height="14" rx="3" />
@@ -46,7 +52,7 @@
           />
         </symbol>
         <symbol id="i-strategy" viewBox="0 0 24 24">
-          <path d="M4 18l6-8 4 3 6-9m-5 0h5v5" />
+          <path d="M3 20h5v-5h5v-5h6V5m-5 0h5v5" />
         </symbol>
         <symbol id="i-settings" viewBox="0 0 24 24">
           <path d="M3 7h6m4 0h8M3 17h10m4 0h4" />
@@ -63,49 +69,16 @@
           <path d="m6 9 6 6 6-6" />
         </symbol>
         <symbol id="i-menu" viewBox="0 0 24 24">
-          <path d="M3 6h18M3 12h18M3 18h18" />
+          <path d="M3 4.5h18v15H3zM9 4.5v15M5.5 8h1M5.5 11h1" />
         </symbol>
         <symbol id="i-close" viewBox="0 0 24 24">
           <path d="m6 6 12 12m0-12L6 18" />
         </symbol>
         <symbol id="i-layers" viewBox="0 0 24 24">
-          <path
-            d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 9 9 5 9-5"
-            transform="translate(0 -1) scale(1 .94)"
-          />
+          <path d="m3 8 9-5 9 5-9 5Zm0 5 9 5 9-5M3 17l9 5 9-5" />
         </symbol>
       </defs>
     </svg>
-    <aside id="sidebar" class="rail" aria-label="Report navigation">
-      <a class="brand" href="#overview" aria-label="Performance Atlas Dashboard overview">
-        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <rect x="0" y="0" width="40" height="40" rx="11" fill="var(--signal)" />
-          <g
-            fill="none"
-            stroke="#242b3c"
-            stroke-width="2.3"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="m7 26 10-16 4 6 3-4 9 14" />
-            <path d="m12 26 5-8 4 6 3-4 4 6" />
-          </g>
-        </svg>
-        <span>Performance<br /><strong>Atlas</strong></span>
-      </a>
-      <button type="button" id="close-navigation" class="small-button">Close menu</button>
-      <nav id="navigation" aria-label="Report pages"></nav>
-      <div class="rail-bottom">
-        <span class="rail-label">Report source</span>
-        <div class="rail-source">
-          <svg class="icon"><use href="#i-layers" /></svg>
-          <div>
-            <strong id="dataset-name">Report dataset</strong
-            ><small id="dataset-count"></small>
-          </div>
-        </div>
-      </div>
-    </aside>
     <button
       id="scrim"
       class="scrim"
@@ -123,10 +96,15 @@
             aria-expanded="false"
             aria-controls="sidebar"
           >
-            <svg class="icon"><use href="#i-menu" /></svg></button
-          ><span id="breadcrumb">Performance Atlas</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg><span>Atlas</span>
+          </button>
+          <a class="brand" href="#overview" aria-label="Performance Atlas Dashboard overview">
+            <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-atlas" /></svg>
+            <span>Performance <strong>Atlas</strong></span>
+          </a>
+          <div class="mast-source"><strong id="breadcrumb">Performance Atlas</strong><small id="dataset-count"></small></div>
         </div>
-        <div class="actions">
+        <div class="actions"><button type="button" id="report-find" class="quiet-button" aria-label="Find in report" aria-haspopup="dialog" aria-controls="report-finder" title="Find in report (Ctrl or Command + K)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor"/><path d="m15 15 6 6" stroke="currentColor"/></svg><span>Find</span></button>
           <label class="theme-picker" title="Report appearance">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="8" />
@@ -164,6 +142,25 @@
           </button>
         </div>
       </header>
+    <aside id="sidebar" class="rail" aria-label="Report navigation">
+      <div class="drawer-heading">
+        <span>Report pages</span>
+        <button type="button" id="close-navigation" class="icon-button" aria-label="Close menu">
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <nav id="navigation" aria-label="Report pages"></nav>
+      <div class="rail-bottom">
+        <span class="rail-label">Report source</span>
+        <div class="rail-source">
+          <svg class="icon"><use href="#i-layers" /></svg>
+          <div>
+            <strong id="dataset-name">Report dataset</strong
+            >
+          </div>
+        </div>
+      </div>
+    </aside>
       <main id="content" tabindex="-1">
         <div class="heading-row">
           <div>
@@ -316,6 +313,11 @@
       ><p>Enable JavaScript to use the local charts and filters.</p></noscript
     >
     <!--REPORT_DATA-->
+    <dialog id="report-finder" aria-labelledby="find-title">
+      <div class="find-head"><h2 id="find-title">Find in report</h2><button type="button" class="small-button find-close">Close</button></div>
+      <div class="find-field"><input type="search" aria-label="Search pages, charts and histories" placeholder="Search pages, charts and histories" autocomplete="off"></div>
+      <div class="find-results"></div><p role="status"></p>
+    </dialog>
     <!--REPORT_SCRIPTS-->
   </body>
 </html>

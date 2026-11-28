@@ -12,8 +12,8 @@ from .provenance import current_stamp, render_stamp
 
 
 ASSET_DIR = Path(__file__).resolve().parent
-SCRIPTS = ("portfolio-policy.js", "overview-stats.js", "metrics.js", "details.js", "charts.js", "glossary.js", "source-findings.js", "allocation.js", "app.js")
-STYLES = ("portfolio-policy.css", "style.css", "overview-stats.css", "glossary.css", "correlations.css", "source-findings.css", "allocation.css")
+SCRIPTS = ("portfolio-policy.js", "overview-stats.js", "metrics.js", "details.js", "charts.js", "glossary.js", "source-findings.js", "allocation.js", "report-finder.js", "app.js")
+STYLES = ("portfolio-policy.css", "style.css", "overview-stats.css", "glossary.css", "correlations.css", "source-findings.css", "allocation.css", "reader.css")
 THEME_SLOT = "<!--REPORT_THEME-->"
 STYLE_SLOT = "<!--REPORT_STYLE-->"
 DATA_SLOT = "<!--REPORT_DATA-->"

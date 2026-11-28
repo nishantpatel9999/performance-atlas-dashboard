@@ -18,7 +18,7 @@ Performance Atlas is a systematic trading research and reporting toolkit. It tak
 
 ## Explore the dashboard
 
-Choose **Portfolio** or **Strategy**, select a name, and set the date range. On a phone, use the navigation menu to change views. The [demo](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) uses synthetic results for four strategies, a funded portfolio, and a benchmark. For offline viewing, download the [standalone HTML](https://raw.githubusercontent.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html).
+Choose **Portfolio** or **Strategy**, select a name, and set the date range. Open **Find** (Ctrl+K or Command+K) to jump to a chart on the current page, another report page, or a named strategy. Each page includes a short reading of the selected records and a control to inspect the evidence. The portfolio limits panel always checks the full history. On a phone, use the navigation menu to change views. The [demo](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) uses synthetic results for four strategies, a funded portfolio, and a benchmark. For offline viewing, download the [standalone HTML](https://raw.githubusercontent.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html).
 
 | View | What you can see |
 | --- | --- |

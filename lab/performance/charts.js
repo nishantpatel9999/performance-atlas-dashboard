@@ -109,6 +109,7 @@
           x2: f.right,
           y1: pos,
           y2: pos,
+          class: tick === 0 ? "plot-zero" : "plot-grid",
           stroke: "var(--grid)",
           "stroke-dasharray": tick ? "3 4" : "none",
         }),
@@ -124,32 +125,57 @@
     return y;
   }
   function timeTicks(f, min, max, x) {
-    const span = (max - min) / DAY;
-    const count = Math.max(2, Math.min(7, Math.floor((f.right - f.left) / 73)));
-    const opts =
-      span < 2
-        ? { hour: "2-digit", minute: "2-digit", hour12: false }
-        : span < 120
-          ? { month: "short", day: "numeric" }
-          : { month: "short", year: "2-digit" };
-    const formatter = new Intl.DateTimeFormat("en-GB", {
-      ...opts,
-      timeZone: "UTC",
-    });
-    for (let i = 0; i < (min === max ? 1 : count); i++) {
-      const t = min + ((max - min) * i) / (count - 1);
-      f.svg.append(
-        svgElement(
-          "text",
-          {
-            x: x(t),
-            y: f.height - 5,
-            "text-anchor":
-              i === 0 ? "start" : i === count - 1 ? "end" : "middle",
-          },
-          formatter.format(t),
-        ),
-      );
+    const span = max - min;
+    const target = span / Math.max(1, Math.min(9, (f.right - f.left) / 72));
+    const minute = 60000, hour = 60 * minute;
+    const intervals = [1, 2, 5, 10, 20, 50, 100, 250, 500, 1000, 5000, 15000, 30000,
+      minute, 5 * minute, 15 * minute, 30 * minute, hour, 3 * hour, 6 * hour, 12 * hour,
+      DAY, 2 * DAY, 7 * DAY, 14 * DAY];
+    const step = intervals.find(value => value >= target);
+    const ticks = [];
+    let options;
+    if (step) {
+      // Monday is four days after the Unix epoch.
+      const offset = step >= 7 * DAY ? 4 * DAY : 0;
+      for (let t = offset + Math.ceil((min - offset) / step) * step; t <= max; t += step) ticks.push(t);
+      options = step >= DAY ? {month: "short", day: "numeric"} : {hour: "2-digit", minute: "2-digit"};
+      if (step < DAY) options.timeZoneName = "short";
+      if (step < minute) options.second = "2-digit";
+      if (step < 1000) options.fractionalSecondDigits = 3;
+      if (step < DAY && Math.floor(min / DAY) !== Math.floor(max / DAY)) {
+        options.day = "2-digit";
+        options.month = "short";
+      }
+    } else {
+      const months = [1, 3, 6, 12, 24, 60, 120].find(n => n * 30.44 * DAY >= target)
+        || 120 * Math.ceil(target / (3652.5 * DAY));
+      const date = new Date(min);
+      const index = date.getUTCFullYear() * 12 + date.getUTCMonth();
+      date.setUTCHours(0, 0, 0, 0);
+      date.setUTCFullYear(0, Math.floor(index / months) * months, 1);
+      for (; date.getTime() <= max; date.setUTCMonth(date.getUTCMonth() + months)) {
+        if (date.getTime() >= min) ticks.push(date.getTime());
+      }
+      options = months >= 12 ? {year: "numeric"} : {month: "short", year: "2-digit"};
+    }
+    if (!span) {
+      options = min % DAY === 0 ? {day: "numeric", month: "short", year: "numeric"}
+        : {...options, day: "numeric", month: "short", year: "numeric"};
+    }
+    if (!ticks.length) ticks.push(min);
+    const formatter = new Intl.DateTimeFormat("en-GB", {...options, hourCycle: "h23", timeZone: "UTC"});
+    let lastEdge = -Infinity;
+    for (const t of ticks) {
+      const px = x(t);
+      const label = svgElement("text", {class: "time-label", y: f.height - 5}, formatter.format(t));
+      f.svg.append(label);
+      const width = label.getComputedTextLength();
+      const left = Math.max(0, Math.min(f.width - width, px - width / 2));
+      if (left < lastEdge + 6) { label.remove(); continue; }
+      label.setAttribute("x", left);
+      lastEdge = left + width;
+      f.svg.append(svgElement("line", {class: "time-notch", x1: px, x2: px,
+        y1: f.bottom + 2, y2: f.bottom + 6}));
     }
   }
 
@@ -300,7 +326,8 @@
       }
       tip.hidden = false;
       tip.style.left =
-        Math.max(2, Math.min(f.width - tip.offsetWidth - 2, x + 10)) + "px";
+        Math.max(2, Math.min(f.width - tip.offsetWidth - 2,
+          x + 12 + tip.offsetWidth <= f.width ? x + 12 : x - tip.offsetWidth - 12)) + "px";
       tip.style.top = "8px";
     }
     return {
@@ -328,7 +355,9 @@
     const f = frame(host, options.title || "Time series", options.height || 235, 30);
     const plot = svgElement("g", {});
     f.svg.append(plot);
+    let project;
     function draw(tMin, tMax) {
+      project = {};
       plot.replaceChildren();
       const limits = {left:[Infinity, -Infinity], right:[Infinity, -Infinity]};
       for (const s of seriesWithData) {
@@ -359,7 +388,6 @@
         if (side === "left") f.left = frame.left = gutter;
         else f.right = frame.right = f.width - gutter;
       }
-      const project = {};
       for (const [side, axis] of Object.entries(axes))
         project[side] = grid(frame, axis.scale, axis.labels, side);
       timeTicks(frame, tMin, tMax, x);
@@ -381,12 +409,12 @@
             svgElement("stop", {
               offset: "0%",
               "stop-color": color,
-              "stop-opacity": s.area === "under" ? 0.04 : 0.21,
+              "stop-opacity": s.area === "under" ? 0.015 : 0.29,
             }),
             svgElement("stop", {
               offset: "100%",
               "stop-color": color,
-              "stop-opacity": s.area === "under" ? 0.24 : 0.025,
+              "stop-opacity": s.area === "under" ? 0.27 : 0.015,
             }),
           );
           const defs = svgElement("defs", {});
@@ -441,12 +469,17 @@
                 d: path,
                 fill: "none",
                 stroke: color,
-                "stroke-width": s.width || 1.9,
+                "stroke-width": s.width || 2.25,
                 "stroke-linejoin": "round",
                 "stroke-linecap": "round",
                 "stroke-dasharray": s.dash || "none",
               }),
             );
+        }
+        const last = boundary(s.times, tMax, true) - 1;
+        if (s.times[last] >= tMin && Number.isFinite(s.values[last])) {
+          plot.append(svgElement("circle", {class: "line-end", cx: x(s.times[last]),
+            cy: y(s.values[last]), r: 3, fill: color, "aria-hidden": "true"}));
         }
       }
     }
@@ -463,7 +496,10 @@
     const reset = button("Reset chart view", () => group.reset(), "Reset");
     const windowLabel = document.createElement("span");
     tools.append(pin, zoomIn, zoomOut, reset, windowLabel);
-    host.append(reading, tools);
+    const footer = document.createElement("div");
+    footer.className = "timeline-footer";
+    footer.append(reading, tools);
+    host.append(footer);
     host.tabIndex = 0;
     host.setAttribute("role", "group");
     host.setAttribute("aria-label", (options.title || "Time series") +
@@ -472,7 +508,15 @@
     const cursor = svgElement("line", {y1: f.top, y2: f.bottom, class: "crosshair", visibility: "hidden"});
     const brush = svgElement("rect", {y: f.top, height: f.bottom - f.top, fill: "var(--brand)",
       "fill-opacity": .16, "pointer-events": "none", visibility: "hidden"});
-    f.svg.append(brush, cursor);
+    const dots = svgElement("g", {"aria-hidden": "true", "pointer-events": "none"});
+    const markers = series.map(s => {
+      if (s.detailOnly) return null;
+      const dot = svgElement("circle", {class: "inspection-dot", r: 4, fill: s.color || primary,
+        visibility: "hidden"});
+      dots.append(dot);
+      return dot;
+    });
+    f.svg.append(brush, cursor, dots);
     let lastSeen = null;
     let from, to, drag = null, pending = 0, pointerTime;
     const x = t => f.left + (from === to ? .5 : (t - from) / (to - from)) * (f.right - f.left);
@@ -496,6 +540,9 @@
     }
     function read(at, stamp, active, pinned, zoomed) {
       const visible = at !== null && at >= from && at <= to;
+      if (!visible) {
+        for (const dot of dots.children) dot.setAttribute("visibility", "hidden");
+      }
       cursor.setAttribute("visibility", visible ? "visible" : "hidden");
       pin.setAttribute("aria-pressed", String(pinned));
       pin.textContent = pinned ? "Unpin" : "Pin";
@@ -507,6 +554,7 @@
       if (!visible) {
         options.onInspect?.(null);
         if (lastSeen < from || lastSeen > to) lastSeen = null;
+        reading.removeAttribute("data-inspecting");
         reading.textContent = "Tap to pin · Drag to zoom · Arrows to inspect";
         tip.hide();
         return;
@@ -517,12 +565,29 @@
       cursor.setAttribute("x2", px);
       const rows = series.map((s, n) => {
         const i = boundary(s.times, at);
+        const y = project[s.axis || "left"];
+        if (markers[n]) {
+          const measured = s.times[i] === at && Number.isFinite(s.values[i]) && y;
+          markers[n].setAttribute("visibility", measured ? "visible" : "hidden");
+          if (measured) {
+            markers[n].setAttribute("cx", px);
+            markers[n].setAttribute("cy", y(s.values[i]));
+          }
+        }
         const value = s.times[i] !== at ? "No observation" : Number.isFinite(s.values[i])
           ? (s.detailFormat || options.detailFormat || format)(s.values[i]) : "Missing";
         if (n === 0) options.onInspect?.({stamp, value, pinned});
         return s.label + "  " + value;
       });
-      reading.textContent = (pinned ? "Pinned · " : "") + stamp + " · " + rows.join(" · ");
+      reading.setAttribute("data-inspecting", "");
+      const date = document.createElement("strong");
+      date.textContent = (pinned ? "Pinned · " : "") + stamp;
+      reading.replaceChildren(date);
+      for (const row of rows) {
+        const entry = document.createElement("span");
+        entry.textContent = row;
+        reading.append(" ", entry);
+      }
       if (active) tip.show(px, stamp, rows);
       else tip.hide();
     }
@@ -970,7 +1035,6 @@
     detail.className = "bar-inspection";
     detail.hidden = true;
     host.append(choices, detail);
-    let selected = null;
     function table(headers, description) {
       const wrap = document.createElement("div");
       wrap.className = "table-wrap";
@@ -989,18 +1053,22 @@
     }
     function inspect(i, focus = true) {
       const item = data[i];
-      if (selected !== null) host.querySelector('[data-bar-index="' + selected + '"]')?.removeAttribute("data-selected");
-      selected = i;
+      const previous = host.querySelector('[aria-selected="true"]');
+      if (previous) {
+        previous.removeAttribute("data-selected");
+        previous.setAttribute("aria-selected", "false");
+      }
       barSelections.set(host, {data, i});
-      host.querySelector('[data-bar-index="' + i + '"]')?.setAttribute("data-selected", "");
+      const bar = host.querySelector('[data-bar-index="' + i + '"]');
+      bar.setAttribute("data-selected", "");
+      bar.setAttribute("aria-selected", "true");
       const heading = document.createElement("strong");
       heading.tabIndex = -1;
       heading.textContent = item.label + " · " + (item.detail || format(item.value));
       const close = button("Close bar details", () => {
         detail.hidden = true;
-        const bar = host.querySelector('[data-bar-index="' + i + '"]');
         bar.removeAttribute("data-selected");
-        selected = null;
+        bar.setAttribute("aria-selected", "false");
         barSelections.delete(host);
         bar.focus();
       }, "Close");
@@ -1097,16 +1165,23 @@
       scale.ticks = scale.ticks.filter(Number.isInteger);
     }
     const labels = tickLabels(scale, format);
+    const axisTitle = isCount ? options.tableHeaders?.[1] || "Observations" : "";
     const f = frame(
       host,
       (options.title || "Bar chart") + (isCount ? (logarithmic ? " · logarithmic count axis" : " · linear count axis") : ""),
-      options.height || 205,
+      (options.height || 205) + (axisTitle ? 20 : 0),
       27,
     );
+    f.svg.setAttribute("role", "listbox");
+    f.svg.setAttribute("aria-description", "Use the arrows to inspect bars. Enter or Space opens details.");
+    if (axisTitle) {
+      f.top += 20;
+      f.svg.append(svgElement("text", {class: "bar-axis-title", x: 1, y: 13}, axisTitle));
+    }
     f.left = axisLeft(f, labels, 27);
     const y = grid(f, scale, labels),
       width = (f.right - f.left) / data.length,
-      gap = Math.min(8, width * 0.24);
+      gap = Math.min(isCount ? 3 : 10, width * (isCount ? 0.13 : 0.24));
     const stride = Math.max(
       1,
       Math.ceil(
@@ -1119,6 +1194,9 @@
     );
     const tip = tooltip(host, f);
     const inspector = barInspector(host, data, options, format);
+    const firstBar = data.indexOf(usable[0]);
+    const lastBar = data.lastIndexOf(usable.at(-1));
+    const labelsPlaced = [];
     data.forEach((item, i) => {
       if (!Number.isFinite(item.value)) return;
       const x = f.left + i * width,
@@ -1128,18 +1206,29 @@
         x: x + gap / 2,
         y: Math.min(y(0), pos),
         width: Math.max(0.3, width - gap),
-        height: isCount && v === 0 ? 0 : Math.max(1, Math.abs(pos - y(0))),
-        rx: Math.min(2, width * 0.1),
+        height: Math.abs(pos - y(0)),
+        rx: Math.min(2, width * 0.1, Math.abs(pos - y(0)) / 2),
+        role: "option",
+        "aria-selected": "false",
         fill: item.color || (v < 0 ? "var(--loss)" : primary),
-        tabindex: "0",
+        tabindex: i === firstBar ? "0" : "-1",
         "data-bar-index": i,
       });
-      const help = isCount ? item.label + " · " + item.detail : item.detail || item.label + " · " + format(v);
+      const help = isCount ? item.label + " · " + (item.detail || format(v))
+        : item.detail || item.label + " · " + format(v);
       box.append(svgElement("title", {}, help));
       box.setAttribute("aria-label", help);
-      box.onpointerenter = box.onfocus = () =>
-        tip.show(x, item.label, [item.detail || format(v)]);
-      box.onpointerleave = box.onblur = tip.hide;
+      const column = svgElement("g", {class: "bar-column"});
+      const hit = svgElement("rect", {class: "bar-target", x, y: f.top, width,
+        height: f.bottom - f.top, fill: "transparent", "aria-hidden": "true"});
+      const show = () => tip.show(x + width / 2, item.label, [item.detail || format(v)]);
+      column.onpointerenter = show;
+      box.onfocus = () => {
+        f.svg.querySelector('[role="option"][tabindex="0"]')?.setAttribute("tabindex", "-1");
+        box.setAttribute("tabindex", "0");
+        show();
+      };
+      column.onpointerleave = box.onblur = tip.hide;
       box.onclick = () => inspector.inspect(i);
       box.onkeydown = e => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inspector.inspect(i); }
@@ -1151,23 +1240,39 @@
           f.svg.querySelector('[data-bar-index="' + j + '"]')?.focus();
         }
       };
-      if (isCount && v === 0) {
-        const hit = svgElement("rect", {x, y: f.top, width, height: f.bottom - f.top, fill: "transparent", "aria-hidden": "true"});
-        hit.onclick = box.onclick;
-        hit.onpointerenter = box.onpointerenter;
-        hit.onpointerleave = box.onpointerleave;
-        f.svg.append(hit);
+      hit.onclick = box.onclick;
+      column.append(hit, box);
+      if (v !== 0) {
+        const inset = Math.min(width / 4, gap / 2 + 1);
+        column.append(svgElement("line", {class: "bar-cap", x1: x + inset, x2: x + width - inset,
+          y1: pos, y2: pos, stroke: box.getAttribute("fill"), "pointer-events": "none"}));
       }
-      f.svg.append(box);
-      if (i % stride === 0)
-        f.svg.append(
-          svgElement(
-            "text",
-            { x: x + width / 2, y: f.height - 6, "text-anchor": "middle" },
-            item.short || item.label,
-          ),
-        );
+      f.svg.append(column);
+      if (i % stride !== 0 && i !== lastBar) return;
+      const label = svgElement("text", {class: "bar-label", y: f.height - 6}, item.short || item.label);
+      f.svg.append(label);
+      const size = label.getComputedTextLength();
+      const left = Math.max(1, Math.min(f.width - size - 1, x + width / 2 - size / 2));
+      if (size > f.width - 2) { label.remove(); return; }
+      if (i === lastBar && labelsPlaced.length > 1 && left < labelsPlaced.at(-1).edge + 7) {
+        const previous = labelsPlaced.pop();
+        previous.label.remove();
+        previous.notch.remove();
+      }
+      if (labelsPlaced.length && left < labelsPlaced.at(-1).edge + 7) { label.remove(); return; }
+      label.setAttribute("x", left);
+      const center = x + width / 2;
+      const notch = svgElement("line", {class: "time-notch", x1: center, x2: center,
+        y1: f.bottom + 2, y2: f.bottom + 6});
+      f.svg.append(notch);
+      labelsPlaced.push({label, notch, edge: left + size});
     });
+    if (isCount && options.tableHeaders?.[0]) {
+      const caption = document.createElement("div");
+      caption.className = "bar-domain";
+      caption.textContent = options.tableHeaders[0];
+      f.svg.after(caption);
+    }
     inspector.restore();
     if (isCount) {
       host.dataset.countScale = logarithmic ? "log" : "linear";
