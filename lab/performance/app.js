@@ -182,8 +182,8 @@
     `<div class="chart-legend">${items.map(([label, color, dashed]) => `<span class="legend-item"><i class="legend-swatch" style="background:${dashed ? "repeating-linear-gradient(90deg," + color + " 0 4px,transparent 4px 6px)" : color}"></i>${escape(label)}</span>`).join("")}</div>`;
   const statList = (rows) =>
     `<dl class="metric-list">${rows.map(([k, v, title]) => `<div${title ? ` title="${escape(title)}"` : ""}><dt>${escape(k)}</dt><dd class="${v === "—" ? "missing" : ""}">${escape(v)}</dd></div>`).join("")}</dl>`;
-  function table(headers, rows) {
-    return `<div class="table-wrap"><table><thead><tr>${headers.map((h) => `<th scope="col">${escape(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  function table(headers, rows, caption = "") {
+    return `<div class="table-wrap" tabindex="0"><table>${caption ? `<caption>${escape(caption)}</caption>` : ""}<thead><tr>${headers.map((h) => `<th scope="col">${escape(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
   const sectionTitle = (name, note = "") =>
     `<div class="section-title"><h2>${escape(name)}</h2><span>${escape(note)}</span></div>`;
@@ -257,6 +257,7 @@
         ["Worst to date", "var(--gold)", true],
       ]) + chart(id),
       large ? chartReading("Maximum drawdown", pct(a.summary.maxDrawdown, 2), valClass(a.summary.maxDrawdown)) : linkView("drawdowns", "Explore"),
+      large ? "" : "standalone",
     );
   }
   function performanceMetrics(a) {
@@ -330,49 +331,47 @@
       unitsSwitch(),
     );
   }
-  function annualPanel(a, compact = false) {
-    const years = compact ? a.years.slice(-7) : a.years;
-    const id = compact ? "annual-preview" : "annual-chart";
-    barPlot(
-      id,
-      years.map((y) => ({
-        label: String(y.year),
-        short: String(y.year).slice(compact ? 2 : 0),
-        year: y.year,
-        value: y.return,
-        color: y.return < 0 ? "var(--loss)" : "var(--gain)",
-        detail: `${pct(y.return, 2, true)} · ${y.complete ? "Full year" : "Partial coverage"}`,
-      })),
-      {
-        title: "Calendar year returns",
-        observations: {
-          length: a.months.length, headers: ["Month", "Return", "Coverage"],
-          matches: (bar, i) => a.months[i].year === bar.year,
-          cells: i => {
-            const m = a.months[i];
-            return [m.year + "-" + String(m.month).padStart(2, "0"), pct(m.return, 2, true),
-              m.coverage === "full" ? "Full month" : m.coverage === "gap" ? "Gap" : "Partial month"];
-          },
-        },
-        height: compact ? 224 : 220,
-        format: (v) => pct(v, 0),
-        labelWidth: compact ? 25 : 45,
-      },
-    );
-    return panel(
-      "Annual returns",
-      compact
-        ? "Most recent calendar years."
-        : "Return within each observed calendar year.",
-      legend([
-        ["Gain", "var(--gain)"],
-        ["Loss", "var(--loss)"],
-      ]) +
-        chart(id) +
-        (compact
-          ? `<div class="chart-meta"><span>Includes partial years</span>${linkView("calendar", "Calendar")}</div>`
-          : ""),
-    );
+  function annualPanel(s, a) {
+    const years = new Map(a.years.map(y => [y.year, y]));
+    const months = new Map();
+    for (const month of a.months) {
+      if (!months.has(month.year)) months.set(month.year, []);
+      months.get(month.year).push(month);
+    }
+    const scale = a.years.reduce((max, y) => Math.max(max, Math.abs(y.return ?? 0)), 0);
+    const precisePercent = new Intl.NumberFormat("en-US", {
+      style: "percent", maximumSignificantDigits: 17, signDisplay: "exceptZero",
+    });
+    const range = bounds(s);
+    const firstYear = new Date(range.start).getUTCFullYear();
+    const lastYear = new Date(range.end).getUTCFullYear();
+    const rows = [];
+    for (let year = lastYear; year >= firstYear; year--) {
+      const y = years.get(year);
+      const value = y?.return;
+      const coverage = !y ? "No measured return" : y.coverage === "gap" ? "Missing observations"
+        : y.complete ? "Full year" : "Partial year";
+      const label = Number.isFinite(value) ? monthlyPercent(value) : "Unavailable";
+      const width = scale && Number.isFinite(value) ? Math.abs(value) / scale * 50 : 0;
+      const bar = `<svg class="year-bar" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <line x1="50" x2="50" y2="12" stroke="var(--muted)" vector-effect="non-scaling-stroke"/>
+        <rect x="${value < 0 ? 50 - width : 50}" y="2" width="${width}" height="8" fill="currentColor"/></svg>`;
+      const stats = statList([
+        ["Unrounded return", Number.isFinite(value) ? precisePercent.format(String(value)) : "Unavailable"],
+        ["Maximum drawdown", pct(y?.maxDrawdown, 2)], ["Sharpe ratio", decimal(y?.sharpe)],
+      ]);
+      const observations = (months.get(year) || []).map(m => [
+        monthNames[m.month - 1] + " " + year, monthlyPercent(m.return),
+        m.coverage === "full" ? "Full month" : m.coverage === "gap" ? "Missing observations" : "Partial month",
+      ]);
+      rows.push(`<details class="year-details"><summary aria-label="${year}, ${label}, ${coverage}">
+        <span class="year-label"><strong>${year}</strong><small>${coverage}</small></span>
+        <span class="year-result ${valClass(value)}">${bar}<strong>${label}</strong></span>
+        </summary>${stats}${observations.length ? table(["Month", "Return", "Coverage"], observations) : ""}</details>`);
+    }
+    return panel("Year-by-year performance",
+      "Returns cover the selected dates. Open a year for monthly returns, maximum drawdown and Sharpe ratio.",
+      `<div id="annual-chart">${rows.join("")}</div>`, "", "standalone annual-performance");
   }
   const monthNames = [
     "Jan",
@@ -506,7 +505,7 @@
         $("selected-month-detail").innerHTML = monthDetail(key, months.get(key), measured.unit);
       });
     });
-    return `<p class="chart-caption">Select a month to see its return, change in equity and coverage.</p>${detail}<div class="heat-wrap" role="region" aria-label="Monthly returns by year" tabindex="0"><table class="heat" data-monthly-returns aria-label="Monthly and yearly returns in percent"><thead><tr><th scope="col">Year</th>${monthNames.map(m => `<th scope="col">${m}</th>`).join("")}<th scope="col">Year return</th></tr></thead><tbody>${rows.join("")}</tbody><tfoot><tr><th scope="row">Average</th>${footer.join("")}</tr></tfoot></table></div><p class="heat-averages-note">Averages use complete months or years across the full history, including 0% returns.</p><div class="heat-scale"><span class="coverage-key">${notes}</span><span>Loss</span><i style="background:var(--loss)"></i><i style="background:var(--faint)"></i><i style="background:var(--gain)"></i><span>Gain</span></div>`;
+    return `${detail}<div class="heat-wrap" role="region" aria-label="Monthly returns by year" tabindex="0"><table class="heat" data-monthly-returns aria-label="Monthly and yearly returns in percent"><caption>One row per calendar year. Select a monthly return (%) to inspect its change in equity and coverage.</caption><thead><tr><th scope="col">Year</th>${monthNames.map(m => `<th scope="col">${m}</th>`).join("")}<th scope="col">Year return</th></tr></thead><tbody>${rows.join("")}</tbody><tfoot><tr><th scope="row">Average</th>${footer.join("")}</tr></tfoot></table></div><p class="heat-averages-note">Averages use complete months or years across the full history, including 0% returns.</p><div class="heat-scale"><span class="coverage-key">${notes}</span><span>Loss</span><i style="background:var(--loss)"></i><i style="background:var(--faint)"></i><i style="background:var(--gain)"></i><span>Gain</span></div>`;
   }
   function profile(a, s) {
     const m = a.summary,
@@ -602,6 +601,27 @@
     );
     return chart(id);
   }
+  function marginCharts(margin, series) {
+    const records = margin.history.slice().sort((a,b) => a.time - b.time);
+    const times = records.map(r => r.time);
+    const curve = (key, label, color) => ({times, values:records.map(r => r[key]), label, color});
+    const common = {height:190, zero:true, gapLimit:gapLimit(series)};
+    const collateral = curve("margin", "Required margin", "var(--gold)");
+    const equity = curve("equity", "Account equity", "var(--brand)");
+    const fraction = curve("ratio", "Share of account equity", "var(--gold)");
+    const amount = new Intl.NumberFormat("en-US", {style:"currency", currency:margin.unit,
+      maximumFractionDigits:2});
+    const compact = new Intl.NumberFormat("en-US", {notation:"compact", maximumFractionDigits:2});
+    linePlot("overview-margin-percent", [fraction], {...common, title:"Margin utilization (%)",
+      format:v => pct(v,1), detailFormat:v => pct(v,2)});
+    linePlot("overview-margin-usd", [collateral,equity], {...common,
+      title:"Margin and account equity (" + margin.unit + ")", format:v => compact.format(v), detailFormat:v => amount.format(v)});
+    const plots = '<div class="grid-two"><div>' + legend([[fraction.label,fraction.color]]) + chart("overview-margin-percent") +
+      '</div><div>' + legend([[collateral.label,collateral.color],[equity.label,equity.color]]) + chart("overview-margin-usd") + '</div></div>';
+    return panel("Margin through time", margin.basis + " · " + margin.sampling + " · " + margin.unit,
+      plots, linkView(series.kind === "portfolio" && series.activity ? "activity" : "explorer","Inspect margin"), "standalone");
+  }
+
   function overview(s, a) {
     const range = bounds(s);
     const [total, ...riskAndGrowth] = performanceMetrics(a);
@@ -612,9 +632,10 @@
         from:date(a.meta.baselineTime), to:date(a.times.at(-1))},
     });
     return (
-      `<div class="grid-hero overview-hero"><div class="overview-total">${total}</div>${equityPanel(s, a)}<section class="overview-metrics" aria-label="Growth and risk">${riskAndGrowth.join("")}</section></div>` +
+      `<div class="grid-hero overview-hero"><div class="overview-total">${total}<button type="button" class="small-button" data-annual-jump>View all years ${icons("arrow")}</button></div>${equityPanel(s, a)}<section class="overview-metrics" aria-label="Growth and risk">${riskAndGrowth.join("")}</section></div>` +
+      window.OverviewStats.render(s, a, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}) +
       allocation +
-      `<div class="grid-two">${annualPanel(a, true)}${drawdowns(s, a, "dd-preview", false)}</div>` +
+      drawdowns(s, a, "dd-preview", false) +
       panel("Monthly returns", "Up to four recent years.", heatmap(s, a, true), linkView("calendar", "All months"), "standalone calendar-preview") +
       profile(a, s)
     );
@@ -665,6 +686,7 @@
         Number.isFinite(e.recovery) ? date(e.recovery) : "Open",
         signedCell(e.depth), count(e.days),
       ]),
+      "One decline per row, deepest first. Depth is the loss from the peak (%). Days run to recovery or the last selected mark.",
     );
     let history = episodes.length ? episodeTable(0) : empty(
       "No drawdown episodes", "Selected marks show no decline from a previous high.",
@@ -712,12 +734,13 @@
         "Return distribution",
         `${periodUnit(s)} close-to-close returns.`,
         distribution(a.bins, "risk-distribution", (v) => pct(v, 1), true, {
+          tableHeaders: ["Close-to-close return (%)", "Observations"],
           countScale: "auto", observations: datedValues(a.returns.times, a.returns.values, v => pct(v, 4), "Return", "dd-full"),
         }),
       )}</div>` +
       panel(
         "Drawdown episodes",
-        "Largest losses appear first. Days count from the peak until recovery. Open means equity had not recovered by the last selected mark.",
+        "Open means equity had not recovered by the last selected mark.",
         history,
         "",
         "standalone",
@@ -745,7 +768,7 @@
     });
     const coverage = panel(
       "Profitable rolling windows",
-      "Each eligible close supplies one overlapping historical window. Flat windows count in the denominator. Coverage requires continuous sampled returns. Monthly windows need matching observation days or two month-end closes.",
+      "Windows can overlap. Flat returns count as eligible. Monthly windows require continuous returns and matching observation days or two month-end closes.",
       table(
         [
           "Window",
@@ -755,6 +778,7 @@
           "Coverage note",
         ],
         rows,
+        "Compare trailing periods by the share of eligible closes with a positive return in the selected dates.",
       ),
       "",
       "standalone",
@@ -815,18 +839,10 @@
   function calendarView(s, a) {
     const amounts = D.monthlyAmounts(s, a);
     const amountNote = "Each cell shows return (%) above change in equity (" + amounts.unit + ").";
-    const rows = [...a.years]
-      .reverse()
-      .map((y) => [
-        String(y.year),
-        y.coverage === "gap" ? "Missing observations" : y.complete ? "Full year" : "Partial",
-        signedCell(y.return),
-        signedCell(y.maxDrawdown),
-        decimal(y.sharpe),
-      ]);
     return (
       kpis(s, a) +
-      `<div class="grid-hero">${annualPanel(a)}${panel(
+      annualPanel(s, a) +
+      panel(
         "Full-year averages",
         "Arithmetic averages across complete calendar years.",
         statList([
@@ -835,23 +851,14 @@
           ["Complete years", count(a.years.filter((y) => y.complete).length)],
           ["Full-period CAGR", growthPct(a.summary.cagr)],
         ]),
-      )}</div>` +
+        "", "standalone annual-averages",
+      ) +
       panel(
         "Monthly return heatmap",
         amountNote + " Year return uses the opening and closing equity within the selected dates. A dash means no measured return.",
         heatmap(s, a, false, amounts),
         "",
-        "standalone",
-      ) +
-      panel(
-        "Year-by-year performance",
-        "Each row resets the drawdown high to that year’s opening equity.",
-        table(
-          ["Year", "Coverage", "Return", "Max drawdown", "Sharpe ratio"],
-          rows,
-        ),
-        "",
-        "standalone",
+        "standalone calendar-heatmap",
       )
     );
   }
@@ -949,7 +956,8 @@
       "Gross profit and gross loss sum the recorded winning and losing net trade outcomes in each column." +
         sideNote,
       r.breakdown
-        ? table(["Measure", ...columnKeys.map(niceKey)], tradeRows)
+        ? table(["Measure", ...columnKeys.map(niceKey)], tradeRows,
+          `Compare outcomes for dated closes in the selected period. Profit and loss use ${unit}. A dash means the measure is unavailable.`)
         : empty("Trade ledger unavailable", why),
       "",
       "standalone",
@@ -959,6 +967,8 @@
       "Realized profit or loss per closed trade.",
       r.bins.length
         ? distribution(r.bins, "trade-hist", (v) => decimal(v, 0), true, {
+            tableHeaders: [`Net P&L (${unit})`, "Closed trades"],
+            tableCaption: "Each row counts selected trades in a profit or loss range. Select a range to see the closes.",
             countScale: "auto", observations: binObservations(r.outcomes.length, i => r.outcomes[i].pnl,
               ["Closed (UTC)", "Side", "Net P&L"], i => {
                 const t = r.outcomes[i];
@@ -994,6 +1004,8 @@
       });
       barPlot("trade-chronology", bars, {
         title: "Net trade P&L in closing order",
+        tableHeaders: ["Trade", `Closed (UTC) · Side · Net P&L (${unit})`],
+        tableCaption: "Recent selected trades in closing order.",
         format: (v) => decimal(v, 0),
         height: 190,
       });
@@ -1026,7 +1038,8 @@
             (t) => t.holdingHours >= b.min && t.holdingHours < b.max,
           ).length,
         })),
-        { title: "Holding time distribution", height: 160, format: count,
+        { title: "Holding time distribution", tableHeaders: ["Time held", "Closed trades"],
+          tableCaption: "Each row counts selected trades with a recorded holding time. Select a duration to see the closes.", height: 160, format: count,
           observations: binObservations(closed.length, i => closed[i].holdingHours,
             ["Closed (UTC)", "Holding hours", "Net P&L"], i => {
               const t = closed[i];
@@ -1256,7 +1269,7 @@
       })
       .join("");
     return `<div class="table-wrap corr-scroll" role="region" aria-label="Scrollable correlation matrix" tabindex="0">
-      <table class="corr-grid" aria-label="Strategy return correlations"><thead><tr><th scope="col">Strategy</th>${header}</tr></thead><tbody>${grid}</tbody></table></div>`;
+      <table class="corr-grid" aria-label="Strategy return correlations"><caption>Read across a strategy to compare its returns with each peer. N counts matching return intervals.</caption><thead><tr><th scope="col">Strategy</th>${header}</tr></thead><tbody>${grid}</tbody></table></div>`;
   }
 
   function focusedCorrelations(matrix, focus) {
@@ -1272,8 +1285,8 @@
       })
       .join("");
     const title = "Comparisons for " + names[focus];
-    return `<h3 class="subheading corr-detail-title" aria-live="polite">${escape(title)}</h3>
-      <div class="table-wrap" role="region" aria-label="Scrollable focused comparisons" tabindex="0"><table class="corr-detail" aria-label="${escape(title)}"><thead><tr><th scope="col">Peer</th><th scope="col">Correlation</th><th scope="col">Shared intervals</th><th scope="col">Matched dates and limits</th></tr></thead><tbody>${peers}</tbody></table></div>`;
+    return `
+      <div class="table-wrap" role="region" aria-label="Scrollable focused comparisons" tabindex="0"><table class="corr-detail" aria-label="${escape(title)}"><caption class="corr-detail-title" aria-live="polite">${escape(title)} · One row per peer with its matched dates and coverage.</caption><thead><tr><th scope="col">Peer</th><th scope="col">Correlation</th><th scope="col">Shared intervals</th><th scope="col">Matched dates and limits</th></tr></thead><tbody>${peers}</tbody></table></div>`;
   }
 
   function highlightCorrelation(grid, index, active) {
@@ -1426,7 +1439,7 @@
       ]);
       root.innerHTML = `<div class="corr-controls">${groupField}<div><label for="correlation-focus">Focus strategy</label>
         <select class="input-select" id="correlation-focus" aria-controls="correlation-tables">${focusOptions}</select></div></div>
-        ${note}${picker}${scale}<p class="explain">N counts intervals with matching opening and closing marks. Both strategies must use the same currency, frequency and periods per year.</p>
+        ${note}${picker}${scale}<p class="explain">Pairs need matching opening and closing marks, currency, frequency and periods per year.</p>
         ${chosen.length > defaultSize ? '<p class="explain">Scroll across and down to explore the full matrix.</p>' : ""}
         <div id="correlation-tables">${correlationGrid(matrix, focus)}<div id="correlation-peers">${focusedCorrelations(matrix, focus)}</div></div>`;
       if (focus > 0 && chosen.length > defaultSize)
@@ -1528,7 +1541,8 @@
     else if (paper && rows.length) {
       description += ` Risk shares divide each member’s covariance with portfolio returns by portfolio variance over ${count(result.riskIntervals)} matched intervals.`;
     }
-    const body = rows.length ? table(["Strategy", "Return contribution", "Risk share"], rows)
+    const body = rows.length ? table(["Strategy", "Return contribution", "Risk share"], rows,
+      "Each row shows one member’s contribution to portfolio return (percentage points) and share of variance (%) over the selected dates.")
       : empty("Attribution unavailable", result.reason || "Supply reconciled portfolio contribution evidence.");
     return `<div class="grid-two">${panel("Construction weights", s.evidence?.holdingsBasis || "Source weight snapshot for the full report.", weightComposition(s))}${panel("Portfolio attribution", description, body)}</div>`;
   }
@@ -1610,7 +1624,7 @@
         legend(lines.map((l) => [l.label, l.color])) + chart("peer-chart");
       snapshot = panel(
         "Common-window performance",
-        `${date(pair[0].times[0])} – ${date(pair[0].times.at(-1))}. Both series start at index 100. An ending value of 110 means a 10% gain over these shared dates.`,
+        `${date(pair[0].times[0])} – ${date(pair[0].times.at(-1))}. Both series use these shared opening and closing marks.`,
         table(
           ["Series", "CAGR", "Max drawdown", "Sharpe ratio", "Total return"],
           analyses.map((a, i) => [
@@ -1620,6 +1634,7 @@
             decimal(a.summary.sharpe),
             signedCell(a.summary.totalReturn),
           ]),
+          "Compare each series over the common interval. Returns and drawdowns use percent. Sharpe is a ratio.",
         ),
         "",
         "standalone",
@@ -1721,7 +1736,7 @@
       .join("")}</select></label></div>`;
     return panel(
       "Strategy scorecard",
-      `All report strategies. Selected closes run from ${date(range.start)} through ${date(range.end)} UTC. Each row shows its actual opening and closing marks. Select a name to open its charts.`,
+      `All report strategies. Selected closes run from ${date(range.start)} through ${date(range.end)} UTC. Select a name to open its charts.`,
       controls + '<button type="button" class="small-button" id="score-export">Export strategy scorecard</button>' +
         '<div id="score-rows"></div><div class="score-nav"><span id="score-count"></span><div><button type="button" class="small-button" id="score-prev">Previous</button><button type="button" class="small-button" id="score-next">Next</button></div></div>',
       "",
@@ -1796,6 +1811,7 @@
             "Sharpe ratio",
           ],
           rows,
+          "Compare strategies over their recorded intervals. Returns and drawdowns use percent. Sharpe is a ratio.",
         )
       : empty(
           "No matching strategies",
@@ -2061,6 +2077,7 @@
           : "No recorded values in this range." },
     );
     const histogram = distribution(bins, "explorer-distribution-" + metric.id, tick, false, {
+      tableHeaders: [`${name} (${unit})`, "Observations"],
       observations: datedValues(times, values, fmt, name, timeline),
       countScale: "auto", height: 135, title: `${name} distribution (${unit})`, empty: "No recorded values to count.",
     });
@@ -2129,6 +2146,49 @@
   function closingScenario(row) {
     return row.overnightScenarioUsd ?? (row.marginBasis === "schedule_scenario" ? row.marginUsd : null);
   }
+  function observationTime(t) {
+    return new Date(t).toISOString().replace("T", " ").replace(/(?:\.000)?Z$/, " UTC");
+  }
+  function sessionSamples(row, zone) {
+    const samples = row.intradayMargin || [];
+    if (!samples.length)
+      return '<p class="chart-caption">No timestamped intraday amounts for this session. The intraday high and change are unknown.</p>';
+    const groups = new Map();
+    let missing = 0;
+    for (const sample of samples) {
+      if (!Number.isFinite(sample.marginUsd)) { missing++; continue; }
+      let group = groups.get(sample.marginBasis);
+      if (!group) {
+        group = {first: sample, high: sample, last: sample};
+        groups.set(sample.marginBasis, group);
+      }
+      group.last = sample;
+      if (sample.marginUsd > group.high.marginUsd) group.high = sample;
+    }
+    const summary = [...groups].map(([basis, {first, high, last}]) => {
+      const delta = last.marginUsd - first.marginUsd;
+      const change = first === last ? "Change unavailable from a single amount."
+        : `First to last recorded amount: ${delta < 0 ? "−" : delta > 0 ? "+" : ""}${usd(Math.abs(delta))}.`;
+      return `<p><strong>${escape(intradayKind(basis)[0])}</strong> · Observed high ${usd(high.marginUsd)} at ${observationTime(high.time)}. ${change}</p>`;
+    }).join("");
+    const gap = missing ? `<p>${count(missing)} of ${count(samples.length)} timestamps lack a USD amount.${groups.size ? "" : " The high and change are unknown."}</p>` : "";
+    const cross = samples.some(p => iso(p.time) !== row.date);
+    const session = `Trading session ${row.date}${zone ? " (" + zone + ")" : ""}.`;
+    const note = cross ? " Some UTC dates differ from the trading date." : "";
+    const scenario = groups.has("schedule_scenario") ? " Scenario amounts use hypothetical schedule rates." : "";
+    const headers = ["Observation time (UTC)", "Basis", "Amount (USD)", "Contributors"];
+    const entries = samples.map((p, i) => {
+      const pin = Number.isFinite(p.marginUsd) && p.contributors?.length;
+      const contributors = pin
+        ? `<button type="button" class="small-button" data-pin-sample="${i}" aria-label="Pin contributors at ${observationTime(p.time)}">Pin contributors</button>`
+        : !Array.isArray(p.contributors) ? "Not supplied" : p.contributors.length ? "Amount unavailable" : "None listed";
+      return [`<time datetime="${new Date(p.time).toISOString()}">${observationTime(p.time)}</time>`,
+        p.marginBasis && p.marginBasis !== "unknown" ? escape(intradayKind(p.marginBasis)[0]) : "Not supplied",
+        usd(p.marginUsd), contributors];
+    });
+    return `<div class="session-digest">${summary}${gap}</div><details class="session-samples"><summary>Intraday observations (${count(samples.length)})</summary>` +
+      table(headers, entries, session + " Each row is one recorded instant." + note + scenario) + "</details>";
+  }
   function activityPositions(row) {
     const positions = row.activePositions;
     if (!Array.isArray(positions)) return '<p class="chart-caption">The source supplies no strategy and contract breakdown for this session.</p>';
@@ -2139,15 +2199,20 @@
         p.heldDuring == null ? "—" : p.heldDuring ? "Yes" : "No",
         Number.isFinite(p.closeQty) ? decimal(p.closeQty, Math.abs(p.closeQty) < 1 && p.closeQty ? 5 : 2) : "—",
         Number.isFinite(p.marginUsd) ? usd(p.marginUsd) : "—",
-        Number.isFinite(p.marginUsd) ? marginKind(p.marginBasis)[0] : "—"].map(escape)));
+        Number.isFinite(p.marginUsd) ? marginKind(p.marginBasis)[0] : "—"].map(escape)),
+      `One row per reported strategy position for session ${row.date}. Quantity is signed at the close. A dash means the field was not supplied.`);
   }
   function pointContributors(point) {
-    if (!point?.contributors?.length) return "";
+    if (point?.kind !== "intraday") return "";
+    if (!point.contributors?.length)
+      return `<p class="chart-caption">${Array.isArray(point.contributors) ? "No contributors listed" : "Contributor breakdown unavailable"} at the pinned time.</p>`;
     const records = [...point.contributors].sort((a, b) => b.marginUsd - a.marginUsd);
-    return '<h3 class="activity-detail-title">Contributors at the selected time</h3>' +
-      table(["Strategy", "Contract / instrument", "Quantity at this time", "Attributed USD"],
-        records.map((p) => [byId.get(p.strategyId)?.name || p.strategyId, p.symbol,
-          decimal(p.quantity, 4), usd(p.marginUsd)].map(escape)));
+    const accounts = records.some(p => p.account);
+    return '<h3 class="activity-detail-title" id="pinned-contributors" tabindex="-1">Contributors at the selected time</h3>' +
+      table(["Strategy", "Contract / instrument", ...(accounts ? ["Account"] : []), "Quantity at this time", "Attributed USD"],
+        records.map(p => [byId.get(p.strategyId)?.name || p.strategyId, p.symbol, ...(accounts ? [p.account || "Not supplied"] : []),
+          decimal(p.quantity, 4), usd(p.marginUsd)].map(escape)),
+        `Reported positions at ${observationTime(point.time)}, largest attributed amount first. Quantity is signed.`);
   }
   // Each record uses the trading date assigned by the source, including overnight sessions.
   function sessionRange(s) {
@@ -2303,7 +2368,6 @@
           usd(row.marginBasis === "schedule_scenario" ? null : row.marginUsd)],
         ...(Number.isFinite(closingScenario(row)) ? [["Overnight margin scenario", usd(closingScenario(row))]] : []),
       ]);
-      const samples = row.intradayMargin || [];
       if (point && Number.isFinite(point.time)) {
         const label = (point.kind === "intraday" ? intradayKind : marginKind)(point.marginBasis)[0];
         details += statList([[label + " · " + new Date(point.time).toISOString(),
@@ -2313,11 +2377,7 @@
         (point?.contributors?.length && s.activity.metadata?.intradayContributors
           ? '<p class="chart-caption">' + escape(s.activity.metadata.intradayContributors) + '</p>' : '') +
         '<h3 class="activity-detail-title">Active strategies and contracts</h3>' + activityPositions(row);
-      if (samples.length) {
-        details += '<details class="session-samples"><summary>Intraday observations (' + count(samples.length) + ')</summary>' +
-          table(["Timestamp (UTC)", "Basis", "USD"],
-            samples.map((sample) => [new Date(sample.time).toISOString(), intradayKind(sample.marginBasis)[0], usd(sample.marginUsd)].map(escape))) + '</details>';
-      }
+      details += sessionSamples(row, s.activity.timeZone);
       const gaps = [...new Set(Object.values(row.gaps || {}))];
       if (gaps.length)
         details +=
@@ -2362,6 +2422,7 @@
               "USD requirement",
             ],
             calculations,
+            `Closing requirement for session ${row.date}. Each row shows a reported component or account subtotal in USD.`,
           ) +
           "</details>";
       }
@@ -2397,6 +2458,17 @@
         if (byDate.has(day)) cursor.showAt(byDate.get(day));
         else cursor.hide();
       }
+      $("activity-reading").onclick = event => {
+        const button = event.target.closest("button[data-pin-sample]");
+        if (!button) return;
+        const i = byDate.get(selectedDate);
+        const sample = rows[i]?.intradayMargin?.[Number(button.dataset.pinSample)];
+        if (!sample?.contributors?.length || !Number.isFinite(sample.marginUsd)) return;
+        cursor.inspectMargin(i, "intraday", sample.time, sample.marginBasis);
+        const details = $("activity-reading").querySelector(".session-samples");
+        if (details) details.open = true;
+        $("pinned-contributors")?.focus();
+      };
       $("activity-day").onchange = (e) => pick(e.target.value);
       const seek = (direction) => {
         let i = byDate.get(selectedDate);
@@ -3029,6 +3101,15 @@
       const heading = $("metric-group-" + b.dataset.metricGroup);
       heading.focus({preventScroll:true});
       heading.scrollIntoView({block:"start"});
+      return;
+    }
+    if (b.hasAttribute("data-annual-jump") || b.matches('.calendar-preview [data-jump="calendar"]')) {
+      const target = b.hasAttribute("data-annual-jump") ? ".annual-performance h2" : ".calendar-heatmap h2";
+      navigate("calendar", false);
+      const heading = document.querySelector(target);
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:"start", behavior:"instant"});
       return;
     }
     if (b.dataset.view || b.dataset.jump) {

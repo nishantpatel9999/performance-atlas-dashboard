@@ -101,6 +101,33 @@ render_bundle(bundle, "results/portfolio.html")
 
 Custom shell producers using the pinned package must replace the template’s `<!--REPORT_BUILD-->` slot with the trusted HTML returned by `provenance.render_stamp(provenance.make_stamp(revision, revision_utc, built_utc=built_utc))`. Use the resolved commit and its UTC committer timestamp. Omit the optional `built_utc` argument to use the build clock. Keep this stamp when assembling the final HTML.
 
+## Overview measures
+
+Portfolio and strategy Overview cards use the selected series and date range. Expand a card for its definition, observation counts, source limits and related report view.
+
+- **Peak margin utilization** divides each observed requirement by positive account equity at the same timestamp. The highest matched ratio determines the peak. Its date, margin, equity, currency, sampling and basis appear together. The activity fallback uses USD account marks and gives broker requirements priority over estimates and later-schedule scenarios. A daily UTC account can match a date-only activity close to the final equity mark of the same session. Intraday requirements need an exact equity timestamp.
+- **Average closed trades per month** divides the exits in complete calendar months by the number of those months. Count covered zero-exit months. Exclude partial or gapped months and series with only annual sampling. The calendar uses the supplied session dates or its documented frequency convention.
+- **Average sampled drawdown** averages signed percentage declines from the running high across selected equity marks. Include zero at a high. The previous opening mark sets the initial high in a filtered range. Irregularly spaced marks each carry equal weight.
+- **Average annual growth** is the arithmetic mean of complete calendar-year returns. Include zeros and exclude partial or gapped years. The separate CAGR measures compound growth over elapsed time.
+- **Closed-trade win rate** divides positive net outcomes by all dated exits, including flat trades.
+- **Trade expectancy (%)** averages per-trade net return fractions. Each selected close needs its own return and all trades carry equal weight. An empty ledger has undefined win rate and expectancy.
+
+Trade statistics require a complete dated ledger. Set `evidence.tradeCoverage` to `complete` or supply a matching full-history count in `tradeSummary.closedTrades`. Supply `trades: []` for a verified empty ledger. Mark partial exports as `partial`. Partial declarations and conflicting counts take precedence. The cards show observed coverage when they cannot compute the full result.
+
+### Trade return inputs
+
+Inline trades and `tradesCsv` accept either `netReturnFraction` (0.02 means 2% after all costs) or `capitalBase` (finite and positive). Use the same trade, execution size and net P&L unit for the numerator and denominator. Supply `series.tradeReturnBasis` to document the positive capital base and its source. Leave missing fields absent or CSV cells blank. For example, net P&L of 12 on documented entry capital of 600 gives a return of 0.02. Preserve the native trade P&L field. A portfolio requires its own matched trades and capital records.
+
+### Matched margin inputs
+
+For either series kind, declare `marginUtilization` to select the margin and equity histories explicitly. Set `basis` to `broker_requirement`, `required_equity`, `schedule_estimate` or `schedule_scenario`. Both diagnostic names refer to entries in the series' `diagnostics` array. Supply amounts in the same three-letter currency unit and document the account scope, basis and schedule date in the descriptions. Omit `equityDiagnostic` only when the series itself records that account equity in the same currency. For an INDEX curve, supply a separate cash account equity diagnostic. Existing diagnostics keep their native values and units.
+
+```json
+{"marginUtilization":{"marginDiagnostic":"Gross required margin","equityDiagnostic":"Marked account equity","basis":"schedule_scenario","sampling":"Intraday observed marks"}}
+```
+
+A producer can retain both amounts at each UTC day's true peak ratio if it documents that sampling and supplies the original timestamp. This preserves peaks for whole-day filters. A ratio to fixed opening capital describes a different measurement. Missing margin, nonpositive equity and timestamp mismatches reduce coverage. The drill-down counts these exceptions among the supplied observations.
+
 ## Add evidence and measurements
 
 | Input | Use |
@@ -243,3 +270,24 @@ tailscale serve status
 ```
 
 Open the HTTPS URL printed by Serve, check the selected portfolio and compare the downloaded HTML with the built file. Retain the offline HTML and include the verified private address in the handoff. Use the final HTML endpoint for the hosted calendar check if a reader link redirects there. [Tailscale Serve documentation](https://tailscale.com/docs/reference/tailscale-cli/serve)
+
+### Show the target and the assigned strategy budgets
+
+For an equal-target portfolio, supply a dated construction record under
+`series.evidence.equalTarget`. Include every member, even one assigned zero
+contracts. The Overview compares each assigned share with the equal target.
+For example, two strategies each have a $100 target. Capital steps of $40
+and $30 allow two and three whole contracts. Their assigned budgets are $80
+and $90. Their shares of the $170 assigned are 47.06% and 52.94%. Cash
+deposits and margin used come from the separate account and position ledgers.
+
+```json
+{"asOf":"2024-01-02","mode":"whole_contract","currency":"USD","targetPerMember":100,
+ "policy":"Round each strategy down to the nearest whole contract.",
+ "members":[{"id":"alpha","quantity":2,"budget":80},{"id":"beta","quantity":3,"budget":90}]}
+```
+
+Use the date when the sizing inputs and selection were available. Use
+`fractional_benchmark` for a research comparison that permits fractional
+contracts. Supply `reservePolicy` when the source specifies how much cash the
+account keeps for simultaneous margin requirements and losses.

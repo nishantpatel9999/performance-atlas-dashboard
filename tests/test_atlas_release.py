@@ -101,6 +101,27 @@ class ReleaseTests(unittest.TestCase):
             status = release.main(list(args))
         return status, out.getvalue(), err.getvalue()
 
+    def test_equal_target_uses_verified_modules_and_blocks_a_changed_receipt(self):
+        root = Path(__file__).resolve().parents[1]
+        sha = self.git.heads[0]
+        children = self.git.responses[f"{release.API}/git/trees/{'5' * 40}"]["tree"]
+        for name in ("capital.py", "equal_target.py"):
+            children.append(self.git.file(sha, "lab", name, (root / "lab" / name).read_bytes()))
+        src = root / "examples/performance/equal-target.json"
+        receipt = {"mode": "whole_contract", "currency": "USD", "asOf": "2021-01-05",
+                   "targetPerMember": 6, "policy": "Fixed synthetic orders",
+                   "members": [{"id": "a", "quantity": 2, "budget": 6},
+                               {"id": "b", "quantity": 1, "budget": 4}]}
+        with caller_project():
+            Path("input.json").write_bytes(src.read_bytes())
+            for status in (0, 2):
+                Path("receipt.json").write_text(json.dumps(receipt))
+                actual, _, error = self.invoke("--revision", sha, "equal-target", "input.json",
+                                               "--check-evidence", "receipt.json")
+                self.assertEqual(actual, status, error)
+                receipt["members"][0]["budget"] += 1
+        self.assertFalse(any("input.json" in url or "receipt.json" in url for url in self.git.urls))
+
     def test_resolve_queries_again_and_uses_the_utc_committer_date(self):
         for sha, date in zip(self.git.heads, ["2025.12.31", "2026.01.01"]):
             status, output, error = self.invoke("resolve")

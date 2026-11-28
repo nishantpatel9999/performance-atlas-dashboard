@@ -45,6 +45,21 @@ class AllocationInputs(unittest.TestCase):
                                     "times": self.row["times"], "values": [20, 30]}]
         self.assertNotIn("allocation", self.build())
 
+    def test_equal_target_snapshot_units(self):
+        plan = dict(asOf="2024-01-04", mode="whole_contract", currency="USD",
+                    targetPerMember=100, policy="Floor to whole contracts.",
+                    members=[dict(id="a", quantity=2, budget=80)])
+        self.row["evidence"] = {"equalTarget": plan}
+        self.assertEqual(self.build()["evidence"]["equalTarget"], plan)
+        plan["members"][0]["quantity"] = 0.25
+        with self.assertRaisesRegex(ValueError, "quantity"):
+            self.build()
+        plan["mode"] = "fractional_benchmark"
+        self.assertEqual(self.build()["evidence"]["equalTarget"], plan)
+        plan["members"].append(plan["members"][0])
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            self.build()
+
     def test_requires_explicit_csv(self):
         (self.base / "weights-and-contracts.csv").write_text("unrelated header")
         self.assertNotIn("allocation", self.build())

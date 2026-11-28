@@ -177,6 +177,65 @@ class CalendarMarginTests(unittest.TestCase):
         self.assertEqual(self.heat.locator('button[aria-pressed="true"]').count(), 1)
         self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 375)
 
+    def test_overview_jump_opens_one_responsive_annual_history(self):
+        self.assertEqual(self.page.locator("#annual-preview, #annual-chart").count(), 0)
+        jump = self.page.get_by_role("button", name="View all years", exact=True)
+        jump.press("Enter")
+        self.assertEqual(self.page.locator(":focus").inner_text(), "Year-by-year performance")
+        self.assertEqual(self.page.get_by_role("heading", name="Annual returns", exact=True).count(), 0)
+        chart = self.page.locator("#annual-chart")
+        self.assertEqual(chart.count(), 1)
+        summaries = chart.locator("summary")
+        expected = [
+            ("2024", "+50.00%", "Partial year"), ("2023", "-1.00%", "Full year"),
+            ("2022", "+120.00%", "Missing observations"), ("2021", "+20.00%", "Full year"),
+            ("2020", "0.00%", "Full year"), ("2019", "0.00%", "Full year"),
+            ("2018", "Unavailable", "No measured return"),
+        ]
+        for width in (320, 768, 1440):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": 850})
+                self.assertEqual(summaries.count(), len(expected))
+                for summary, (year, value, coverage) in zip(summaries.all(), expected):
+                    for label in (year, value, coverage):
+                        item = summary.get_by_text(label, exact=True)
+                        self.assertTrue(item.is_visible())
+                        self.assertTrue(item.evaluate("""el => {
+                            const box = el.getBoundingClientRect();
+                            return box.left >= 0 && box.right <= innerWidth &&
+                                el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+                        }"""))
+                self.assertLessEqual(chart.evaluate("el => el.scrollWidth - el.clientWidth"), 1)
+        year = summaries.filter(has_text="2023")
+        year.press("Space")
+        details = chart.locator("details[open]")
+        self.assertIn("Maximum drawdown", details.inner_text())
+        self.assertIn("Sharpe ratio", details.inner_text())
+        self.assertIn("-10.00%", details.get_by_role("row", name="Feb 2023 -10.00% Full month").inner_text())
+
+    def test_long_history_keeps_data_gaps_and_small_returns_visible_on_a_phone(self):
+        years = [year for year in range(2000, 2025) if year != 2007]
+        series = {"id": "long", "name": "Long history", "kind": "portfolio", "currency": "USD",
+                  "frequency": "monthly", "periodsPerYear": 12,
+                  "times": [timestamp(date(year, 6, day)) for year in years for day in (1, 30)],
+                  "equity": [value for year in years for value in (100, 100.003125)]}
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "annual.html"
+            render_bundle({"version": 1, "title": "Long history", "series": [series]}, report)
+            self.page.set_viewport_size({"width": 320, "height": 740})
+            self.page.goto(report.as_uri())
+            self.page.get_by_role("button", name="View all years", exact=True).click()
+            chart = self.page.locator("#annual-chart")
+            self.assertEqual(chart.locator(".year-label strong").all_inner_texts(),
+                             [str(year) for year in range(2024, 1999, -1)])
+            self.assertTrue(chart.get_by_label("2007, Unavailable, No measured return", exact=True).is_visible())
+            first = chart.locator("summary").last
+            self.assertIn("+0.003%", first.inner_text())
+            first.press("Enter")
+            details = chart.locator("details[open]")
+            precise = details.get_by_text("Unrounded return", exact=True).locator("+ dd").inner_text()
+            self.assertAlmostEqual(float(precise.removesuffix("%")), .003125, places=12)
+
     def test_full_history_and_overview_cutoff(self):
         for view in ("overview", "calendar"):
             with self.subTest(view=view):
@@ -202,11 +261,10 @@ class CalendarMarginTests(unittest.TestCase):
                 self.assert_structure([2023])
                 self.assert_year(2023, -.1, "partial", -29.04 if view == "calendar" else None)
                 if view == "calendar":
-                    panel = self.page.locator("section.panel").filter(
-                        has=self.page.get_by_role("heading", name="Year-by-year performance", exact=True))
-                    row = panel.locator("tbody tr").filter(has_text="2023")
-                    label = row.locator("td").nth(2).inner_text().replace("−", "-")
-                    self.assertEqual(float(label.removesuffix("%")), -10.)
+                    year = self.page.locator("#annual-chart summary")
+                    self.assertEqual(year.count(), 1)
+                    for label in ("2023", "-10.00%", "Partial year"):
+                        self.assertTrue(year.get_by_text(label, exact=True).is_visible())
                 self.assert_account_averages()
 
     def test_index_portfolio_and_empty_averages_on_a_small_screen(self):

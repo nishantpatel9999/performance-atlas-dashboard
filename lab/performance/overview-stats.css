@@ -1,0 +1,26 @@
+.overview-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+  gap: .65rem;
+  padding: 0 1rem 1rem;
+}
+.overview-stat {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+.overview-stat summary { position: relative; padding: .85rem 1.7rem .85rem .85rem; cursor: pointer; list-style: none; }
+.overview-stat summary::-webkit-details-marker { display: none; }
+.overview-stat summary::after { position: absolute; top: .85rem; right: .7rem; content: "+"; color: var(--action); }
+.overview-stat[open] summary::after { content: "−"; }
+.overview-stat summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.overview-stat summary span, .overview-stat summary strong, .overview-stat summary small { display: block; }
+.overview-stat summary strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; margin: .25rem 0; }
+.overview-stat summary small, .overview-stat-body p { color: var(--muted); }
+.overview-stat-body { padding: 0 .85rem .85rem; }
+.overview-stat-body p { margin: 0 0 .6rem; }
+.overview-stat-body .metric-list > div { flex-wrap: wrap; gap: .25rem .65rem; }
+.overview-stat-body dd { min-width: 0; }

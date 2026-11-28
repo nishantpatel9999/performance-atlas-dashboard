@@ -82,6 +82,44 @@
       p.allocation?.snapshots?.some(s => s.date <= to && s.members?.some(m => m.strategyId === series.id)) ||
       p.allocation?.observations?.some(r => r.date <= to && own(r.byStrategy,series.id))));
   }
+  function constructionPanel(plan, all, to, lastHistoryDay, panel) {
+    if (!plan || !Array.isArray(plan.members) || !plan.members.length) return "";
+    const heading = "How this portfolio was sized";
+    if (plan.asOf > to && to !== lastHistoryDay) {
+      return panel(heading, "", '<p class="alloc-note">The sizing record was prepared after the selected end date.</p>');
+    }
+    const names = new Map(all.map(s => [s.id,s.name]));
+    const n = plan.members.length;
+    const target = 100 / n;
+    const assigned = plan.members.reduce((sum, m) => sum + m.budget, 0);
+    const pct = x => x.toLocaleString("en-US", {maximumFractionDigits:2});
+    const cash = x => money(x, plan.currency);
+    const whole = plan.mode === "whole_contract";
+    const members = plan.members.map(m => ({
+      ...m, name:names.get(m.id) || m.id, weight:assigned ? 100 * (m.budget / assigned) : null
+    })).sort((a,b) => Math.abs(b.weight - target) - Math.abs(a.weight - target) || a.name.localeCompare(b.name));
+    const first = members[0];
+    const spread = assigned ? pct(Math.abs(first.weight - target)) + " percentage points" : "Unavailable";
+    const facts = '<dl class="alloc-tiles">' +
+      tile("Target per strategy", cash(plan.targetPerMember), pct(target) + "% of the total target across " + n + " strategies") +
+      tile("Combined sizing budget", cash(assigned), "Sum of the assigned strategy budgets") +
+      tile("Largest gap from target share", spread, assigned ? first.name : "No budget was assigned") + '</dl>';
+    const rows = members.map(m => '<tr><th scope="row">' + html(m.name) + '</th><td>' + fmt(m.quantity) +
+      '</td><td>' + cash(m.budget) + '</td><td>' + (m.weight === null ? "—" : pct(m.weight) + "%") +
+      '</td><td>' + (m.weight === null ? "—" : (m.weight > target ? "+" : "") + pct(m.weight - target) + " pp") + '</td></tr>').join("");
+    const quantity = whole ? "Planned contracts" : "Contract equivalents";
+    const detail = '<details class="alloc-more"><summary>Compare all ' + n + ' strategy budgets</summary>' +
+      '<div class="table-wrap alloc-ledger" tabindex="0" role="region" aria-label="Target and assigned strategy budgets"><table>' +
+      '<caption>Each row shows one strategy in the sizing plan on ' + html(plan.asOf) +
+      '. Assigned share divides its budget by the combined budget. The gap is the difference from the equal target, in percentage points (pp).</caption>' +
+      '<thead><tr><th scope="col">Strategy</th><th scope="col">' + quantity + '</th><th scope="col">Assigned budget (' + html(plan.currency) +
+      ')</th><th scope="col">Assigned share</th><th scope="col">Gap from equal share</th></tr></thead><tbody>' + rows + '</tbody></table></div></details>';
+    const timing = plan.asOf > to ? '<p class="alloc-note">This retrospective sizing plan was recorded after the performance history ended. It describes the model used to replay that history.</p>' : "";
+    const explanation = timing + '<p class="alloc-note">' + html(plan.policy) + '</p>' +
+      (plan.reservePolicy ? '<p class="alloc-note">' + html(plan.reservePolicy) + '</p>' : "");
+    return panel(heading, (whole ? "Whole contracts" : "Fractional research benchmark") + " · Sizing record " + plan.asOf,
+      facts + explanation + detail, "", "alloc-panel");
+  }
   function render({all, series, preferred, from, to, panel, jump, marks}) {
     if (series.kind === "benchmark") return "";
     const options = candidates(all, series, to);
@@ -93,6 +131,9 @@
     const collateral = portfolio ? '<button type="button" class="small-button" data-allocation-activity="' +
       html(portfolio.id) + '">Activity and margin →</button>' : "";
     const charts = '<button type="button" class="small-button" data-allocation-charts>Equity curve ↑</button>';
+    const lastTime = series.times?.at(-1);
+    const lastDay = known(lastTime) ? new Date(lastTime).toISOString().slice(0,10) : null;
+    const construction = strategy ? "" : constructionPanel(series.evidence?.equalTarget, all, to, lastDay, panel);
     const data = portfolio?.allocation;
     if (!data || data.version !== 1) {
       const equity = marks ? '<dl class="equity-marks">' +
@@ -100,7 +141,7 @@
         tile("Closing equity", money(marks.closing,series.currency), marks.to) + '</dl>' : "";
       return panel("Capital and contracts", series.name + (series.currency ? " · " + series.currency : ""),
         equity + '<p class="alloc-note">The source supplied no dated allocation ledger for this selection. See Evidence and methods for the sizing records.</p>',
-        select + charts + (collateral || jump("evidence","View evidence")), "alloc-panel");
+        select + charts + (collateral || jump("evidence","View evidence")), "alloc-panel") + construction;
     }
     const {rows, stat, snapshot, starting, budget, configured} = summarize(data,from,to,strategy ? series.id : null);
     const date = snapshot ? "Snapshot " + snapshot.date : "No dated snapshot";
@@ -135,10 +176,10 @@
       return '<tr><th scope="row">' + label + '</th><td>' + budgetCell(r.budget) + '</td><td>' + fmt(r.configured) +
         '</td><td>' + fmt(r.open) + '</td><td title="' + html(stamp(r.peakPoint)) + '">' + fmt(r.peak) + '</td></tr>';
     };
-    const ledger = records => '<div class="table-wrap alloc-ledger" tabindex="0" role="region" aria-label="Strategy budgets and contracts"><table>' +
-      '<thead><tr><th scope="col">Strategy</th><th scope="col">Sizing budget (' + html(data.currency) + ')</th><th scope="col">Configured contracts</th><th scope="col">Latest open contracts</th><th scope="col">Peak open contracts</th></tr></thead><tbody>' + records.map(row).join("") + '</tbody></table></div>';
+    const ledger = (records, continued = false) => '<div class="table-wrap alloc-ledger" tabindex="0" role="region" aria-label="Strategy budgets and contracts"><table>' +
+      '<caption>' + (continued ? 'Remaining strategies. ' : '') + 'One row per strategy. Budgets and planned contracts use the latest available snapshot. Open and peak quantities use observations from ' + html(from) + ' to ' + html(to) + '.</caption><thead><tr><th scope="col">Strategy</th><th scope="col">Sizing budget (' + html(data.currency) + ')</th><th scope="col">Configured contracts</th><th scope="col">Latest open contracts</th><th scope="col">Peak open contracts</th></tr></thead><tbody>' + records.map(row).join("") + '</tbody></table></div>';
     const breakdown = strategy || !rows.length ? "" : ledger(rows.slice(0,4)) +
-      (rows.length > 4 ? '<details class="alloc-more"><summary>Show ' + fmt(rows.length - 4) + ' more strategies</summary>' + ledger(rows.slice(4)) + '</details>' : "");
+      (rows.length > 4 ? '<details class="alloc-more"><summary>Show ' + fmt(rows.length - 4) + ' more strategies</summary>' + ledger(rows.slice(4), true) + '</details>' : "");
     const basis = {modeled:"Modeled positions", broker:"Broker positions"}[data.observationBasis] || "Reported positions";
     const period = !stat.count
       ? "No position observations were supplied for these dates. Open contract counts are unknown."
@@ -152,7 +193,7 @@
     const details = '<p class="alloc-note">' + html(fundingHelp) + ' A dash means unavailable.</p>' +
       breakdown + coverage;
     return panel("Capital and contracts", portfolio.name + " · " + pool + " · " + data.currency + " · " + date,
-      summary + details, select + charts + collateral, "alloc-panel");
+      summary + details, select + charts + collateral, "alloc-panel") + construction;
   }
   const api = {summarize, render};
   if (typeof module !== "undefined" && module.exports) module.exports = api;

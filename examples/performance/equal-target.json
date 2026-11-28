@@ -1,0 +1,89 @@
+{
+  "currency": "USD",
+  "unit": "cent",
+  "openingPool": 1000,
+  "stepDate": "2020-12-31",
+  "asOf": "2021-01-05",
+  "candidateSizingBudgets": [
+    600,
+    1200,
+    2400
+  ],
+  "admissionPolicy": "strict",
+  "objective": "maximize_peak_utilization",
+  "utilizationCapBps": 3500,
+  "maxDrawdownBps": 1000,
+  "maxWeightDriftBps": 1000,
+  "ledgerSource": "Synthetic settlement increments after fees, slippage and commissions for one configured contract",
+  "marginSource": "Synthetic gross closing schedule",
+  "members": {
+    "a": {
+      "margin": 100,
+      "drawdown": 0,
+      "sigma": 0,
+      "riskAsOf": "2020-12-31",
+      "marginFrom": "2020-12-01",
+      "marginTo": "2021-01-31",
+      "marginSource": "Synthetic December schedule",
+      "riskSource": "Synthetic training ledger",
+      "contractsPerOrder": 1
+    },
+    "b": {
+      "margin": 100,
+      "drawdown": 100,
+      "sigma": 0,
+      "riskAsOf": "2020-12-31",
+      "marginFrom": "2020-12-01",
+      "marginTo": "2021-01-31",
+      "marginSource": "Synthetic December schedule",
+      "riskSource": "Synthetic training ledger",
+      "contractsPerOrder": 1
+    }
+  },
+  "sessionDates": [
+    "2021-01-04",
+    "2021-01-05"
+  ],
+  "sessions": [
+    {
+      "date": "2021-01-04",
+      "members": {
+        "a": {
+          "position": 1,
+          "netPnl": 0,
+          "marginPerContract": 100,
+          "marginFrom": "2021-01-01",
+          "marginTo": "2021-01-31"
+        },
+        "b": {
+          "position": 0,
+          "netPnl": 0,
+          "marginPerContract": 250,
+          "marginFrom": "2021-01-01",
+          "marginTo": "2021-01-31"
+        }
+      }
+    },
+    {
+      "date": "2021-01-05",
+      "members": {
+        "a": {
+          "position": 0,
+          "netPnl": -45,
+          "marginPerContract": 100,
+          "marginFrom": "2021-01-01",
+          "marginTo": "2021-01-31"
+        },
+        "b": {
+          "position": 1,
+          "netPnl": 0,
+          "marginPerContract": 250,
+          "marginFrom": "2021-01-01",
+          "marginTo": "2021-01-31"
+        }
+      }
+    }
+  ],
+  "funding": "pooled",
+  "cashFlows": "opening_only"
+}

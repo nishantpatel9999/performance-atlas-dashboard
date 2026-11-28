@@ -76,6 +76,8 @@ The portfolio manager seat reviews candidates against the existing book and cons
 
 For futures portfolios, [the portfolio sizing guide](docs/portfolio-sizing.md) defines how much capital stands behind each contract, when contract counts rise and fall, and how much capital the whole portfolio needs. It covers margin stress, drawdown reserves, siloed and pooled funding, concentration checks, deleveraging, micro contracts and the sizing evidence a report must show. The same method sizes the portfolio in the report and in the account, so the report stays an honest preview of the account.
 
+For an equal-target futures book, [construct and check the portfolio](docs/portfolio-sizing.md#construct-an-equal-target-futures-portfolio) before preparing its report. The worked example shows how two equal target budgets produce different whole-contract counts and achieved shares. It also shows how to identify an unfundable member, a breached reserve and the best feasible result among the budgets tested.
+
 ## The reporting layer
 
 One HTML file holds the data, calculations and charts. It opens from disk and works without a server. Each shareable file includes its underlying observations, trade records and source metadata. The views cover:
@@ -137,6 +139,18 @@ inside my project].
    stress margins, drawdown reserves and utilization ceilings. Label every
    deviation as a choice with its reason.
 
+   When I request an equal-target portfolio, freeze the included IDs, total sizing
+   budget and funding model. Give each member 1/N of the target. Use its own
+   capital per permitted order, rounding rule and order limit. Show target and
+   achieved dollars, whole contracts, achieved shares and percentage-point drift.
+   Label fractional paper comparisons and explicit one-order exceptions.
+   Replay concurrent margin, shared cash, drawdown reserve and same-time utilization.
+   State the objective and limits for a search, or identify a fixed rule.
+   Use the pinned equal-target gate for supported fixed-size constructions.
+   Verify the saved evidence.equalTarget against the gate or the dated account replay.
+   Keep blocked candidates and missing evidence visible. Never infer the deposit
+   from the most expensive contract or assume utilization reaches its ceiling.
+
    For capital and contracts, show the portfolio funding model, dated deposits
    and marked equity, each member's sizing budget and configured quantity, and
    observed open contracts at matching timestamps. Use the portfolio overview
@@ -167,7 +181,7 @@ inside my project].
 
    For large reports, this optional command reuses one verified snapshot for all strategies and checks.
    python atlas_release.py --revision FULL_SHA batch STEPS.json
-   Supply a local JSON array of argument lists. Each starts with "build", "verify-calendar" or "evidence".
+   Supply a local JSON array of argument lists. Each starts with "build", "verify-calendar", "evidence" or "equal-target".
 
 Open the finished HTML. Select every portfolio in the same Portfolio dropdown.
 Check its equity, members and available evidence against my records. Repeat

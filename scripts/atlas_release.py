@@ -21,7 +21,7 @@ SKILL = ".agents/skills/performance-atlas-report/SKILL.md"
 API = f"https://api.github.com/repos/{REPOSITORY}"
 RAW = f"https://raw.githubusercontent.com/{REPOSITORY}"
 MODULES = {"build": "lab.performance", "evidence": "lab.performance.evidence",
-           "verify-calendar": "lab.performance.verify_calendar"}
+           "verify-calendar": "lab.performance.verify_calendar", "equal-target": "lab.equal_target"}
 METADATA_LIMIT = 4 * 1024 * 1024
 FILE_LIMIT = 8 * 1024 * 1024
 PACKAGE_LIMIT = 32 * 1024 * 1024
@@ -112,7 +112,7 @@ def skill_text(revision):
     return checked_blob(data, item).decode("utf-8")
 
 
-def materialize(release, directory):
+def materialize(release, directory, with_construction=False):
     # Only traverse the two package ancestors and the performance subtree.
     # Raw downloads are pinned by commit and checked against its Git blob IDs.
     lab = entry(tree(release["tree"]), "lab", "tree")
@@ -120,6 +120,10 @@ def materialize(release, directory):
     package = entry(children, "performance", "tree")
     entries = tree(package["sha"], recursive=True)
     files = [("lab/__init__.py", entry(children, "__init__.py", "blob"))]
+    if with_construction:
+        for name in ("capital.py", "equal_target.py"):
+            files.append(("lab/" + name, entry(children, name, "blob")))
+
     seen = {MARKER.casefold()}
     for item in entries:
         name = safe_path(item["path"])
@@ -173,7 +177,7 @@ def read_steps(arguments):
                 or not all(isinstance(arg, str) and "\0" not in arg for arg in step)):
             raise ValueError(f"Batch step {number} must be a nonempty list of string arguments without NUL")
         if step[0] not in MODULES:
-            raise ValueError(f"Batch step {number} must start with build, evidence, or verify-calendar")
+            raise ValueError(f"Batch step {number} must start with one of {', '.join(MODULES)}")
     return steps
 
 
@@ -195,7 +199,7 @@ def main(argv=None):
             sys.stdout.write(skill_text(release["revision"]))
             return 0
         with tempfile.TemporaryDirectory(prefix="atlas-release-") as temp:
-            materialize(release, Path(temp))
+            materialize(release, Path(temp), with_construction=any(s[0] == "equal-target" for s in steps))
             interpreter = [sys.executable, "-I", "-B", "-c", RUN_MODULE, temp]
             for number, (tool, *arguments) in enumerate(steps, 1):
                 status = subprocess.run([*interpreter, MODULES[tool], *arguments]).returncode

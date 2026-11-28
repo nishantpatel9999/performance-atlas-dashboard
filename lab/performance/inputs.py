@@ -27,7 +27,7 @@ FREQUENCIES = ("daily", "weekly", "monthly", "annual")
 REQUIRED = {"id", "name", "kind", "currency", "periodsPerYear", "frequency", "times", "equity"}
 TEXT = {"assetClass", "family", "accounting", "costModel", "source", "status", "benchmarkId"}
 OBJECTS = {"costs", "tradeSummary", "sourceMetrics", "evidence"}
-OPTIONAL = TEXT | OBJECTS | {"trades", "holdings", "notes", "sessionDates", "diagnostics", "activity", "allocation"}
+OPTIONAL = TEXT | OBJECTS | {"tradeReturnBasis", "marginUtilization", "trades", "holdings", "notes", "sessionDates", "diagnostics", "activity", "allocation"}
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 MILLISECOND = timedelta(milliseconds=1)
 
@@ -113,9 +113,17 @@ def _closed_trades(value, first, last, terminal, where):
     kept = []
     for i, row in enumerate(_array(value, where)):
         field = f"{where}[{i}]"
-        _fields(row, {"time", "pnl"}, {"time", "pnl", "side", "holdingHours"}, field)
+        _fields(row, {"time", "pnl"}, {"time", "pnl", "side", "holdingHours", "netReturnFraction", "capitalBase"}, field)
         t = _timestamp(row["time"], f"{field}.time")
         _number(row["pnl"], f"{field}.pnl")
+        if "netReturnFraction" in row:
+            fraction = _number(row["netReturnFraction"], f"{field}.netReturnFraction")
+            if "capitalBase" in row:
+                raise ValueError(f"{field} must supply only one trade return method")
+            if (fraction > 0) != (row["pnl"] > 0) or (fraction < 0) != (row["pnl"] < 0):
+                raise ValueError(f"{field}.netReturnFraction must have the sign of net pnl")
+        if "capitalBase" in row and _number(row["capitalBase"], f"{field}.capitalBase") <= 0:
+            raise ValueError(f"{field}.capitalBase must be positive")
         if not first <= t <= last:
             raise ValueError(f"{field}.time is outside the source equity history")
         if "side" in row:
@@ -190,6 +198,32 @@ def _allocation_amount(value, name, *, count=False, signed=False):
     n = _number(value, name)
     if (not signed and n < 0) or (count and (int(n) != n or n > 2**53 - 1)):
         raise ValueError(f"invalid {name}: {n}")
+
+
+def _validate_equal_target(plan):
+    required = {"asOf", "mode", "currency", "targetPerMember", "policy", "members"}
+    _fields(plan, required, required | {"reservePolicy"}, "equalTarget")
+    _allocation_day(plan["asOf"])
+    if plan["mode"] not in ("whole_contract", "fractional_benchmark"):
+        raise ValueError("equalTarget requires whole_contract or fractional_benchmark mode")
+    for key in {"policy", "reservePolicy", "currency"} & plan.keys():
+        _text(plan[key], "equalTarget." + key)
+    if _number(plan["targetPerMember"], "targetPerMember") <= 0:
+        raise ValueError("targetPerMember must be positive")
+    members = _array(plan["members"], "equalTarget.members")
+    if not members:
+        raise ValueError("equalTarget requires at least one member")
+    seen = set()
+    for member in members:
+        fields = {"id", "quantity", "budget"}
+        _fields(member, fields, fields, "equalTarget member")
+        ident = _text(member["id"], "equalTarget member id")
+        if ident in seen:
+            raise ValueError("equalTarget contains duplicate member ids")
+        seen.add(ident)
+        for key in ("quantity", "budget"):
+            value = _number(member[key], "equalTarget member " + key)
+            _allocation_amount(value, key, count=key == "quantity" and plan["mode"] == "whole_contract")
 
 
 def _validate_allocation(data):
@@ -338,11 +372,32 @@ def _validate_series(item, where):
         result.update(times=times[:stop], equity=equity[:stop])
     if "trades" in item:
         result["trades"] = _closed_trades(item["trades"], times[0], times[-1], times[stop - 1], f"{where}.trades")
+    if "tradeReturnBasis" in item:
+        _text(item["tradeReturnBasis"], f"{where}.tradeReturnBasis")
+    elif any("capitalBase" in t or "netReturnFraction" in t for t in item.get("trades", [])):
+        raise ValueError(f"{where}.tradeReturnBasis must document the per-trade denominator")
     if "sessionDates" in item:
         _session_dates(item, f"{where}.sessionDates")
     if "diagnostics" in item:
         result["diagnostics"] = _diagnostics(item["diagnostics"], times[0], times[-1], times[stop - 1],
                                              f"{where}.diagnostics")
+    if "marginUtilization" in item:
+        spec = item["marginUtilization"]
+        field = f"{where}.marginUtilization"
+        required = {"basis", "sampling", "marginDiagnostic"}
+        _fields(spec, required, required | {"equityDiagnostic"}, field)
+        for key, value in spec.items():
+            _text(value, f"{field}.{key}")
+        from .activity import BASES
+        if spec["basis"] not in BASES or spec["basis"] == "unknown":
+            raise ValueError(f"{field}.basis requires a known margin basis")
+        units = {d["name"]: d["unit"] for d in result.get("diagnostics", [])}
+        margin_unit = units.get(spec["marginDiagnostic"])
+        equity_unit = units.get(spec["equityDiagnostic"]) if "equityDiagnostic" in spec else item["currency"]
+        if spec.get("equityDiagnostic") == spec["marginDiagnostic"]:
+            raise ValueError(f"{field} requires distinct margin and equity histories")
+        if not margin_unit or not re.fullmatch(r"[A-Z]{3}", margin_unit) or margin_unit != equity_unit:
+            raise ValueError(f"{field} requires named histories in the same three-letter currency unit")
     if "allocation" in item:
         if item["kind"] != "portfolio":
             raise ValueError("allocation requires a portfolio")
@@ -369,6 +424,10 @@ def _validate_series(item, where):
         if not isinstance(item[key], dict):
             raise ValueError(f"{where}.{key} must be an object")
         _json_value(item[key], f"{where}.{key}")
+    if "equalTarget" in item.get("evidence", {}):
+        if item["kind"] != "portfolio":
+            raise ValueError("equalTarget requires portfolio scope")
+        _validate_equal_target(item["evidence"]["equalTarget"])
     return result
 
 
@@ -472,6 +531,9 @@ def _trade_csv(path):
             trade = {"time": parse_time(row["time"]), "pnl": _csv_number(row["pnl"], "pnl")}
             if row.get("side"):
                 trade["side"] = row["side"]
+            for key in ("netReturnFraction", "capitalBase"):
+                if row.get(key):
+                    trade[key] = _csv_number(row[key], key)
             if row.get("holdingHours"):
                 trade["holdingHours"] = _csv_number(row["holdingHours"], "holdingHours")
         except ValueError as exc:

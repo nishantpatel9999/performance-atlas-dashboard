@@ -104,7 +104,7 @@ Strategies share one cash and collateral pool. The pool must cover three additiv
 - **Stress drawdown reserve**: `2 x` the portfolio's own maximum drawdown in the replay, in account currency. The portfolio drawdown is measured on the combined equity stream, so diversification inside the portfolio already reduces it. The factor of two covers the future being worse than the test, nothing more.
 - **Operating buffer**: 5% of the total, for costs, data gaps, rolled positions and the losses that no model lists.
 
-Then apply the utilization ceiling: the replayed peak concurrent margin must not exceed 40% of the pool, measured on the same dates, and the margin utilization time series must appear in the report. A utilization above 40% means the pool leans on collateral headroom that the drawdown reserve may already have spent. A ceiling breach is resolved by more capital or fewer contracts, not by hope about correlations.
+The default utilization ceiling is 40%. Check the peak gross or broker requirement against the opening pool limit and test margin divided by marked equity at every matched observation. Report the maximum ratio, its timestamp and the time series. A utilization above 40% means the pool leans on collateral headroom that the drawdown reserve may already have spent. A ceiling breach is resolved by more capital or fewer contracts, not by hope about correlations.
 
 Pooled capital is smaller than siloed capital precisely because stresses do not coincide. That saving is the reward for measuring the combined stream honestly. It is also the danger: the measurement is only as good as the replay, so every input gap weakens it.
 
@@ -112,9 +112,44 @@ Pooled capital is smaller than siloed capital precisely because stresses do not 
 
 Portfolios gain members over time. Three rules keep admissions honest:
 
-1. A new strategy enters at one contract only when the pool funds its full capital step. Add the step amount to the pool requirement at admission.
+1. At admission, verify the member can carry its permitted order under the declared sizing rule. Replay the enlarged book against concurrent margin, the drawdown reserve and the utilization ceiling. Record any additional external deposit separately from a transfer or sizing commitment.
 2. Apply a seasoning window when the strategy's evidence is thin: a default of three months of clean forward data, or an explicit documented override. Do not backdate compounding into the admission.
 3. Record every admission as a dated funding event. The report's equity history must show when capital and members entered, so a reader never mistakes a growing membership for organic compounding.
+
+## Construct an equal-target futures portfolio
+
+An equal target assigns each included strategy the same starting **sizing budget**. Decide which strategies belong to the book before sizing. Record their IDs, the eligibility date, the rule for excluded strategies and the decision date. Use separate identities for the full universe, the eligible subset, a fractional paper benchmark and a whole-contract book. Changing membership or quantities requires a new reconciliation and performance replay.
+
+1. **Fix the basis.** Declare the aggregate sizing budget `B`, member count `N` and account currency. Each member targets `B/N` and a share of `1/N`. Supply actual opening deposits and later flows from the cash ledger. Under pooled funding, the sizing budgets can sum to more or less than deposited cash. Multiplying the most expensive member's step by the member count cannot establish a required deposit.
+2. **Size each member.** Use that member's dated stress, collateral and volatility floors. Record its capital step, any rounding increment, contracts per permitted source order and maximum order count. Divide the target dollars by that member's order requirement and round down to whole orders. A strict full-book proposal blocks if a member receives zero. If an approved include-all rule grants one minimum order above target, retain the member and show the dollar overrun. A fractional paper benchmark can use fractions of an order. Keep its modeled returns and equivalents separately labeled.
+3. **Reconcile the plan.** For member `i`, multiply actual configured contracts `q_i` by its applied step `s_i` to obtain achieved sizing dollars `d_i`. Show the target dollars, achieved dollars, residual, configured contracts, target share, achieved share `d_i / sum(d)` and signed percentage-point difference. Include funded, unfunded and over-target members in the declared universe. If total achieved dollars are zero, the achieved shares are undefined. Position and contribution ledgers answer different questions. Give observed open contracts their own dates.
+4. **Replay pooled cash.** At each common mark, sum the collateral for positions actually open together. Apply signed net P&L and recorded costs once. Reconcile peak utilization as `max_t(margin_t / equity_t)`, with both amounts at its timestamp. Report the peak margin dollars and its contributors at their own timestamp. Measure portfolio drawdown from combined equity, including the opening mark and the effect of cash flows. Keep a stress reserve for twice peak concurrent margin plus twice maximum dollar drawdown and the operating buffer. Test any separate owner limits on drawdown, concentration and margin. State whether the replay covers settlements or intraday observations.
+5. **Declare the decision.** A fixed rule has no optimization result. For a search, freeze the candidates, objective, constraints, calibration window and tie-breaks. Retain rejected candidates and reasons. A 40% utilization cap, when specified, bounds the observed ratio. Integer sizing, reserve, drawdown and drift limits can bind first. If every candidate fails, report a blocked decision for the tested set. If required marks are missing, report incomplete evidence. Reassess on an independent window before claiming forward validation.
+
+### Reproduce the fixed-size construction gate
+
+From an Atlas source distribution, run the synthetic example:
+
+```sh
+python -m lab.equal_target examples/performance/equal-target.json > construction.json
+```
+
+From a consumer project, use the pinned launcher on a local input with the same fields:
+
+```sh
+python atlas_release.py --revision FULL_SHA equal-target sizing-input.json > construction.json
+python atlas_release.py --revision FULL_SHA equal-target sizing-input.json --check-evidence saved-equal-target.json
+```
+
+The [synthetic input](../examples/performance/equal-target.json) supplies the complete schema. Monetary inputs and output candidate rows use integer US cents, except for a target split across members and its residuals. Policy limits use basis points (100 basis points equal 1 percentage point). `stepDate` dates the fixed contract requirements. `asOf` dates the decision and must include all data used for selection. This comparison replays the same starting sizes retrospectively on a common settlement window.
+
+Supply per-contract net P&L increments for each complete strategy ledger, including flat settlements and all execution costs. `position` is the signed closing position for **one** configured contract. `marginPerContract` is the dated gross closing schedule rate. Supply a verified zero for a flat position. The gate assumes scalable one-unit ledgers, constant configured sizes, simultaneous admission, pooled USD cash and a single opening deposit. For staged admissions, later flows, nonlinear costs, changing quantities, broker offsets or intraday constraints, use the matching dated account replay and apply the same reconciliation to it. A settlement check covers settlement marks only.
+
+Supply distinct aggregate candidate sizing budgets, independent of `openingPool`. Use `fixed_policy` for one predetermined budget. The other supported objectives either maximize peak utilization under the cap, then minimize maximum absolute weight drift, or minimize that drift first and maximize feasible peak utilization second. Both break remaining ties with the smaller sizing budget. The search covers the declared finite budgets only. Use each member's `contractsPerOrder`; optional `maxOrders` caps the permitted multiples and `stepIncrement` rounds its own capital step up in cents.
+
+The stress floor is `ceil((2 × peak margin + 2 × maximum dollar drawdown) / 0.95)`. The required opening pool also covers peak margin divided by the utilization cap and every dated margin divided by the cap less cumulative net P&L through that mark. Feasibility requires positive marked equity and compliance with the declared drawdown and maximum member drift limits. The observed peak utilization can fall below its cap. No feasible candidate means there is no selected portfolio.
+
+A feasible result includes `equalTarget` in **USD**, ready for the matching portfolio's `evidence.equalTarget`. Preserve the report strategy IDs. Extract that saved object and pass it to `--check-evidence` to verify the date, mode, target, currency, full member set, quantities and achieved budgets. The CLI returns 0 for feasible, 1 for blocked or missing evidence, and 2 for invalid input or a report mismatch. Retain the input, output and release revision with the portfolio decision.
 
 ## Concentration checks
 

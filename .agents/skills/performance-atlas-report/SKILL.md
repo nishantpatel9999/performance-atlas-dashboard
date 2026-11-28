@@ -27,6 +27,8 @@ Use project-relative or absolute paths. GitHub supplies only public release file
 - Give each portfolio a unique ID. Reuse a strategy ID when the source history and measurements are identical. Use a distinct ID for a strategy version with different sizing, equity, trades or costs. Link each portfolio to its exact member histories and evidence.
 - For a portfolio of futures strategies, state its funding model, capital step per contract and margin evidence, applying [the portfolio sizing guide](../../../docs/portfolio-sizing.md). Record the sizing inputs: dated margin source, per-contract drawdown and daily profit-and-loss variation. Label every deviation as a choice with its reason. A portfolio without sizing records is missing inputs; name what is missing and which results that affects.
 
+For an equal-target portfolio, verify the [construction decision](../../../docs/portfolio-sizing.md#construct-an-equal-target-futures-portfolio) before reporting its weights. Reconcile 1/N targets and achieved sizing shares to the complete dated member list. Use each member's own order requirement, integer or fractional policy and costs. Reconcile shared funding, combined drawdown and the highest same-time margin/equity ratio. A fixed rule has no optimizer objective. For a search, name its objective, bounds and rejected candidates. Run the pinned launcher's `equal-target` command for a supported fixed-size construction and check the saved `evidence.equalTarget` against the receipt. For other replays use the dated source equivalent. Identify paper-only, blocked and missing results explicitly.
+
 Follow the [research and portfolio acceptance guide](../../../docs/research-to-report.md) for native and imported histories. Record which evidence is available at each stage.
 
 Before building, inspect portfolio admissions, budget and contract schedules, account funding,
@@ -38,7 +40,7 @@ evidence for each figure and identify missing observations.
 
 ## Build and check
 
-For large reports, `python atlas_release.py --revision FULL_SHA batch STEPS.json` reuses one verified snapshot for all strategies and checks. The optional batch takes a local JSON array of argument lists. Each list starts with `"build"`, `"verify-calendar"` or `"evidence"`.
+For large reports, `python atlas_release.py --revision FULL_SHA batch STEPS.json` reuses one verified snapshot for all strategies and checks. The optional batch takes a local JSON array of argument lists. Each list starts with `"build"`, `"verify-calendar"`, `"evidence"` or `"equal-target"`.
 
 1. Identify the source for each strategy, portfolio and benchmark. Record the funding mark, currency, session clock, date range, sampling frequency and cost basis. Keep account equity, paper allocations and price proxies identifiable throughout the report. Retain raw marks and evidence for each calculated figure.
 2. Add all portfolio and linked strategy records to the same `series` array. Use actual portfolio equity or reconciled member contributions for each portfolio. Build with `python atlas_release.py --revision FULL_SHA build --config CONFIG --output HTML`. For native research-pipeline runs, load the pinned engine with the actual project's data root. Check the resolved vault and saved-run paths against the [reporting guide](../../../docs/performance.md#native-research-pipeline-runs).
@@ -56,3 +58,12 @@ For large reports, `python atlas_release.py --revision FULL_SHA batch STEPS.json
 2. Inspect a gain, a loss and a missing observation with a pointer, keyboard and touch. Change the selection and confirm the plotted point, date, units and reading agree. Verify that selecting a month or a trade direction updates the corresponding result. Repeat in a narrow viewport and both themes.
 3. Check for an installed Tailscale CLI, then inspect `tailscale status --json` and `tailscale serve status --json`. Use the project's existing private HTTPS route when available. If the tailnet is connected and Serve is configured, serve the finished HTML even when the report was built from local inputs. For a new project, use a distinct unused route or port. Preserve existing sites and their bookmarks. On hosts that support file targets, serve only the report file. Where file targets are unavailable, serve only the report from a persistent loopback service. Use private Serve; keep Funnel disabled for the chosen endpoint.
 4. Open the private URL as a reader and check the report title, release, portfolio and strategy selection. Verify the final HTML URL against the built HTML with `verify-calendar --url` or a streaming SHA-256 comparison. On a site with a landing page, also open the landing URL in a browser and follow its redirect. Include the working private link in the delivery message. Keep machine names, client reports and private URLs out of the public repository. If private serving is unavailable, give the verified local file and the specific reason.
+
+For each portfolio and strategy, check the six Overview statistics in the built
+HTML after changing the date range. Check the peak margin ratio against margin
+and equity at the same mark. Show average closes per complete calendar month,
+average drawdown across observed marks, mean complete calendar-year growth,
+net closed-trade win rate, and mean net trade return in percent. Expand each
+card to verify its denominator, coverage and source. Show missing trade capital
+as unavailable. Keep dollar expectancy separate. Follow the input examples in
+[Overview measures](../../../docs/performance.md#overview-measures).

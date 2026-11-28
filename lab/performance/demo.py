@@ -27,6 +27,7 @@ class Sleeve:
     equity: list = field(default_factory=list)
     trades: list = field(default_factory=list)
     units: float = 0.0
+    entry_capital: float = 0.0
     entry_price: float = 0.0
     entry_cost: float = 0.0
     entry_bar: int = 0
@@ -45,12 +46,13 @@ class Sleeve:
         if self.units and (bar - self.entry_bar >= self.horizon or final):
             fee = self.charge(abs(self.units) * price)
             pnl = self.units * (price - self.entry_price) - self.entry_cost - fee
-            self.trades.append({"time": times[bar], "pnl": round(pnl, 8),
+            self.trades.append({"time": times[bar], "pnl": round(pnl, 8), "capitalBase": self.entry_capital,
                                 "side": "long" if self.units > 0 else "short",
                                 "holdingHours": (times[bar] - times[self.entry_bar]) / 3_600_000})
             nav -= fee
             self.units = 0.0
         if self.units == 0 and side and not final:
+            self.entry_capital = nav
             self.entry_bar, self.entry_price = bar, price
             self.units = side * nav * self.exposure / price
             self.entry_cost = self.charge(abs(self.units) * price)
@@ -93,6 +95,8 @@ def demo_bundle():
     margin_fractions = ((0.48, 0.58), (0.12, 0.15), (0.16, 0.19), (0.05, 0.07))
     symbols = ("DEMO-EQUITY", "DEMO-BOND", "DEMO-COMMODITY", "DEMO-FX")
 
+    sleeve_margin = {s.id: [0.0] for s in sleeves}
+    return_basis = "Net round-trip P&L divided by the funded sleeve equity immediately before its entry fill."
     def margin_point(time, value):
         return {"time": time, "marginUsd": round(value, 2), "marginBasis": "schedule_estimate"}
 
@@ -135,6 +139,8 @@ def demo_bundle():
         requirement = sum(abs(n) * rates[int(n < 0)] for n, rates in zip(notionals, margin_fractions))
         # The synthetic open repeats the previous close. At the pre-trade mark the
         # current prices are known and all sleeves still hold their opening quantities.
+        for sleeve, notional, rates in zip(sleeves, notionals, margin_fractions):
+            sleeve_margin[sleeve.id].append(round(abs(notional) * rates[int(notional < 0)], 2))
         pretrade = sum(abs(units * price) * rates[int(units < 0)]
                        for units, price, rates in zip(opening_units, prices, margin_fractions))
         close = times[bar]
@@ -156,6 +162,12 @@ def demo_bundle():
     for s in sleeves:
         strategies.append(dict(common, id=s.id, name=s.name, kind="strategy", equity=[round(v, 8) for v in s.equity],
                                assetClass=s.asset, family=s.family, accounting="Net marked equity in a funded sleeve",
+                               tradeReturnBasis=return_basis,
+                               marginUtilization={"basis": "schedule_estimate", "sampling": "Session closes",
+                                                  "marginDiagnostic": "Closing margin"},
+                               diagnostics=[{"name": "Closing margin", "unit": "USD", "times": times,
+                                             "values": sleeve_margin[s.id],
+                                             "description": "Synthetic sleeve requirement at the closing mark."}],
                                benchmarkId=BENCHMARK, trades=s.trades, tradeSummary=_summary(s.trades),
                                costs=_costs(s.commissions, s.slippage),
                                costModel=f"Synthetic one-way charges of {s.commission_bp:g} bp commission and "
@@ -175,7 +187,7 @@ def demo_bundle():
                 accounting="Total net equity of four separately funded USD sleeves. Each sleeve retains its P&L.",
                 costModel="Commissions and slippage from the four sleeve ledgers.",
                 costs=_costs(sum(s.commissions for s in sleeves), sum(s.slippage for s in sleeves)),
-                trades=trades, tradeSummary=_summary(trades),
+                tradeReturnBasis=return_basis, trades=trades, tradeSummary=_summary(trades),
                 evidence=dict(evidence, holdingsBasis="Ending shares of net equity",
                               attribution={"basis": "funded_equity", "members": [s.id for s in sleeves]}),
                 holdings=[{"id": s["id"], "weight": s["equity"][-1] / nav[-1]} for s in strategies],

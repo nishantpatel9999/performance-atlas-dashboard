@@ -45,24 +45,58 @@
       max = Math.max(max, 0);
     }
     const span = max - min || Math.abs(max) * 0.15 || 0.02;
-    const rough = span / 4;
-    const power = Math.pow(10, Math.floor(Math.log10(rough)));
+    // Avoid asking for multiple ticks within one representable value.
+    const rough = Math.max(span / 4, Math.max(Math.abs(min), Math.abs(max)) * Number.EPSILON, Number.MIN_VALUE);
+    const power = Math.pow(10, Math.floor(Math.log10(rough))) || Number.MIN_VALUE;
     const step = [1, 2, 2.5, 5, 10].find((n) => n * power >= rough) * power;
-    const lo = Math.floor(min / step) * step;
-    let hi = Math.ceil(max / step) * step;
-    if (hi <= lo) hi = lo + step;
+    const first = Math.floor(min / step);
+    const last = Math.max(first + 1, Math.ceil(max / step));
     const ticks = [];
-    for (let i = 0; lo + i * step <= hi + step * 0.01 && i < 12; i++)
-      ticks.push(lo + i * step);
-    return { lo, hi, ticks };
+    for (let i = first; i <= last; i++) ticks.push(i === 0 ? 0 : i * step);
+    return { lo: ticks[0], hi: ticks.at(-1), step, ticks };
   }
-  function grid(f, scale, format) {
+  // Atlas formatters use English numbers. Keep their unit, sign and compact suffix.
+  // The grid interval determines the precision. Observation formatters still receive raw data.
+  const compactDivisors = {K: 1e3, M: 1e6, B: 1e9, T: 1e12};
+  function tickLabels(scale, format) {
+    return scale.ticks.map(tick => {
+      const label = String(format(tick));
+      if (!scale.step || tick === 0) return label;
+      return label.replace(/(\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?)([KMBT]\b)?/, (match, number, suffix) => {
+        const multiplier = (label.includes("%") ? 100 : 1) / (compactDivisors[suffix] || 1);
+        const value = Math.abs(tick) * multiplier;
+        // All linear intervals have mantissas of 1, 2, 2.5 or 5.
+        const [mantissa, exponent] = (scale.step * multiplier).toExponential(1).split("e");
+        const places = Math.max(0, Number(!mantissa.endsWith(".0")) - Number(exponent));
+        let text;
+        if (places > 20) {
+          const digits = Math.max(0, Math.min(16, Math.floor(Math.log10(value)) + places));
+          text = value.toExponential(digits);
+        } else {
+          text = value.toLocaleString("en-US", {maximumFractionDigits: places});
+        }
+        return Number(number.replaceAll(",", "")) === Number(text.replaceAll(",", ""))
+          ? match : text + (suffix || "");
+      });
+    });
+  }
+
+  function axisLeft(f, labels, minimum) {
+    const group = svgElement("g", {});
+    for (const label of labels) group.append(svgElement("text", {}, label));
+    f.svg.append(group);
+    const width = group.getBBox().width;
+    group.remove();
+    return Math.max(minimum, Math.ceil(width) + 10);
+  }
+
+  function grid(f, scale, labels) {
     const project = scale.project || ((value) => value);
     const ceiling = project(scale.hi);
     const span = ceiling - project(scale.lo);
     const y = (value) =>
       f.top + ((ceiling - project(value)) / span) * (f.bottom - f.top);
-    for (const tick of scale.ticks) {
+    for (const [i, tick] of scale.ticks.entries()) {
       const pos = y(tick);
       f.svg.append(
         svgElement("line", {
@@ -78,7 +112,7 @@
         svgElement(
           "text",
           { x: f.left - 8, y: pos + 3, "text-anchor": "end" },
-          format(tick),
+          labels[i],
         ),
       );
     }
@@ -308,8 +342,9 @@
         return;
       }
       const scale = bounds(vMin, vMax, options.zero);
-      f.left = frame.left = Math.max(30, Math.min(83, Math.max(...scale.ticks.map(v => format(v).length)) * 6.2 + 10));
-      const y = grid(frame, scale, format);
+      const labels = tickLabels(scale, format);
+      f.left = frame.left = axisLeft(f, labels, 30);
+      const y = grid(frame, scale, labels);
       timeTicks(frame, tMin, tMax, x);
       for (const s of seriesWithData) {
         const color = s.color || primary;
@@ -645,16 +680,20 @@
       const step = Math.max(1, Math.ceil(maxCount / 4));
       countScale.hi = Math.max(1, Math.ceil(maxCount / step)) * step;
       countScale.ticks = Array.from({length: countScale.hi / step + 1}, (_, i) => i * step);
-      function axis(top, bottom, heading, scale, format, emptyText) {
+      const marginScale = amounts.length && bounds(0, maxAmount || 1, true);
+      const countLabels = hasCounts ? countScale.ticks.map(String) : [];
+      const marginLabels = marginScale ? tickLabels(marginScale, dollars.format) : [];
+      f.left = axisLeft(f, [...countLabels, ...marginLabels], 56);
+      function axis(top, bottom, heading, scale, labels, emptyText) {
         plot.append(svgElement("text", {x: f.left, y: top - 12, class: "track-title"}, heading));
-        if (scale) return grid({...f, svg: plot, top, bottom}, scale, format);
+        if (scale) return grid({...f, svg: plot, top, bottom}, scale, labels);
         plot.append(svgElement("text", {x: (f.left + f.right) / 2, y: (top + bottom) / 2,
           "text-anchor": "middle"}, emptyText));
         return null;
       }
-      const cy = axis(30, 132, "Strategies", hasCounts && countScale, String, "No strategy counts recorded");
+      const cy = axis(30, 132, "Strategies", hasCounts && countScale, countLabels, "No strategy counts recorded");
       const my = axis(183, 317, "Intraday and overnight margin · USD",
-        amounts.length && bounds(0, maxAmount || 1, true), n => dollars.format(n), "No margin recorded");
+        marginScale, marginLabels, "No margin recorded");
       const paths = new Map();
       for (const {track, basis, times, values} of segments) {
         if (times.at(-1) < from || times[0] > to) continue;
@@ -913,10 +952,12 @@
     detail.hidden = true;
     host.append(choices, detail);
     let selected = null;
-    function table(headers) {
+    function table(headers, description) {
       const wrap = document.createElement("div");
       wrap.className = "table-wrap";
       const table = document.createElement("table");
+      wrap.tabIndex = 0;
+      table.createCaption().textContent = description;
       const headings = table.createTHead().insertRow();
       for (const label of headers) {
         const th = document.createElement("th");
@@ -954,7 +995,8 @@
         function page(moveFocus) {
           pages.replaceChildren();
           let count = 0, cursor = starts.at(-1);
-          const [wrap, body] = table(source.show ? [...source.headers, "Inspect"] : source.headers);
+          const [wrap, body] = table(source.show ? [...source.headers, "Inspect"] : source.headers,
+            source.caption || "Recorded observations in the selected bar.");
           for (; cursor < source.length; cursor++) {
             if (!source.matches(item, cursor)) continue;
             if (count === 10) break;
@@ -967,6 +1009,7 @@
             count++;
           }
           if (count) pages.append(wrap);
+          else pages.textContent = "No recorded observations in this group.";
           if (starts.length > 1 || cursor < source.length) {
             const previous = button("Previous observations", () => { starts.pop(); page(-1); }, "Previous");
             previous.disabled = starts.length === 1;
@@ -988,7 +1031,10 @@
     }
     choices.ontoggle = () => {
       if (!choices.open || choices.children.length > 1) return;
-      const [wrap, body] = table([options.countScale ? "Bin" : "Bar", options.countScale ? "Observations" : "Value"]);
+      const [wrap, body] = table(options.tableHeaders || [options.countScale ? "Range" : "Bar", options.countScale ? "Observations" : "Value"],
+        options.tableCaption || (options.countScale
+          ? "Each row counts observations in one range. Select a range to inspect its records."
+          : "Select a row to inspect its plotted value."));
       data.forEach((item, i) => {
         if (!Number.isFinite(item.value)) return;
         const row = body.insertRow();
@@ -1031,19 +1077,15 @@
     } else if (isCount) {
       scale.ticks = scale.ticks.filter(Number.isInteger);
     }
+    const labels = tickLabels(scale, format);
     const f = frame(
       host,
       (options.title || "Bar chart") + (isCount ? (logarithmic ? " · logarithmic count axis" : " · linear count axis") : ""),
       options.height || 205,
-      Math.max(
-        27,
-        Math.min(
-          70,
-          Math.max(...scale.ticks.map((t) => format(t).length)) * 6 + 10,
-        ),
-      ),
+      27,
     );
-    const y = grid(f, scale, format),
+    f.left = axisLeft(f, labels, 27);
+    const y = grid(f, scale, labels),
       width = (f.right - f.left) / data.length,
       gap = Math.min(8, width * 0.24);
     const stride = Math.max(
