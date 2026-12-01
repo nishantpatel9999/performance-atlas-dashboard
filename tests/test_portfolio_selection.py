@@ -167,7 +167,7 @@ def test_bounded_search_and_firm_limits():
     got = evaluate(spec)
     assert len(got["candidates"]) == got["coverage"]["tested"]
     assert len(got["candidates"]) in (5, 6)
-    assert got["limits"]["utilizationCapBps"] == 7500
+    assert got["limits"]["utilizationCapBps"] == 8000
     assert got["limits"]["maxDrawdownBps"] == 1500
     assert got["limits"]["maxGrossDepositsCents"] == 30000000
 
@@ -177,7 +177,7 @@ def test_default_and_independent_opening_matched_and_drawdown_limits():
     row = evaluate(spec)["candidates"][0]
     gates = row["fit"]["gates"]
     assert (gates["drawdown"]["limit"], gates["opening_pool_utilization"]["limit"],
-            gates["utilization"]["limit"]) == (.15, .4, .75)
+            gates["utilization"]["limit"]) == (.15, .4, .80)
     spec["sessions"][1]["members"]["a"].update(netPnl=500, margin=405)
     row = evaluate(spec)["candidates"][0]
     assert "fit.opening_pool_utilization" in row["reasons"] and "fit.utilization" not in row["reasons"]
@@ -186,7 +186,7 @@ def test_default_and_independent_opening_matched_and_drawdown_limits():
     assert "fit.opening_pool_utilization" in got["candidates"][0]["reasons"]
     assert got["limits"]["maxDrawdownBps"] == 1500 and got["limits"]["maxOpeningMarginBps"] == 4000
     assert got["requestedMandate"]["maxDrawdownBps"] == 1900 and got["requestedMandate"]["maxOpeningMarginBps"] == 4500
-    assert got["firmPolicy"]["maxDrawdownBps"] == 2000 and got["firmPolicy"]["utilizationCapBps"] == 7500
+    assert got["firmPolicy"]["maxDrawdownBps"] == 2000 and got["firmPolicy"]["utilizationCapBps"] == 8000
     spec["mandate"].update(maxOpeningMarginBps=9000, maxDrawdownBps=1000)
     limits = evaluate(spec)["limits"]
     assert limits["maxOpeningMarginBps"] == 4000 and limits["maxDrawdownBps"] == 1000

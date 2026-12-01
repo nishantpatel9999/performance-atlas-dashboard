@@ -242,7 +242,10 @@
     const preferences = Object.entries(criteria).filter(([key]) => study.weights[key] > 0)
       .map(([key, label]) => label + " (weight " + fmt(study.weights[key]) + ")").join(", ");
     const panelBody = intro + '<p class="alloc-note">Ranked preferences · ' + html(preferences) + '.</p>' +
-      chronology + eligibility + reasonsText + comparison + definitions + pairDetail;
+      chronology + eligibility + '<p class="alloc-note">Peak required margin limits: ' +
+      share(study.limits.maxOpeningMarginBps / 10000) + ' of opening cash and ' +
+      share(study.limits.utilizationCapBps / 10000) + ' of equity at the same settlement.</p>' +
+      reasonsText + comparison + definitions + pairDetail;
     const decision = panel("Portfolio selection decision",
       (study.evidenceKind === "synthetic" ? "Synthetic" : "Historical") + " research comparison · " + study.asOf,
       panelBody, "", "alloc-panel");
@@ -270,6 +273,31 @@
       '<p class="alloc-note">' + html(mandates.join(" · ")) + '.</p><p class="alloc-note">Each family’s margin share uses ' +
       'total required margin at the same settlement in the full replay. Peak dates can differ by family.</p>' + groupTables, "", "alloc-panel");
   }
+  function quarterlyReview(record, from, to, panel, all) {
+    if (!record) return "";
+    const rounds = record.schedule.filter(q => q.effective <= to);
+    if (!rounds.length) return "";
+    const names = new Map(all.map(s => [s.id, s.name]));
+    const shown = rounds.filter((q, i) => i === rounds.length - 1 || rounds[i + 1].effective > from);
+    const content = shown.slice().reverse().map((q, i) => {
+      const members = Object.entries(q.contracts).filter(([, size]) => size > 0);
+      const rows = members.map(([k, size]) => '<tr><th scope="row">' + html(names.get(k) || k) +
+        '</th><td>' + fmt(size) + '</td><td>' + (100 * q.weights[k]).toLocaleString("en-US", {maximumFractionDigits: 2}) + '%</td></tr>').join("");
+      const funding = '<p class="alloc-note">Decision date ' + html(q.asOf) + ' · Opening equity ' +
+        money(q.openingEquity, "USD") + ' · Rebalance cost ' + money(q.cost, "USD") + '</p>';
+      const positions = rows ? '<div class="table-wrap"><table><thead><tr><th scope="col">Strategy</th>' +
+        '<th scope="col">Planned contracts</th><th scope="col">Share of opening equity</th></tr></thead><tbody>' +
+        rows + '</tbody></table></div>' : '<p>Held in cash</p>';
+      return '<details class="alloc-more"' + (i === 0 ? ' open' : '') + '><summary>' + html(q.quarter) +
+        ' · Effective ' + html(q.effective) + '</summary>' + funding + positions + '</details>';
+    }).join("");
+    const breaches = record.breaches.filter(b => b.date <= to);
+    const stopped = breaches.length ? '<p class="alloc-note"><strong>Replay stopped · ' +
+      html(breaches[0].date) + '</strong> · ' + html(breaches.map(b => b.check.replaceAll("_", " ")).join(", ")) +
+      '</p>' : "";
+    return panel("Quarterly rebalancing", "Contract sizes use account equity at the prior decision.", stopped + content, "", "alloc-panel");
+  }
+
   function render({all, series, preferred, from, to, panel, jump, marks}) {
     if (series.kind === "benchmark") return "";
     const options = candidates(all, series, to);
@@ -287,7 +315,8 @@
     const search = strategy ? "" : sizingStudy(series.evidence?.sizingSearch, all, panel);
     const notice = !strategy && typeof series.evidence?.sizingNotice === "string" ?
       '<p class="alloc-note">' + html(series.evidence.sizingNotice) + '</p>' : "";
-    const decision = strategy ? "" : selectionStudy(series.evidence?.portfolioSelection, to, panel);
+    const decision = strategy ? "" : selectionStudy(series.evidence?.portfolioSelection, to, panel) +
+      quarterlyReview(series.evidence?.quarterlyRebalance, from, to, panel, all);
     const data = portfolio?.allocation;
     if (!data || data.version !== 1) {
       const equity = marks ? '<dl class="equity-marks">' +

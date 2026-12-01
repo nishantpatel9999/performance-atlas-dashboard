@@ -44,6 +44,28 @@ class ReportBrowserTests(unittest.TestCase):
         self.assertEqual(self.errors, [])
         self.assertEqual(self.external, [])
 
+    def test_cash_expectancy_and_export_use_the_ledger_currency(self):
+        from lab.performance import render_bundle
+        report = Path(self.directory.name) / "cash-ledger.html"
+        day = 86_400_000
+        row = {"id": "index", "name": "Indexed book", "kind": "portfolio",
+               "currency": "INDEX", "frequency": "daily", "periodsPerYear": 365,
+               "times": [0, day, day * 2], "equity": [100, 101, 100],
+               "trades": [{"time": day, "pnl": 20}, {"time": day * 2, "pnl": -10}],
+               "tradeSummary": {"currency": "USD", "closedTrades": 2}}
+        render_bundle({"version": 1, "title": "Trade unit check", "series": [row]}, report)
+        self.page.goto(report.as_uri())
+        card = self.page.locator('[data-overview-stat="expectancy"]')
+        self.assertEqual(card.locator("strong").inner_text(), "5.00 USD")
+        self.page.locator('[data-view="trades"]').click()
+        outcome = self.page.locator("tr").filter(has_text="Expectancy per trade")
+        self.assertIn("5.00 USD", outcome.inner_text())
+        with self.page.expect_download() as result:
+            self.page.locator("#export").click()
+        with result.value.path().open(encoding="utf-8-sig", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual([r["unit"] for r in rows], ["USD", "USD"])
+
     def test_explores_both_scopes_and_all_views_offline(self):
         page = self.page
         self.assertIn("Portfolio overview", page.locator("h1").inner_text())

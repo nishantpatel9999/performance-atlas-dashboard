@@ -159,7 +159,7 @@ class CapitalPolicyTests(unittest.TestCase):
         self.assertEqual(p["status"], "within_observed_limits")
         self.assertEqual(p["grossExternalDeposits"], 30_000_000)
         self.assertEqual(p["limits"]["maxDrawdownBps"], 2000)
-        self.assertEqual(p["limits"]["utilizationCapBps"], 7500)
+        self.assertEqual(p["limits"]["utilizationCapBps"], 8000)
         s["maxGrossDepositsCents"] = 999
         b = replay(s)
         self.assertEqual(b["policy"]["breaches"]["gross_deposits"]["stage"], "opening")
@@ -187,11 +187,11 @@ class CapitalPolicyTests(unittest.TestCase):
     def test_matched_broker_margin_boundary_one_cent_and_stale_mark(self):
         s = fixture(1)
         s["sessions"][0]["brokerClose"] = {"source":"Synthetic broker", "time":"2020-01-01T16:00:00-05:00",
-            "quantities":{"a":1}, "margin":750, "adjustments":{"house":650}}
-        self.assertEqual(replay(s)["policy"]["peakUtilization"], .75)
+            "quantities":{"a":1}, "margin":800, "adjustments":{"house":700}}
+        self.assertEqual(replay(s)["policy"]["peakUtilization"], .80)
         self.assertEqual(replay(s)["policy"]["status"], "within_observed_limits")
         mark = s["sessions"][0]["brokerClose"]
-        mark.update(margin=751, adjustments={"house":651})
+        mark.update(margin=801, adjustments={"house":701})
         p = replay(s)["policy"]
         self.assertEqual(p["breaches"]["utilization"]["marginBasis"], "broker_requirement")
         self.assertEqual(p["blockReasons"], ["utilization"])

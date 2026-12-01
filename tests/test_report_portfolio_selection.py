@@ -57,6 +57,20 @@ def test_legacy_sizing_receipt_cannot_pose_as_a_new_selection():
         check_row(row)
 
 
+@pytest.mark.parametrize("kind", ["sizing", "selection"])
+def test_stale_firm_policy_requires_a_new_decision(tmp_path, kind):
+    if kind == "selection":
+        bundle = selection_bundle(tmp_path, research_input())
+        receipt = bundle["series"][0]["evidence"]["portfolioSelection"]
+    else:
+        bundle = sizing_bundle()
+        receipt = bundle["series"][0]["evidence"]["sizingSearch"]
+    receipt["firmPolicy"].update(id="atlas-firm-limits-v1", utilizationCapBps=7500)
+    with pytest.raises(ValueError, match="policy version or ceilings differ"):
+        validate_bundle(bundle)
+    assert receipt["firmPolicy"]["utilizationCapBps"] == 7500
+
+
 def research_input():
     dates = ["2024-02-01", "2024-02-02", "2024-02-05", "2024-02-06"]
     from lab.selection_funnel import DESK_STEPS

@@ -8,9 +8,9 @@ from fractions import Fraction
 from pathlib import Path
 
 
-FIRM_POLICY_ID = "atlas-firm-limits-v1"
+FIRM_POLICY_ID = "atlas-firm-limits-v2"
 FIRM_MAX_DRAWDOWN_BPS = 2000
-FIRM_MAX_UTILIZATION_BPS = 7500
+FIRM_MAX_UTILIZATION_BPS = 8000
 FIRM_MAX_GROSS_DEPOSITS_CENTS = 30_000_000
 
 

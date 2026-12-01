@@ -494,13 +494,14 @@ def _winner_test(closed, baseline, unit):
 def _trade_evidence(manifest, series, analyzed):
     closed = series.get("trades")
     summary = series.get("tradeSummary", {})
+    trade_unit = summary.get("currency") or series["currency"]
     count = summary.get("closedTrades", summary.get("count"))
     same_window = manifest["source_horizon_matches"]
     sampled = (series.get("evidence", {}).get("tradeCoverage") == "partial" or
                (same_window and count is not None and closed is not None and len(closed) != count))
     has_dated = closed is not None and not sampled
     manifest["trade_scope"] = {
-        "currency": series["currency"], "dated_count": len(closed) if closed is not None else None,
+        "currency": trade_unit, "dated_count": len(closed) if closed is not None else None,
         "source_summary_count": count, "partial_ledger": sampled,
         "basis": "Supplied closed trades with exit times inside the account history.",
     }
@@ -530,15 +531,16 @@ def _trade_evidence(manifest, series, analyzed):
     if same_window and has_dated and (count == len(closed) or declares_complete):
         total_pnl = math.fsum(t["pnl"] for t in closed)
         manifest["trade_scope"]["dated_pnl_sum"] = total_pnl
-        manifest["trade_scope"]["equity_change_minus_closed_pnl"] = (series["equity"][-1] - series["equity"][0]) - total_pnl
+        if trade_unit == series["currency"]:
+            manifest["trade_scope"]["equity_change_minus_closed_pnl"] = (series["equity"][-1] - series["equity"][0]) - total_pnl
         cost = manifest["source_accounts"].get("costs", {})
         total_cost = cost.get("total")
         currency = cost.get("currency", cost.get("unit", series["currency"]))
-        if (wins and _metric(total_cost) and total_cost >= 0 and currency == series["currency"]
+        if (wins and _metric(total_cost) and total_cost >= 0 and currency == trade_unit
                 and "cost_pct_of_gross" not in manifest.get("costs", {})):
             _register(manifest, "costs.cost_pct_of_gross", total_cost / math.fsum(wins), "")
             manifest["costs"]["denominator"] = "Sum of positive realized trade P&L after the source cost treatment."
-        return _winner_test(closed, manifest["baseline"], series["currency"])
+        return _winner_test(closed, manifest["baseline"], trade_unit)
     return None
 
 

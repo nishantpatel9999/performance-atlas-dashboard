@@ -30,7 +30,7 @@ def margin(basis="broker_requirement", currency="USD", times=None, values=None):
     times = [0, 3600000, 86400000] if times is None else times
     return dict(marginUtilization=dict(basis=basis, marginDiagnostic="Requirement",
                                       equityDiagnostic="Account", sampling="Intraday source events"),
-                diagnostics=[dict(name="Requirement", unit=currency, times=times, values=values or [75]*len(times)),
+                diagnostics=[dict(name="Requirement", unit=currency, times=times, values=values or [80]*len(times)),
                              dict(name="Account", unit=currency, times=times, values=[100]*len(times))])
 
 
@@ -50,15 +50,26 @@ class HistoricalPolicyTests(unittest.TestCase):
         result = self.assess(evidence=evidence(events), **margin())
         self.assertEqual(result["status"], "verified")
         self.assertEqual(result["drawdown"]["value"], .2)
-        self.assertEqual(result["margin"]["value"], .75)
+        self.assertEqual(result["margin"]["value"], .80)
         self.assertEqual(result["deposits"]["value"], 300000)
         self.assertEqual(self.assess(equity=[299000, 600000, 600000], evidence=evidence(events))["deposits"]["value"], 300000)
 
+    def test_current_assessment_uses_marks_and_keeps_the_saved_decision(self):
+        saved = {"policyId": "atlas-firm-limits-v1", "margin": {"limit": .75, "status": "failed"}}
+        ev = dict(evidence([cash("opening", 10000)]), historicalPolicy=saved)
+        result = self.assess(evidence=ev, **margin(values=[76]*3))
+        self.assertEqual(result["policyId"], "atlas-firm-limits-v2")
+        self.assertEqual((result["margin"]["status"], result["margin"]["limit"]), ("verified", .80))
+        self.assertEqual(ev["historicalPolicy"]["margin"], {"limit": .75, "status": "failed"})
+        ev["policyHistory"]["limits"] = {"utilizationCapBps": 7500}
+        result = self.assess(evidence=ev, **margin(values=[76]*3))
+        self.assertEqual((result["margin"]["status"], result["margin"]["limit"]), ("failed", .75))
+
     def test_sparse_independent_usd_broker_diagnostics_on_index_and_missing_pair(self):
-        risk = margin(times=[3600000], values=[76])
+        risk = margin(times=[3600000], values=[80.01])
         result = self.assess(currency="INDEX", **risk)
         self.assertEqual(result["margin"]["status"], "failed")
-        self.assertEqual(result["margin"]["value"], .76)
+        self.assertEqual(result["margin"]["value"], .8001)
         risk["diagnostics"][1]["times"] = [3600001]
         self.assertEqual(self.assess(currency="INDEX", **risk)["margin"]["status"], "unverified")
 
@@ -106,7 +117,7 @@ class HistoricalPolicyTests(unittest.TestCase):
         r = self.assess(evidence=h, **margin("schedule_estimate"))
         self.assertEqual([r[k]["status"] for k in ("deposits", "drawdown", "margin")],
                          ["verified", "unverified", "unverified"])
-        self.assertEqual(r["margin"]["value"], .75)
+        self.assertEqual(r["margin"]["value"], .80)
 
     @unittest.skipUnless(importlib.util.find_spec("playwright"), "Playwright optional")
     def test_offline_overview_switches_portfolio_without_allocation(self):
@@ -120,12 +131,16 @@ class HistoricalPolicyTests(unittest.TestCase):
             try:
                 page = browser.new_page()
                 page.goto(out.as_uri())
-                box = page.locator("[data-portfolio-policy]")
+                box = page.locator('[data-overview-summary] [data-metric="deposits"]')
                 self.assertIn("Failed", box.inner_text(timeout=2500))
                 self.assertIn("301,000", box.inner_text())
                 page.locator("#series-select").select_option("other")
                 self.assertIn("Unverified", box.inner_text())
                 self.assertNotIn("301,000", box.inner_text())
+                page.goto(out.as_uri() + "#evidence?portfolio=book")
+                history = page.locator("[data-portfolio-policy]")
+                self.assertIn("Full history", history.inner_text())
+                self.assertIn("$301,000", history.inner_text())
             finally:
                 browser.close()
 

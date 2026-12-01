@@ -18,7 +18,7 @@ Performance Atlas is a systematic trading research and reporting toolkit. It tak
 
 ## Explore the dashboard
 
-Choose **Portfolio** or **Strategy**, select a name, and set the date range. Open **Find** (Ctrl+K or Command+K) to jump to a chart on the current page, another report page, or a named strategy. Each page includes a short reading of the selected records and a control to inspect the evidence. The portfolio limits panel always checks the full history. On a phone, use the navigation menu to change views. The [demo](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) uses synthetic results for four strategies, a funded portfolio, and a benchmark. For offline viewing, download the [standalone HTML](https://raw.githubusercontent.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html).
+Choose **Portfolio** or **Strategy**, select a name, and set the date range. Open **Find** (Ctrl+K or Command+K) to jump to a chart on the current page, another report page, or a named strategy. Overview shows the equity curve beside the performance summary. Portfolio limits use the full history. Open Evidence and methods for the policy records. On a phone, use the navigation menu to change views. The [demo](https://raw.githack.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html) uses synthetic results for four strategies, a funded portfolio, and a benchmark. For offline viewing, download the [standalone HTML](https://raw.githubusercontent.com/nishantpatel9999/performance-atlas-dashboard/main/examples/performance/report.html).
 
 | View | What you can see |
 | --- | --- |
@@ -75,6 +75,10 @@ The portable builder uses the Python 3.12+ standard library. Use the research en
 
 <a name="the-research-pipeline"></a>
 
+## Quarterly portfolio rebalancing
+
+For a quarterly reinvestment mandate, run the [walk-forward quarterly replay](docs/quarterly-rebalancing.md). Use the last known account equity and pre-decision evidence to set the next quarter’s whole-contract sizes. Reconcile holdings, costs, margin, drawdown and external funding across quarter boundaries. Use `quarterlyRebalanceFile` to show the verified schedule and compounded account history in Overview.
+
 ## Research a strategy
 
 Performance Atlas is a fork of [Quantreo/ai-quant-pod](https://github.com/Quantreo/ai-quant-pod). It retains Quantreo's research workflow. The roles and procedures live under `.claude/`. The [research vault](vault/README.md) holds the notes, decisions, and run history.
@@ -102,17 +106,17 @@ python -m lab.portfolio_selection INPUT.json
 
 For a first run, generate a synthetic input with `python examples/performance/make_selection_example.py > INPUT.json` before running the command. For a project review, use the dated project records. The [input guide and executable example](docs/portfolio-selection-input.md) describe the records. The [desk workflow](docs/research-to-report.md#portfolio-selection-workflow) identifies who supplies them.
 
-For account-level selection, apply the tighter portfolio profile on both the sizing window and the longer historical replay. Cap portfolio drawdown at 15% and peak required margin at 40% of opening cash. Also check concurrent margin against 75% of marked equity, gross deposits against $300,000, pooled reserves and positive portfolio profit after doubling trading costs. A stricter mandate takes precedence. Use individual strategy metrics as inputs and diagnostics. A standalone drawdown can exceed the portfolio limit while its contribution reduces combined risk.
+For account-level selection, apply the tighter portfolio profile on both the sizing window and the longer historical replay. Cap portfolio drawdown at 15% and peak required margin at 40% of opening cash. Also check concurrent margin against 80% of marked equity, gross deposits against $300,000, pooled reserves and positive portfolio profit after doubling trading costs. A stricter mandate takes precedence. Use individual strategy metrics as inputs and diagnostics. A standalone drawdown can exceed the portfolio limit while its contribution reduces combined risk.
 
 Rank surviving mixes by compound annual growth (or mean complete-calendar-year return when specified), smaller drawdowns, lower variability of portfolio returns, lower correlation of strategy results, and lower concentration by economic market. The default gives each preference equal weight. State the chosen trade-off and show the equal-capital control on the same dates.
 
 | Portfolio limit | Hard maximum |
 | --- | ---: |
 | Peak-to-trough drawdown on combined equity adjusted for cash flows | 20% |
-| Required margin divided by account equity at the same time | 75% |
+| Required margin divided by account equity at the same time | 80% |
 | Cumulative external deposits, including starting funding | USD $300,000 |
 
-Apply any tighter operating limits. Withdrawals leave deposit headroom unchanged. Trading gains can take account equity above $300,000. Check applicable broker and regulatory requirements. Mark missing evidence as **unverified**. Settlement observations establish results only at the times they cover.
+The published example reports and their evidence files record the earlier 75% firm policy. Use the dated source inputs for a new assessment under the 80% policy. Apply any tighter operating limits. Withdrawals leave deposit headroom unchanged. Trading gains can take account equity above $300,000. Check applicable broker and regulatory requirements. Mark missing evidence as **unverified**. Settlement observations establish results only at the times they cover.
 
 For an explicit deployment or margin study, `sizing-search` ranks allocations by `maximize_assigned_equity` or `maximize_mean_utilization`. Its receipt measures the requested sizing objective. A fixed capital-step budget is a separate benchmark.
 
@@ -150,7 +154,7 @@ results]. Save it to [output folder, default results/performance-atlas/].
    List the specific missing files or columns and show only supported results.
 
 3. Apply the portfolio sizing rules.
-   Check the full history against the 20% portfolio drawdown, 75% required
+   Check the full history against the 20% portfolio drawdown, 80% required
    margin/equity, and $300,000 gross external deposit limits. Count opening
    cash and positive external deposits. Do not credit withdrawals against
    the cap. Apply tighter limits. Verify broker and regulatory requirements.

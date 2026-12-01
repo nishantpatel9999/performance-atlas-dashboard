@@ -309,7 +309,7 @@ def test_fixed_pool_firm_deposit_cap_exact_with_gains_and_one_cent_over():
     assert r["status"] == "optimal" and r["selected"]["endingEquity"] > 30_000_000
     assert r["grossExternalDeposits"] == 30_000_000
     assert r["firmPolicy"] == capital.firm_policy()
-    assert r["limits"]["maxDrawdownBps"] == 2000 and r["limits"]["utilizationCapBps"] == 7500
+    assert r["limits"]["maxDrawdownBps"] == 2000 and r["limits"]["utilizationCapBps"] == 8000
     assert r["requestedLimits"]["maxDrawdownBps"] == 10000
     s["openingPool"] += 1
     r = search.evaluate(s)
@@ -325,13 +325,13 @@ def test_exact_drawdown_and_margin_boundaries_and_omitted_controls():
     s.update(openingPool=10000, marginScenarios=[], maxWeightDriftBps=10000)
     q = s["baselineContracts"]
     obs = s["sessions"][0]["members"]["a"]
-    obs.update(marginPerContract=7500, netPnl=0)
+    obs.update(marginPerContract=8000, netPnl=0)
     s["sessions"][1]["members"]["a"]["netPnl"] = -2000
     r = search.evaluate(s)
     assert r["requestedLimits"]["maxDrawdownBps"] is None
-    assert r["limits"]["maxDrawdownBps"] == 2000 and r["limits"]["utilizationCapBps"] == 7500
+    assert r["limits"]["maxDrawdownBps"] == 2000 and r["limits"]["utilizationCapBps"] == 8000
     row = search.replay(s, q)
-    assert row["peakUtilization"] == .75 and row["maxDrawdownFraction"] == .20
+    assert row["peakUtilization"] == .80 and row["maxDrawdownFraction"] == .20
     assert set(row["reasons"]) == {"pool_reserve"}
     obs["marginPerContract"] += 1
     s["sessions"][1]["members"]["a"]["netPnl"] -= 1
@@ -351,7 +351,7 @@ def test_legacy_fixed_policy_is_versioned_subject_to_shared_firm_gates():
     assert r["status"] == "feasible" and r["selected"]["endingEquity"] > 30_000_000
     assert r["schema"] == "atlas-equal-target-v2" and r["equalityBasis"] == "capital_step"
     assert r["firmPolicy"] == capital.firm_policy()
-    assert r["constraints"]["utilizationCapBps"] == 7500
+    assert r["constraints"]["utilizationCapBps"] == 8000
     assert r["constraints"]["maxDrawdownBps"] == 2000
     assert equal_target.check_evidence(r, r["equalTarget"])["scope"] == "construction_only"
     s.update(openingPool=30_000_001, utilizationCapBps=9000, maxDrawdownBps=9999)

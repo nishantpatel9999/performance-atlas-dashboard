@@ -128,9 +128,9 @@ def test_holdout_compares_effective_policy_in_both_directions(tmp_path, reverse)
     explicit = spec if reverse else later
     explicit.update(equalityBasis="equal_weight", commonCashReserve=0, riskBasis="portfolio_daily_sigma",
                     objective="maximize_assigned_equity",
-                    maxWeightDriftBps=0, maxDrawdownBps=3000, utilizationCapBps=7500,
+                    maxWeightDriftBps=0, maxDrawdownBps=3000, utilizationCapBps=8000,
                     maxGrossDepositsCents=40_000_000)
-    explicit["marginScenarios"][0]["capBps"] = 7500
+    explicit["marginScenarios"][0]["capBps"] = 8000
     explicit["marginScenarios"].reverse()
     path = tmp_path / "later.json"
     path.write_text(json.dumps(later))
@@ -202,6 +202,23 @@ def test_import_reconciles_funded_cash_and_shares_at_every_mark(tmp_path, change
     else:
         selected["residualEquityUsd"] += .01
     with pytest.raises(ValueError, match="sizingSearch"):
+        validate_bundle({"version": 1, "title": "Study", "series": [row]})
+
+
+@pytest.mark.parametrize("key,value", [("utilizationCapBps", 8001), ("utilizationCapBps", 0),
+                                        ("utilizationCapBps", 7999.5), ("scenario", 8001)])
+def test_import_rejects_invalid_effective_margin_cap(tmp_path, key, value):
+    from lab.performance.inputs import validate_bundle
+    spec = json.loads(EXAMPLE.read_bytes())
+    spec["marginScenarios"][0]["capBps"] = 9000
+    row = build(tmp_path, spec)
+    info = row["evidence"]["sizingSearch"]
+    assert info["marginScenarios"][0]["capBps"] == 8000
+    if key == "scenario":
+        info["marginScenarios"][0]["capBps"] = value
+    else:
+        info[key] = value
+    with pytest.raises(ValueError, match="invalid effective"):
         validate_bundle({"version": 1, "title": "Study", "series": [row]})
 
 

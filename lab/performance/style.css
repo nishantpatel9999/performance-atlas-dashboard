@@ -1934,11 +1934,6 @@ h1 { font-size: clamp(35px, 3.55vw, 56px); letter-spacing: -.05em; }
 .comparison-controls .toolbar { margin-bottom: 3px; }
 .comparison-controls .evidence-text { margin: 3px 0 9px; }
 .comparison-controls .explain { margin: 6px 0; }
-.overview-hero {
-  grid-template: "curve total" auto "curve supporting" auto / minmax(0, 2.35fr) minmax(225px, 1fr);
-  gap: 0 16px;
-}
-.overview-total > [data-annual-jump] { justify-self: start; margin-bottom: .6rem; }
 .annual-performance { break-inside: auto; }
 .year-details { border-top: 1px solid var(--line); }
 .year-details summary {
@@ -1974,47 +1969,12 @@ h1 { font-size: clamp(35px, 3.55vw, 56px); letter-spacing: -.05em; }
   .year-result strong { grid-row: 1; }
 }
 .annual-averages .metric-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .5rem 1.5rem; }
-.overview-hero > .panel { grid-area: curve; border-top: 3px solid var(--brand); }
-.overview-total, .overview-metrics { background: var(--faint); border: 1px solid var(--line); padding-inline: 22px; min-width: 0; }
-.overview-total { grid-area: total; display: grid; align-items: end; padding-top: 22px; border-bottom: 0; border-radius: 10px 10px 0 0; }
-.overview-metrics { grid-area: supporting; padding-bottom: 18px; border-top: 0; border-radius: 0 0 10px 10px; }
-.overview-hero .kpi { padding: 11px 0; }
-.overview-hero .kpi + .kpi::before { display: none; }
-.overview-metrics .kpi { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
-.overview-metrics .kpi-value { font-size: 20px; font-weight: 620; margin: 0; }
-.overview-total .kpi-value { font-size: clamp(34px, 3.3vw, 52px); line-height: 1.15; margin-block: 3px; }
 .kpi-value, .metric-list dd { overflow-wrap: anywhere; }
-.overview-hero .kpi-label { font-size: 13px; }
-.overview-metrics .kpi-foot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-width: 900px) {
-  .overview-hero { grid-template: "total" auto "curve" auto "supporting" auto / minmax(0, 1fr); gap: 0; }
-  .overview-total { display: block; padding: 0 16px; background: var(--panel); border-top: 3px solid var(--brand); }
-  .overview-total .kpi { display: flex; align-items: baseline; justify-content: space-between; gap: 7px; padding: 10px 0 8px; border-bottom: 1px solid var(--line); }
-  .overview-total .kpi-value { font-size: 28px; margin: 0; }
-  .overview-total .kpi-foot { display: none; }
-  .overview-hero > .panel { border-block: 0; border-radius: 0; }
-  .overview-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0; border-top: 1px solid var(--line); }
-  .overview-metrics .kpi { display: block; border: 0; padding: 10px; }
-  .overview-metrics .kpi + .kpi { border-left: 1px solid var(--line); }
-  .overview-metrics .kpi-value { font-size: 20px; margin-top: 3px; }
-}
 @media (min-width: 761px) and (max-width: 1150px) {
   .filterbar { flex-wrap: wrap; }
   .history-controls { flex-basis: 24rem; }
   .scope button { padding-inline: 8px; }
   .range-control { margin-left: auto; }
-}
-@media (max-width: 900px) {
-  .overview-hero { grid-template-columns: minmax(0, 1fr); }
-  .overview-hero > .kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; }
-  .overview-hero .kpi, .overview-hero .kpi:first-child, .overview-hero .kpi + .kpi {
-    display: block; padding: 12px 14px; border-top: 0;
-  }
-  .overview-hero .kpi + .kpi { border-left: 1px solid var(--line); }
-  .overview-hero .kpi .kpi-value, .overview-hero .kpi:first-child .kpi-value {
-    font-size: 25px; line-height: 1.2; margin: 4px 0 0;
-  }
-  .overview-hero .kpi:first-child .kpi-foot { display: none; }
 }
 @media (max-width: 760px) {
   #sidebar { width: min(280px, 85vw); }
@@ -2200,70 +2160,43 @@ main { max-width: calc(1500px + 2 * var(--gutter)); padding: clamp(22px, 2.6vw, 
 #view .table-wrap tbody tr:hover { background: var(--brand-soft); }
 footer { border-top: 3px double var(--rule); }
 
-/* Total return and its curve share a spread. The lower strip carries the readings. */
 #view .overview-hero {
-  grid-template: "total curve" minmax(0, auto) "supporting supporting" auto / minmax(0, .9fr) minmax(0, 2fr);
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(17rem, 1fr);
   gap: 0;
+  align-items: start;
   border-block: 2px solid var(--ink);
   background: var(--panel);
-  margin-block-end: clamp(20px, 2.2vw, 36px);
+  margin-bottom: 1.5rem;
 }
-#view .overview-total {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 16px;
-  padding: clamp(20px, 2.6vw, 44px);
-  border: 0;
-  border-radius: 0;
-  color: var(--folio-text);
-  background-color: var(--folio);
-  background-image: repeating-radial-gradient(ellipse at 100% 110%, transparent 0 18px, #cadbff13 19px, transparent 20px 31px);
+#view .overview-hero > .panel { min-width: 0; padding: clamp(14px, 1.6vw, 26px); border: 0; }
+.overview-summary {
+  min-width: 0;
+  padding: 1rem clamp(14px, 1.5vw, 24px);
+  border-inline-start: 1px solid var(--line);
+  background: var(--faint);
+  overflow-wrap: anywhere;
 }
-.overview-total .kpi { max-width: 100%; }
-#view .overview-total .kpi { display: block; border: 0; padding: 0; }
-#view .overview-total .kpi-label { color: var(--folio-text); font-size: 14px; }
-#view .overview-total .kpi-value {
-  margin: 8px 0;
-  font: 500 clamp(40px, 4.65vw, 82px)/1.04 var(--serif);
-  letter-spacing: -.045em;
-  color: var(--folio-text);
-}
-#view .overview-total .kpi-value.positive { color: var(--folio-gain); }
-#view .overview-total .kpi-value.negative { color: var(--folio-loss); }
-#view .overview-total .kpi-foot { display: block; color: var(--folio-sub); }
-#view .overview-total .small-button {
-  margin: 0;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  border-bottom: 1px solid var(--folio-sub);
-  color: var(--folio-text);
-  background: transparent;
-}
-#view .overview-total :focus-visible { outline-color: var(--signal); }
-#view .overview-hero > .panel { padding: clamp(16px, 2vw, 32px); border: 0; }
-#view .overview-metrics {
+.overview-summary h2 { margin: 0; font: 500 1.35rem/1.2 var(--serif); }
+.overview-summary header small, .summary-note, .summary-limit { color: var(--muted); font-size: .76rem; }
+.overview-summary dl { margin: .35rem 0 .6rem; }
+.overview-summary dl > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 0;
-  border-top: 1px solid var(--rule);
-  border-radius: 0;
-  padding: 0;
-  background: var(--panel);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .12rem .75rem;
+  padding: .45rem 0;
+  border-bottom: 1px solid var(--line);
 }
-#view .overview-metrics .kpi {
-  display: block;
-  padding: 14px clamp(12px, 2vw, 32px);
-  border: 0;
-}
-#view .overview-metrics .kpi + .kpi { border-left: 1px solid var(--line); }
-#view .overview-metrics .kpi-value {
-  margin: 4px 0 0;
-  font: 500 clamp(24px, 2.25vw, 39px)/1.1 var(--serif);
-  letter-spacing: -.035em;
+.overview-summary .kpi-label { font-size: .82rem; }
+.overview-summary dd { margin: 0; }
+.overview-summary .kpi-value { max-width: 18ch; text-align: end; font: 600 1rem/1.2 var(--sans); }
+.overview-summary [data-metric="totalReturn"] .kpi-value { font: 500 clamp(1.5rem, 2vw, 2.2rem)/1.15 var(--serif); }
+.summary-note, .summary-limit { grid-column: 1/-1; }
+.summary-limit[data-state=failed] { color: var(--loss); font-weight: 650; }
+@media (max-width: 760px) {
+  #view .overview-hero { grid-template-columns: minmax(0, 1fr); }
+  .overview-summary { border-inline-start: 0; border-top: 1px solid var(--line); }
 }
 .kpi-value, .chart-reading strong, .metric-list dd { font-variant-numeric: lining-nums tabular-nums; }
 
@@ -2346,15 +2279,6 @@ footer { border-top: 3px double var(--rule); }
   .rail-label { color: var(--rail-sub); }
   #sidebar .rail-bottom { margin-top: auto; }
   .range-control .ranges button { min-height: 40px; }
-}
-@media (max-width: 640px) {
-  #view .overview-hero { grid-template: "total" auto "curve" auto "supporting" auto / minmax(0, 1fr); }
-  #view .overview-total { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 16px; }
-  #view .overview-total .kpi-value { font-size: clamp(36px, 9vw, 52px); margin-block: 3px; }
-  #view .overview-total .small-button { flex: none; }
-  #view .overview-metrics .kpi { padding: 10px 8px; }
-  #view .overview-metrics .kpi-label { font-size: 11px; }
-  #view .overview-metrics .kpi-value { font-size: 23px; }
 }
 @media (max-width: 355px) {
   .topbar .actions { gap: 2px; }

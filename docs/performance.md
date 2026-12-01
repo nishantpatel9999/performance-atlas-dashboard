@@ -103,6 +103,8 @@ Custom shell producers using the pinned package must replace the template’s `<
 
 ## Overview measures
 
+The summary beside the equity curve shows return, CAGR, drawdown, Sharpe and peak matched margin use for the selected dates. Portfolio rows also show full-history limits and their status. Deposits include opening funding. A dated funding snapshot shows its source date and currency. A full-history funding receipt retains its scope when the date filter changes. Evidence and methods lists the policy sources.
+
 Portfolio and strategy Overview cards use the selected series and date range. Expand a card for its definition, observation counts, source limits and related report view.
 
 - **Peak margin utilization** divides each observed requirement by positive account equity at the same timestamp. The highest matched ratio determines the peak. Its date, margin, equity, currency, sampling and basis appear together. The activity fallback uses USD account marks and gives broker requirements priority over estimates and later-schedule scenarios. A daily UTC account can match a date-only activity close to the final equity mark of the same session. Intraday requirements need an exact equity timestamp.
@@ -117,6 +119,14 @@ Trade statistics require a complete dated ledger. Set `evidence.tradeCoverage` t
 ### Trade return inputs
 
 Inline trades and `tradesCsv` accept either `netReturnFraction` (0.02 means 2% after all costs) or `capitalBase` (finite and positive). Use the same trade, execution size and net P&L unit for the numerator and denominator. Supply `series.tradeReturnBasis` to document the positive capital base and its source. Leave missing fields absent or CSV cells blank. For example, net P&L of 12 on documented entry capital of 600 gives a return of 0.02. Preserve the native trade P&L field. A portfolio requires its own matched trades and capital records.
+
+Use `tradeColumns` with `tradesCsv` to map canonical trade fields to source column names. For example, `{"time":"exit_time","entryTime":"entry_time","pnl":"net_pnl","netReturnPercent":"after_costs_pct"}` imports a closed-trade ledger with percentage-point returns. A value of 2 in that percent column means 2%. The canonical `netReturnFraction` for the same return is 0.02. Every mapped header must exist. Blank optional cells remain missing. Date filters use the exit timestamp, including both endpoints.
+
+When a complete ledger lacks a documented per-trade capital base, Atlas can show **Average trade impact on account (%)**. For each selected close, it divides net trade P&L by the last recorded positive account equity strictly before entry. It gives each trade equal weight. This estimate uses the whole account. Trade expectancy on the trade's own capital base keeps priority, and the two bases are never mixed.
+
+Use `entryTime` in dated trade rows and the trade CSV when available. Atlas can infer entry from the exit time and `holdingHours`. The expanded measure shows how many entries were inferred and the longest interval from a prior equity mark to an entry. For an indexed report, set `tradeAccountEquityDiagnostic` to a documented cash account equity history in the same currency as the trade P&L. Atlas can also use the cash equity diagnostic named in `marginUtilization.equityDiagnostic`. For a native cash equity series, declare `tradeAccountEquityBasis: "marked_account"`. Select these sources only when they measure the same account as the trade ledger. Supply `tradeSummary.currency` when the portfolio chart uses index points and its trades use cash.
+
+If neither percentage has full coverage, Atlas displays average net P&L in its original unit for a complete, nonempty dated ledger. A measured zero remains visible. A missing or nonpositive prior equity mark prevents the estimate. A filtered report matches each trade against the full source equity history, including entries before the selected dates.
 
 ### Matched margin inputs
 
@@ -273,7 +283,7 @@ Open the HTTPS URL printed by Serve, check the selected portfolio and compare th
 
 ### Check portfolio limits and equal-weight labels
 
-For every portfolio report combined drawdown against 20%, same-time required margin/equity against 75%, and cumulative external deposits including the opening deposit against USD $300,000. Apply any stricter effective caps. Withdrawals do not restore deposit headroom. Trading gains may lift equity above $300,000. Show measured breaches at their actual timestamps. Label missing broker or intraday coverage unverified and withhold a full pass. Check [the complete evidence requirements](portfolio-sizing.md#hard-limits-for-every-portfolio).
+For every portfolio report combined drawdown against 20%, same-time required margin/equity against 80%, and cumulative external deposits including the opening deposit against USD $300,000. Apply any stricter effective caps. Withdrawals do not restore deposit headroom. Trading gains may lift equity above $300,000. Show measured breaches at their actual timestamps. Label missing broker or intraday coverage unverified and withhold a full pass. Check [the complete evidence requirements](portfolio-sizing.md#hard-limits-for-every-portfolio).
 
 For a portfolio selection, follow the [input guide](portfolio-selection-input.md) and run `python -m lab.portfolio_selection INPUT.json` from the Atlas source root. Give the proposed group and equal-capital comparator separate identities. Match the dated allocations, funded allowances after reserve, deployed amounts, idle cash and whole quantities to their replays. Report the fit and longer pre-holdout results, concentration challenges, blocked candidates, tested coverage and gaps. Reconcile the report to the exact selected vector. Identify an empty selection and its reasons. The owner decides whether to fund a proposal.
 

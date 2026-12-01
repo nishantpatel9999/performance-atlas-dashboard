@@ -167,6 +167,22 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn(f"{release.RAW}/{sha}/lab/selection_funnel.py", self.git.urls)
             self.assertFalse(any("account.json" in url for url in self.git.urls))
 
+    def test_pinned_quarterly_rebalance_launches_from_the_callers_account_file(self):
+        from runpy import run_path
+        sha = self.git.heads[0]
+        root = Path(__file__).resolve().parents[1]
+        children = self.git.responses[f"{release.API}/git/trees/{'5' * 40}"]["tree"]
+        for name in ("capital.py", "equal_target.py", "sizing_search.py", "portfolio_selection.py",
+                     "portfolio_alternatives.py", "selection_funnel.py", "quarterly_rebalance.py"):
+            children.append(self.git.file(sha, "lab", name, (root / "lab" / name).read_bytes()))
+        with caller_project():
+            fixture = run_path(str(root / "tests/test_quarterly_rebalance.py"))["problem"]()
+            Path("book.json").write_text(json.dumps(fixture))
+            status, _, err = self.invoke("--revision", sha, "quarterly-rebalance", "book.json", "--output", "out.json")
+            self.assertEqual(status, 0, err)
+            self.assertEqual(len(json.loads(Path("out.json").read_text())["quarters"]), 2)
+            self.assertFalse(any("book.json" in url for url in self.git.urls))
+
     def test_resolve_queries_again_and_uses_the_utc_committer_date(self):
         for sha, date in zip(self.git.heads, ["2025.12.31", "2026.01.01"]):
             status, output, error = self.invoke("resolve")

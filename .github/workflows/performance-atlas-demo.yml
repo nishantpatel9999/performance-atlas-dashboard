@@ -45,6 +45,7 @@ jobs:
           if stamp["revision"] != os.environ["GITHUB_SHA"]:
               raise ValueError("Demo source differs from the release revision")
           PYTHON
+          ATLAS_PUBLIC_DEMO=public/index.html python -m pytest -q tests/test_overview_summary.py tests/test_reader_summaries.py tests/test_historical_policy.py
           cp public/index.html public/performance-atlas.html
           sha256sum public/index.html | cut -d' ' -f1 > public/sha256.txt
           echo "digest=$(cat public/sha256.txt)" >> "$GITHUB_OUTPUT"

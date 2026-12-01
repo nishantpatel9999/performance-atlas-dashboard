@@ -31,7 +31,7 @@ The selector measures the **combined account** twice, from the opening capital a
 
 ## Set the objective before testing
 
-The selection profile caps combined drawdown at 15% in each window and peak required margin at 40% of opening capital. The outer account policy caps matched margin at 75% of marked equity and funding at $300,000 of gross deposits including opening. The reserve and doubled-cost tests apply to the portfolio. Record lower mandate limits where needed.
+The selection profile caps combined drawdown at 15% in each window and peak required margin at 40% of opening capital. The outer account policy caps matched margin at 80% of marked equity and funding at $300,000 of gross deposits including opening. The reserve and doubled-cost tests apply to the portfolio. Record lower mandate limits where needed.
 
 The default growth measure is compound annual growth (`cagr`). Use `mandate.growthMetric = "meanCalendarYearReturn"` to prioritize the arithmetic average over complete years. Supply a dated opening mark and actual market year-end dates. Compare both growth figures with the equal-capital control. For equity smoothness the selector compares variability in period returns. Member correlation measures whether strategy net P&L tends to rise and fall together on matched dates. Family concentration measures whether capital depends on a small number of shared markets, even when signals trade on different days.
 

@@ -27,7 +27,7 @@ FREQUENCIES = ("daily", "weekly", "monthly", "annual")
 REQUIRED = {"id", "name", "kind", "currency", "periodsPerYear", "frequency", "times", "equity"}
 TEXT = {"assetClass", "family", "accounting", "costModel", "source", "status", "benchmarkId"}
 OBJECTS = {"costs", "tradeSummary", "sourceMetrics", "evidence"}
-OPTIONAL = TEXT | OBJECTS | {"tradeReturnBasis", "marginUtilization", "trades", "holdings", "notes", "sessionDates", "diagnostics", "activity", "allocation"}
+OPTIONAL = TEXT | OBJECTS | {"tradeReturnBasis", "tradeAccountEquityDiagnostic", "tradeAccountEquityBasis", "marginUtilization", "trades", "holdings", "notes", "sessionDates", "diagnostics", "activity", "allocation"}
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 MILLISECOND = timedelta(milliseconds=1)
 
@@ -113,7 +113,7 @@ def _closed_trades(value, first, last, terminal, where):
     kept = []
     for i, row in enumerate(_array(value, where)):
         field = f"{where}[{i}]"
-        _fields(row, {"time", "pnl"}, {"time", "pnl", "side", "holdingHours", "netReturnFraction", "capitalBase"}, field)
+        _fields(row, {"time", "pnl"}, {"time", "pnl", "side", "holdingHours", "netReturnFraction", "capitalBase", "entryTime"}, field)
         t = _timestamp(row["time"], f"{field}.time")
         _number(row["pnl"], f"{field}.pnl")
         if "netReturnFraction" in row:
@@ -124,6 +124,8 @@ def _closed_trades(value, first, last, terminal, where):
                 raise ValueError(f"{field}.netReturnFraction must have the sign of net pnl")
         if "capitalBase" in row and _number(row["capitalBase"], f"{field}.capitalBase") <= 0:
             raise ValueError(f"{field}.capitalBase must be positive")
+        if "entryTime" in row and _timestamp(row["entryTime"], f"{field}.entryTime") > t:
+            raise ValueError(f"{field}.entryTime cannot occur after the exit")
         if not first <= t <= last:
             raise ValueError(f"{field}.time is outside the source equity history")
         if "side" in row:
@@ -381,6 +383,19 @@ def _validate_series(item, where, evaluated):
     if "diagnostics" in item:
         result["diagnostics"] = _diagnostics(item["diagnostics"], times[0], times[-1], times[stop - 1],
                                              f"{where}.diagnostics")
+    cash_source = item.get("tradeAccountEquityDiagnostic")
+    cash_basis = item.get("tradeAccountEquityBasis")
+    trade_summary = item.get("tradeSummary", {})
+    trade_currency = trade_summary.get("currency", item["currency"]) if isinstance(trade_summary, dict) else item["currency"]
+    if "tradeAccountEquityDiagnostic" in item:
+        _text(cash_source, f"{where}.tradeAccountEquityDiagnostic")
+        diagnostic = next((d for d in result.get("diagnostics", []) if d["name"] == cash_source), None)
+        if not diagnostic or not re.fullmatch(r"[A-Z]{3}", diagnostic["unit"]) or diagnostic["unit"] != trade_currency:
+            raise ValueError(f"{where}.tradeAccountEquityDiagnostic requires marked account equity in the trade P&L currency")
+    if "tradeAccountEquityBasis" in item:
+        if (cash_basis != "marked_account" or cash_source or not re.fullmatch(r"[A-Z]{3}", item["currency"])
+                or item["currency"] != trade_currency):
+            raise ValueError(f"{where}.tradeAccountEquityBasis requires a native marked account equity series in the trade P&L currency")
     if "marginUtilization" in item:
         spec = item["marginUtilization"]
         field = f"{where}.marginUtilization"
@@ -424,6 +439,9 @@ def _validate_series(item, where, evaluated):
         if not isinstance(item[key], dict):
             raise ValueError(f"{where}.{key} must be an object")
         _json_value(item[key], f"{where}.{key}")
+    if "quarterlyRebalance" in item.get("evidence", {}):
+        from .quarterly_report import check_series
+        check_series(result, evaluated)
     if "portfolioSelection" in item.get("evidence", {}):
         from .selection_report import check_selection_series
         check_selection_series(result, evaluated)
@@ -534,18 +552,32 @@ def _csv_number(raw, column):
         raise ValueError(f"{column} requires a finite decimal number, got {raw!r}") from exc
 
 
-def _trade_csv(path):
+def _trade_csv(path, mapping):
+    # Mappings are explicit so a gross P&L, price return or opening date
+    # cannot silently stand in for a net outcome at the exit.
+    canonical = ("time", "pnl", "entryTime", "side", "holdingHours", "netReturnFraction", "capitalBase")
+    _fields(mapping, set(), set(canonical) | {"netReturnPercent"}, "tradeColumns")
+    columns = {key: key for key in canonical}
+    columns.update({key: _text(value, f"tradeColumns.{key}") for key, value in mapping.items()})
+    if len(set(columns.values())) != len(columns):
+        raise ValueError("tradeColumns must use distinct source columns")
+    required = [columns[key] for key in dict.fromkeys(["time", "pnl", *mapping])]
     trades = []
-    for line, row in _csv_rows(path, ["time", "pnl"]):
+    for line, fields in _csv_rows(path, required):
         try:
+            row = {key: fields.get(name, "").strip() for key, name in columns.items()}
             trade = {"time": parse_time(row["time"]), "pnl": _csv_number(row["pnl"], "pnl")}
-            if row.get("side"):
+            if row["entryTime"]:
+                trade["entryTime"] = parse_time(row["entryTime"])
+            if row["side"]:
                 trade["side"] = row["side"]
-            for key in ("netReturnFraction", "capitalBase"):
-                if row.get(key):
+            for key in ("netReturnFraction", "capitalBase", "holdingHours"):
+                if row[key]:
                     trade[key] = _csv_number(row[key], key)
-            if row.get("holdingHours"):
-                trade["holdingHours"] = _csv_number(row["holdingHours"], "holdingHours")
+            if row.get("netReturnPercent"):
+                if "netReturnFraction" in trade:
+                    raise ValueError("supply one return unit per trade")
+                trade["netReturnFraction"] = _csv_number(row["netReturnPercent"], "netReturnPercent") / 100
         except ValueError as exc:
             raise ValueError(f"{path}:{line}: {exc}") from exc
         trades.append(trade)
@@ -668,6 +700,15 @@ def load_config(path, *, output=None):
     for row in _array(config.get("series"), "series"):
         if not isinstance(row, dict):
             raise ValueError("each series must be a JSON object")
+        if "quarterlyRebalanceFile" in row:
+            from .quarterly_report import make_series
+            source = _read_json(_csv_path(path.parent, row.pop("quarterlyRebalanceFile"), output_path))
+            generated = make_series(row, source)
+            record = generated["evidence"]["quarterlyRebalance"]
+            evaluated[id(record)] = record
+            row.clear()
+            row.update(generated)
+            continue
         if "portfolioSelectionFile" in row:
             from .selection_report import attach_selection
             source = _read_json(_csv_path(path.parent, row.pop("portfolioSelectionFile"), output_path))
@@ -688,7 +729,8 @@ def load_config(path, *, output=None):
         if "tradesCsv" in row:
             if "trades" in row:
                 raise ValueError("supply either trades or tradesCsv")
-            row["trades"] = _trade_csv(_csv_path(path.parent, row.pop("tradesCsv"), output_path))
+            row["trades"] = _trade_csv(_csv_path(path.parent, row.pop("tradesCsv"), output_path),
+                                       row.pop("tradeColumns", {}))
         if "activityFile" in row:
             from .activity import load_activity_file
             if "activity" in row:

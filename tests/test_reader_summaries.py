@@ -38,7 +38,7 @@ def test_all_routes_link_to_evidence_without_losing_selection(page, tmp_path):
     render_bundle(bundle, report)
     for kind in ("portfolio", "strategy"):
         series = next(s for s in bundle["series"] if s["kind"] == kind)
-        routes = ["overview", "drawdowns", "rolling", "calendar", "trades", "explorer", "compare", "evidence"]
+        routes = ["drawdowns", "rolling", "calendar", "trades", "explorer", "compare", "evidence"]
         if kind == "portfolio":
             routes.append("activity")
         for route in routes:
@@ -75,18 +75,19 @@ def test_endpoints_index_cash_drawdown_and_trade_filters(page, tmp_path):
     render_bundle(dict(version=1, title="Scope checks", series=[portfolio, strategy]), report)
     scope = "?portfolio=p&range=Custom&from=2024-01-02&to=2024-01-03"
     page.goto(report.as_uri() + "#overview" + scope)
-    value = read(page)
-    assert "100.00 to 150.00 USD (+50.00%)" in value
-    assert "200.00 USD as of 2024-01-02" in value and "900.00" not in value
-    assert "Trading profit requires a cash-flow reconciliation" in value
+    summary = page.locator("[data-overview-summary]")
+    assert summary.locator('[data-metric="totalReturn"] .kpi-value').inner_text() == "+50.00%"
+    deposits = summary.locator('[data-metric="deposits"]')
+    assert deposits.locator(".kpi-value").inner_text() == "200.00 USD"
+    assert "2024-01-02" in deposits.locator(".summary-note").inner_text()
+    assert "Full history · $900 /" in deposits.locator(".summary-limit").inner_text()
     page.goto(report.as_uri() + "#drawdowns" + scope)
     value = read(page)
     assert "25.00%" in value and "02 Jan 2024 to 03 Jan 2024" in value
     assert "still below" in value
     page.goto(report.as_uri() + "#overview?strategy=s")
-    assert "100.00 to 90.00 index points (-10.00%)" in read(page)
-    assert "missing return interval" in read(page)
-    assert "USD" not in read(page)
+    assert summary.locator('[data-metric="totalReturn"] .kpi-value').inner_text() == "-10.00%"
+    assert summary.locator(".summary-limit").count() == 0
     page.goto(report.as_uri() + "#trades?strategy=s")
     assert "9.00 index points" in read(page) and "partial" in read(page)
     page.locator('[data-trade-direction="short"]').click()
@@ -110,8 +111,7 @@ def test_endpoints_index_cash_drawdown_and_trade_filters(page, tmp_path):
     assert "no equity marks" in read(page)
     assert "%" not in read(page)
     page.goto(report.as_uri() + "#overview?strategy=s&range=Custom&from=2024-01-01&to=2024-01-01")
-    assert "One opening mark" in read(page)
-    assert "%" not in read(page)
+    assert summary.locator('[data-metric="totalReturn"] .kpi-value').inner_text() == "—"
     page.goto(report.as_uri() + "#overview?strategy=s&range=Custom&from=2024-01-04&to=2024-01-04")
     page.locator("[data-reader-summary]").get_by_role("button", name="Show full history").click()
-    assert "100.00 to 90.00 index points" in read(page)
+    assert summary.locator('[data-metric="totalReturn"] .kpi-value').inner_text() == "-10.00%"

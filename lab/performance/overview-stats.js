@@ -11,6 +11,10 @@
   const month = time => day(time).slice(0, 7);
   const inside = (t, range) => t >= range.start && t <= range.end;
   const finite = Number.isFinite;
+  function tradePnlUnit(series) {
+    const unit = series.tradeSummary?.currency || series.currency;
+    return unit === "INDEX" ? "index points" : unit;
+  }
 
   function marginPeak(series, range) {
     const spec = series.marginUtilization;
@@ -77,13 +81,46 @@
       basis: basisNames[basis || spec?.basis], sampling: sampling || (best?.intraday ? "Matched intraday and closing marks" : "Session closes")};
   }
 
+  function accountEquity(series) {
+    const explicit = series.tradeAccountEquityDiagnostic;
+    const name = explicit || (series.tradeAccountEquityBasis === "marked_account" ? null : series.marginUtilization?.equityDiagnostic);
+    // A matched margin equity source already identifies cash account equity.
+    // An indexed or per-unit performance curve cannot supply cash capital.
+    const diagnostic = name ? series.diagnostics?.find(d => d.name === name) : null;
+    const currency = series.tradeSummary?.currency || series.currency;
+    if (!/^[A-Z]{3}$/.test(currency || "")) return null;
+    if (diagnostic) return diagnostic.unit === currency ? diagnostic : null;
+    if (name) return null;
+    const native = series.tradeAccountEquityBasis === "marked_account" || series.marginUtilization;
+    return native && series.currency === currency
+      ? {name: "Marked account equity", times: series.times, values: series.equity} : null;
+  }
+
+  function previousTradeEquity(history, trade) {
+    if (!history?.times.length) return null;
+    const entry = trade.entryTime ?? (finite(trade.holdingHours) && trade.holdingHours >= 0
+      ? trade.time - Math.round(trade.holdingHours * 3600000) : null);
+    const times = history.times;
+    if (!Number.isSafeInteger(entry) || entry > trade.time || entry > times.at(-1)) return null;
+    let lo = 0, hi = times.length;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (times[mid] < entry) lo = mid + 1;
+      else hi = mid;
+    }
+    const value = history.values[lo - 1];
+    if (!finite(value) || value <= 0) return null;
+    const ratio = trade.pnl / value;
+    return finite(ratio) ? {ratio, lag: entry - times[lo - 1]} : null;
+  }
+
   function tradeMetrics(series, analysis, range) {
     const ledger = series.trades;
     const selected = (ledger || []).filter(row => inside(row.time, range));
     const summary = series.tradeSummary || {};
     const totals = [summary.closedTrades, summary.count].filter(Number.isSafeInteger);
     const evidence = series.evidence || {};
-    const flags = [evidence.tradeCoverage, evidence.sourceHorizon?.tradeCoverage].filter(Boolean);
+    const flags = [evidence.tradeCoverage, evidence.sourceHorizon?.tradeCoverage].filter(v => typeof v === "string");
     const partial = flags.some(v => /partial|incomplete/i.test(v));
     const conflict = totals.some(n => n !== ledger?.length);
     const complete = Array.isArray(ledger) && !partial && !conflict &&
@@ -92,31 +129,47 @@
       conflict ? "Source and dated counts differ" : !complete ? "Ledger completeness unconfirmed" : "Complete dated ledger";
     const months = new Map(analysis.months.filter(p => p.coverage === "full" && series.frequency !== "annual")
       .map(p => [p.year + "-" + String(p.month).padStart(2, "0"), 0]));
-    let wins = 0, flat = 0, valid = 0, mean = 0, direct = 0;
+    const account = accountEquity(series);
+    const {tradeAverage} = typeof module !== "undefined" && module.exports
+      ? require("./details.js") : window.PerformanceDetails;
+    const cash = tradeAverage(), returns = tradeAverage(), impact = tradeAverage();
+    let wins = 0, flat = 0, direct = 0, inferred = 0, longestLag = 0;
     for (const row of selected) {
       if (row.pnl > 0) wins++;
       if (row.pnl === 0) flat++;
       const key = month(row.time);
       if (months.has(key)) months.set(key, months.get(key) + 1);
+      if (finite(row.pnl)) {
+        cash.add(row.pnl);
+        const match = previousTradeEquity(account, row);
+        if (match) {
+          impact.add(match.ratio);
+          if (row.entryTime == null) inferred++;
+          longestLag = Math.max(longestLag, match.lag);
+        }
+      }
       const explicit = finite(row.netReturnFraction);
       const value = explicit ? row.netReturnFraction : row.capitalBase > 0 ? row.pnl / row.capitalBase : null;
       if (finite(value) && series.tradeReturnBasis) {
-        valid++;
+        returns.add(value);
         if (explicit) direct++;
-        mean = mean * ((valid - 1) / valid) + value / valid;
       }
     }
     const closes = [...months.values()].reduce((sum, n) => sum + n, 0);
     const n = selected.length;
+    const valid = returns.count, matched = impact.count;
+    const measured = sample => complete && n && sample.count === n ? sample.value : null;
     return {n, wins, flat, losses: n - wins - flat, valid, direct, complete, scope, months, closes,
+      cashExpectancy: measured(cash),
+      accountImpact: measured(impact),
+      accountSource: account?.name, matched, inferred, longestLag,
       winRate: complete && n ? wins / n : null,
-      expectancy: complete && n && valid === n && finite(mean) ? mean : null,
+      expectancy: measured(returns),
       frequency: complete && months.size ? closes / months.size : null};
   }
 
-  function render(series, analysis, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}) {
+  function render(series, analysis, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}, margin = marginPeak(series, range)) {
     if (series.kind === "benchmark") return "";
-    const margin = marginPeak(series, range);
     const trade = tradeMetrics(series, analysis, range);
     const years = analysis.years.filter(p => p.coverage === "full" && finite(p.return));
     let marks = 0, depth = 0;
@@ -141,6 +194,32 @@
     const exclusions = analysis.years.length - years.length;
     const zeroMonths = [...trade.months.values()].filter(n => n === 0).length;
     const matchNote = count(trade.valid) + " of " + count(trade.n) + " closes with returns";
+    const estimated = !finite(trade.expectancy) && finite(trade.accountImpact);
+    const accountNote = count(trade.matched) + " of " + count(trade.n) + " closes matched";
+    const pnlUnit = tradePnlUnit(series);
+    const expectancyRows = [["Ledger", trade.scope], ["Trade return coverage", matchNote],
+      ["Supplied net returns", count(trade.direct)], ["Returns from net P&L and capital", count(trade.valid - trade.direct)],
+      ["Trade capital basis", series.tradeReturnBasis || "Missing"]];
+    if (finite(trade.cashExpectancy)) expectancyRows.push(["Average net P&L per trade", decimal(trade.cashExpectancy, 2) + " " + pnlUnit]);
+    if (trade.accountSource) expectancyRows.push(["Account equity source", trade.accountSource],
+      ["Account impact coverage", accountNote]);
+    if (estimated) expectancyRows.push(["Entries inferred from holding duration", count(trade.inferred)],
+      ["Longest interval from equity mark to entry", decimal(trade.longestLag / 3600000, 1) + " hours"]);
+    let expectancyLabel = "Trade expectancy (%)", expectancyValue = percent(trade.expectancy);
+    let expectancyNote = !trade.complete ? trade.scope : trade.n ? matchNote : "No closed trades";
+    let definition = "Arithmetic mean of net percentage returns per closed trade on its documented capital base. Each exit has equal weight.";
+    if (estimated) {
+      expectancyLabel = "Average trade impact on account (%)";
+      expectancyValue = percent(trade.accountImpact);
+      expectancyNote = "Estimate · " + accountNote;
+      definition = "Average net trade P&L divided by the last recorded account equity strictly before each entry, calculated separately for each trade. Each exit has equal weight.";
+    } else if (!finite(trade.expectancy) && finite(trade.cashExpectancy)) {
+      expectancyLabel = "Trade expectancy (" + pnlUnit + ")";
+      expectancyValue = decimal(trade.cashExpectancy, 2) + " " + pnlUnit;
+      expectancyNote = "Percentage unavailable · " + matchNote;
+      definition = "Average net profit or loss per closed trade. A percentage requires a documented return basis for every selected close.";
+    }
+    expectancyRows.push(["Period", "Trades closed in the selected dates (UTC)"]);
     const cards = [
       card("margin", "Peak margin utilization", percent(peak?.ratio),
         peak ? margin.basis + " · " + margin.sampling + (margin.missing ? " · partial marks" : "") : "Matched account marks unavailable",
@@ -160,15 +239,13 @@
       card("win", "Closed-trade win rate", percent(trade.winRate), trade.complete ? count(trade.n) + " closed trades" : trade.scope,
         "Winning net closed trades divided by all closed trades in the selected dates. Losses and flat outcomes both count in the denominator.",
         [["Ledger", trade.scope], ["Observed wins", count(trade.wins)], ["Observed losses", count(trade.losses)], ["Observed flats", count(trade.flat)]], "trades", "Explore outcomes"),
-      card("expectancy", "Trade expectancy (%)", percent(trade.expectancy), trade.complete ? matchNote : trade.scope,
-        "Arithmetic mean of net percentage returns per closed trade. Each exit has equal weight. Every selected trade needs a return on its documented positive capital base.",
-        [["Ledger", trade.scope], ["Return coverage", matchNote], ["Supplied net returns", count(trade.direct)], ["Returns from net P&L and capital", count(trade.valid - trade.direct)],
-         ["Denominator basis", series.tradeReturnBasis || "Unavailable"]], "trades", "Explore trade outcomes"),
+      card("expectancy", expectancyLabel, expectancyValue, expectancyNote, definition,
+        expectancyRows, "trades", "Explore trade outcomes"),
     ];
     return panel("Trading and risk measures", "Select a measure to see its calculation and source coverage.",
       '<div class="overview-stat-grid">' + cards.join("") + "</div>", "", "standalone") + (marginCharts && margin.history.length ? marginCharts(margin, series) : "");
   }
-  const api = {render, marginPeak, tradeMetrics};
+  const api = {render, marginPeak, tradeMetrics, tradePnlUnit};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window !== "undefined") window.OverviewStats = api;
 })();

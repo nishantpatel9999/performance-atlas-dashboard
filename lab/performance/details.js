@@ -101,6 +101,16 @@
     return bucket.avgWin * (bucket.wins / bucket.count) + bucket.avgLoss * (bucket.losses / bucket.count);
   }
 
+  // Share the compensated mean used by the trade table with Overview.
+  function tradeAverage() {
+    const bucket = tradeBucket();
+    return {
+      add(value) { recordPnl(bucket, value); },
+      get count() { return bucket.count; },
+      get value() { return bucket.count ? numberOrNull(meanPnl(bucket)) : null; },
+    };
+  }
+
   function totalPnl(bucket) {
     const net = bucket.pnl + bucket.correction;
     return finite(net) ? net : numberOrNull(meanPnl(bucket) * bucket.count);
@@ -995,6 +1005,6 @@
     return entries.concat(researchFamilies.map(args => familyCoverage(series.evidence?.results, ...args)));
   }
 
-  return Object.freeze({ sessionSeries, benchmark, trades, tails, correlationMatrix, strategyGroups, attribution, evidenceCoverage,
+  return Object.freeze({ sessionSeries, benchmark, trades, tradeAverage, tails, correlationMatrix, strategyGroups, attribution, evidenceCoverage,
     returnMeasures, monthlyAmounts, calendarAverages, profitableWindows });
 });

@@ -143,6 +143,16 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(obj["coverage"]["exposure.avg_gross_exposure"]["status"], "not_available")
         self.assertEqual(obj["coverage"]["trades.count"]["status"], "not_available")
 
+    def test_cash_ledger_keeps_its_unit_on_an_index_curve(self):
+        row = marked(currency="INDEX", trades=[{"time": DAY, "pnl": 12}],
+                     tradeSummary={"closedTrades": 1, "currency": "USD"})
+        obj = evidence.build_manifest(report(self.folder, row))
+        self.assertEqual(obj["trade_scope"]["currency"], "USD")
+        self.assertEqual(obj["trades"]["expectancy_per_trade"], 12)
+        self.assertNotIn("equity_change_minus_closed_pnl", obj["trade_scope"])
+        removal = next(r for r in obj["results"] if r["family"] == "winner_removal")
+        self.assertEqual(removal["settings"]["unit"], "USD")
+
     def test_dated_trade_results_reconcile_and_full_sources_stay_labeled(self):
         pnl = [7, -2, 1, 0]
         series = marked(trades=[{"time": t, "pnl": x} for t, x in zip([0, DAY, 2 * DAY, 3 * DAY], pnl)],

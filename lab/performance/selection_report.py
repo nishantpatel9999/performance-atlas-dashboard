@@ -73,7 +73,10 @@ def verified_receipt(info):
             "expected an atlas-portfolio-selection-v1 receipt")
     source = info.get("sourceInput")
     require(isinstance(source, dict), "sourceInput required to reproduce the research comparison")
+    from lab.capital import firm_policy
     from lab.portfolio_selection import evaluate
+    require(same_json(info.get("firmPolicy"), firm_policy()),
+            "policy version or ceilings differ. Rerun sourceInput for a current receipt")
     try:
         expected = evaluate(source)
     except (ValueError, KeyError, TypeError, ArithmeticError) as exc:

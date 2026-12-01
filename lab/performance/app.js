@@ -260,16 +260,49 @@
       large ? "" : "standalone",
     );
   }
-  function performanceMetrics(a) {
+  function overviewSummary(s, a, range, margin, policy) {
     const m = a.summary;
-    const row = (key, label, value, desc, cls = "") =>
-      `<div class="kpi" data-metric="${key}"><div class="kpi-label">${escape(label)}</div><div class="kpi-value ${cls}">${escape(value)}</div><div class="kpi-foot">${escape(desc)}</div></div>`;
-    return [
-      row("totalReturn", "Total return", pct(m.totalReturn, 2, true), "Selected period", valClass(m.totalReturn)),
-      row("cagr", "Annual growth (CAGR)", growthPct(m.cagr), "Annualized compound growth", valClass(m.cagr)),
-      row("maxDrawdown", "Maximum drawdown", pct(m.maxDrawdown, 2), "Worst peak-to-trough loss", m.maxDrawdown < 0 ? "negative" : ""),
-      row("sharpe", "Sharpe ratio", decimal(m.sharpe), "Excess return per unit of risk"),
+    const row = (key, label, value, {note = "", limit = "", tone = ""} = {}) =>
+      `<div data-metric="${key}"><dt class="kpi-label">${escape(label)}</dt><dd class="kpi-value ${tone}">${escape(value)}</dd>` +
+      (note ? `<dd class="summary-note">${escape(note)}</dd>` : "") + limit + "</div>";
+    const limit = (key, amount) => policy ? window.PortfolioPolicy.summaryLimit(policy, key, amount, escape) : "";
+    const span = a.meta.baselineTime < a.times.at(-1);
+    const rows = [
+      row("totalReturn", "Total return", span ? pct(m.totalReturn, 2, true) : "—", {tone: valClass(m.totalReturn)}),
+      row("cagr", "Annual growth (CAGR)", growthPct(m.cagr)),
+      row("maxDrawdown", "Maximum drawdown", pct(m.maxDrawdown, 2),
+        {limit: limit("drawdown", Math.abs(m.maxDrawdown ?? NaN)), tone: valClass(m.maxDrawdown)}),
+      row("sharpe", "Sharpe ratio", decimal(m.sharpe)),
     ];
+    if (margin) {
+      const peak = margin.peak;
+      rows.push(row("margin", "Peak required margin / equity", pct(peak?.ratio, 2), {
+        note: peak ? margin.basis + (margin.missing ? " · partial marks" : "") : "No matched marks",
+        limit: limit("margin", peak?.ratio),
+      }));
+    }
+    if (policy) {
+      const allocation = s.allocation;
+      const endDate = iso(range.end);
+      const snapshot = allocation?.snapshots?.findLast(item => item.date <= endDate && Number.isFinite(item.cumulativeDeposits));
+      const receipt = policy.deposits;
+      // Allocation snapshots are dated in their own currency. Policy receipts use gross USD funding.
+      const useReceipt = !snapshot || (allocation.currency === "USD" && range.end >= s.times.at(-1) &&
+        Number.isFinite(receipt.value) && receipt.value >= snapshot.cumulativeDeposits);
+      const amount = useReceipt ? receipt.value : snapshot.cumulativeDeposits;
+      const unit = useReceipt ? "USD" : allocation.currency;
+      const stamp = useReceipt ? receipt.time : snapshot.date;
+      const asOf = Number.isFinite(stamp) ? iso(stamp) : stamp;
+      const scope = useReceipt ? "Full history" : "Funding snapshot";
+      rows.push(row("deposits", "Gross external deposits", Number.isFinite(amount) ? decimal(amount, 2) + " " + unit : "—", {
+        note: scope + (asOf ? " · " + asOf : ""),
+        limit: limit("deposits", unit === "USD" ? amount : null),
+      }));
+    }
+    return '<section class="overview-summary" aria-labelledby="overview-summary-title" data-overview-summary>' +
+      '<header><h2 id="overview-summary-title">Performance summary</h2><small>Selected dates</small></header><dl>' +
+      rows.join("") + '</dl><button type="button" class="small-button" data-annual-jump>View all years ' +
+      icons("arrow") + '</button></section>';
   }
   const gapLimit = (s) =>
     (({ daily: 10, weekly: 21, monthly: 65, annual: 750 })[s.frequency] || 10) *
@@ -634,35 +667,6 @@
     </section>`;
   }
 
-  function overviewReading(s, a) {
-    const m = a.summary;
-    const unit = D.monthlyAmounts(s, a).unit;
-    const indexed = unit === "index points";
-    const adjusted = s.evidence?.policyHistory?.equityBasis === "flow_adjusted";
-    const basis = indexed ? "The index" : unit.endsWith(" per unit") ? "Unit value" :
-      adjusted ? "Cash-flow-adjusted equity" : "Reported equity";
-    const span = a.meta.baselineTime < a.times.at(-1);
-    const values = decimal(m.startEquity, 2) + " to " + decimal(m.endEquity, 2) + " " + unit;
-    const lead = span ? basis + " moved from " + values + " (" + pct(m.totalReturn, 2, true) + ")." :
-      "One opening mark is available at " + decimal(m.startEquity, 2) + " " + unit + ".";
-    const notes = [];
-    if (span) {
-      notes.push("The opening mark is dated " + date(a.meta.baselineTime) + ".");
-      if (m.maxDrawdown < 0) notes.push("The largest observed decline from a high was " + pct(Math.abs(m.maxDrawdown), 2) + ".");
-    } else notes.push("A period return needs a second mark.");
-    const snapshot = s.kind === "portfolio" && s.allocation?.snapshots?.findLast(row => row.date <= iso(a.times.at(-1)));
-    if (Number.isFinite(snapshot?.cumulativeDeposits))
-      notes.push("Cumulative external deposits including starting funding were " +
-        decimal(snapshot.cumulativeDeposits, 2) + " " + s.allocation.currency + " as of " + snapshot.date + ".");
-    if (a.meta.gaps.length) notes.push("The endpoints span " + count(a.meta.gaps.length) +
-      (a.meta.gaps.length === 1 ? " missing return interval." : " missing return intervals."));
-    if (indexed) notes.push("Index points measure relative value. They do not establish a cash profit.");
-    else if (unit.endsWith(" per unit")) notes.push("The marks measure value per unit. Account cash totals require a separate ledger.");
-    else if (adjusted) notes.push("The source identifies these marks as adjusted for external cash flows.");
-    else notes.push("Deposits and withdrawals can change account equity. Trading profit requires a cash-flow reconciliation.");
-    return readerSummary(s, lead, notes.join(" "), "#equity-chart", "Inspect the opening and closing marks");
-  }
-
   function drawdownReading(s, a) {
     const worst = a.episodes.reduce((lowest, e) => !lowest || e.depth < lowest.depth ? e : lowest, null);
     const lead = worst ? "The deepest observed decline was " + pct(Math.abs(worst.depth), 2) +
@@ -706,10 +710,8 @@
 
   function overview(s, a) {
     const range = bounds(s);
-    const [total, ...riskAndGrowth] = performanceMetrics(a);
-    const policy = s.kind === "portfolio" ? s.evidence?.historicalPolicy : null;
-    const breaches = policy ? [policy.deposits, policy.drawdown, policy.margin].filter(check => check.status === "failed").length : 0;
-    const alert = breaches ? `<button type="button" class="limit-alert" data-reader-target="[data-portfolio-policy] h2">Full history · ${breaches} portfolio ${breaches === 1 ? "limit exceeded" : "limits exceeded"} ${icons("arrow")}</button>` : "";
+    const policy = s.kind === "portfolio" ? window.PortfolioPolicy.currentPolicy(s) : null;
+    const margin = s.kind === "benchmark" ? null : window.OverviewStats.marginPeak(s, range);
     const allocation = window.PerformanceAllocation.render({
       all, series:s, preferred:lastByKind.get("portfolio") || first.id,
       from:iso(range.start), to:iso(range.end), panel, jump:linkView,
@@ -717,9 +719,9 @@
         from:date(a.meta.baselineTime), to:date(a.times.at(-1))},
     });
     return (
-      `<div class="grid-hero overview-hero"><div class="overview-total">${total}${alert}<button type="button" class="small-button" data-annual-jump>View all years ${icons("arrow")}</button></div>${equityPanel(s, a)}<section class="overview-metrics" aria-label="Growth and risk">${riskAndGrowth.join("")}</section></div>` +
+      `<div class="grid-hero overview-hero">${equityPanel(s, a)}${overviewSummary(s, a, range, margin, policy)}</div>` +
       allocation +
-      window.OverviewStats.render(s, a, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}) +
+      window.OverviewStats.render(s, a, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}, margin) +
       drawdowns(s, a, "dd-preview", false) +
       panel("Monthly returns", "Up to four recent years.", heatmap(s, a, true), linkView("calendar", "All months"), "standalone calendar-preview") +
       profile(a, s)
@@ -967,7 +969,7 @@
     const range = bounds(s);
     const allTrades = D.trades(s, range);
     const r = tradeDirection ? D.trades(s, tradeScope(range)) : allTrades;
-    const unit = s.currency === "INDEX" ? "index points" : s.currency;
+    const unit = window.OverviewStats.tradePnlUnit(s);
     const amount = (v) =>
       Number.isFinite(v) ? decimal(v, 2) + " " + unit : "—";
     const hasLedger = Array.isArray(s.trades);
@@ -2939,6 +2941,8 @@
     selectionTiming.hidden = !laterSizing;
     selectionTiming.textContent = laterSizing
       ? `Earlier results use position sizes selected with ${sizing[0]} to ${sizing[1]} data.` : "";
+    document.querySelector(".history-context").hidden = state.view === "overview";
+    $("report-notes").hidden = state.view === "overview";
     $("footer-source").textContent = doc.title;
     $("note-decision").textContent =
       s.evidence?.type === "synthetic"
@@ -2982,10 +2986,8 @@
     else $view.innerHTML = message + builders[state.view](s, a);
     if (s.kind === "portfolio" && ["overview","activity"].includes(state.view))
       $view.insertAdjacentHTML("beforeend", capitalSummary(s));
-    if (state.view === "overview" && s.kind === "portfolio")
-      ($view.querySelector(".overview-hero") || $view.firstElementChild)?.insertAdjacentHTML("afterend", window.PortfolioPolicy.render(s, escape));
-    if (a.times.length && state.view === "overview")
-      $view.querySelector(".overview-hero")?.insertAdjacentHTML("afterend", overviewReading(s, a));
+    if (state.view === "evidence" && s.kind === "portfolio")
+      $view.insertAdjacentHTML("beforeend", window.PortfolioPolicy.render(s, escape));
     if (a.times.length && state.view === "calendar")
       $view.querySelector(".calendar-heatmap")?.insertAdjacentHTML("afterend", calendarReading(s, a));
     for (const draw of plots) draw();
@@ -3075,7 +3077,7 @@
     const rangeDates = [iso(range.start), iso(range.end)];
     if (state.view === "trades") {
       const ledger = D.trades(s, tradeScope(range));
-      const unit = s.currency === "INDEX" ? "index points" : s.currency;
+      const unit = window.OverviewStats.tradePnlUnit(s);
       const rows = [["series_id", "range_start", "range_end", "close_utc", "side", "net_pnl", "unit", "holding_hours"]];
       for (const trade of ledger.outcomes) {
         rows.push([s.id, ...rangeDates, stamp(trade.time), trade.side, trade.pnl, unit, trade.holdingHours]);

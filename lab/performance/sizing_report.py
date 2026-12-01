@@ -176,9 +176,19 @@ def check_sizing_receipt(row):
     require(info.get("evidenceKind") in ("historical", "synthetic"), "unknown evidenceKind")
     _allocation_day(info.get("asOf"))
     current_policy = firm_policy()
-    require(info.get("firmPolicy") == current_policy, "policy version or ceilings differ")
+    require(info.get("firmPolicy") == current_policy, "policy version or ceilings differ. Rerun the sizing input for a current receipt")
     for key in ("maxDrawdownBps", "utilizationCapBps"):
-        require(0 <= _number(info.get(key), key) <= current_policy[key], "requested limit exceeds policy")
+        value = info.get(key)
+        require(type(value) is int and int(key == "utilizationCapBps") <= value <= current_policy[key],
+                "invalid effective " + key)
+    scenarios = info.get("marginScenarios")
+    require(isinstance(scenarios, list), "missing margin scenarios")
+    for scenario in scenarios:
+        require(isinstance(scenario, dict), "invalid margin scenario")
+        requested = scenario.get("requestedCapBps")
+        cap = scenario.get("capBps")
+        require(type(requested) is int and 0 <= requested <= 10000 and type(cap) is int
+                and cap == min(requested, current_policy["utilizationCapBps"]), "invalid effective scenario cap")
     deposit_cap = info.get("maxGrossDepositsCents")
     require(type(deposit_cap) is int and 0 <= deposit_cap <= current_policy["maxGrossDepositsCents"],
             "invalid effective gross deposit limit")

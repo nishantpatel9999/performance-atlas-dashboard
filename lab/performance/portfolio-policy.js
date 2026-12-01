@@ -4,9 +4,17 @@
   const percent = new Intl.NumberFormat("en-US", {style:"percent",maximumFractionDigits:4});
   const money = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2,minimumFractionDigits:0});
   const dates = new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"UTC"});
+  function currentPolicy(series) {
+    const record = series.evidence?.historicalPolicy;
+    return record?.policyId === "atlas-firm-limits-v2" ? record : null;
+  }
   function render(series, escape) {
-    const policy = series.evidence.historicalPolicy;
-    const checks = [["drawdown","Portfolio drawdown",percent],["margin","Required margin / equity",percent],["deposits","Gross external deposits",money]];
+    const policy = currentPolicy(series);
+    if (!policy) {
+      return '<section class="portfolio-policy" data-portfolio-policy><h2>Portfolio limits</h2>' +
+        '<p>Current policy unverified. Reassess the dated source records.</p></section>';
+    }
+    const checks = [["drawdown","Portfolio drawdown",percent],["margin","Required margin / same-time equity",percent],["deposits","Gross external deposits",money]];
     const rows = checks.map(([key,label,format]) => {
       const row = policy[key];
       const known = Number.isFinite(row.value);
@@ -26,5 +34,15 @@
       '<h2>Portfolio limits</h2><p>Full history' + (policy.baseline ? ' · Modeled baseline' : '') + '</p></div>' +
       '<strong class="limit-status" data-state="' + policy.status + '">' + labels[policy.status] + '</strong></header><dl>' + rows + '</dl></section>';
   }
-  window.PortfolioPolicy = {render};
+  window.PortfolioPolicy = {render, currentPolicy};
+  window.PortfolioPolicy.summaryLimit = function(policy, key, displayed, escape) {
+    const row = policy[key];
+    const format = key === "deposits" ? money : percent;
+    const actual = Number.isFinite(row.value) ? format.format(row.value) : "Unavailable";
+    const same = Number.isFinite(displayed) && Number.isFinite(row.value) && format.format(displayed) === actual;
+    const scope = policy.baseline ? "Full history (modeled)" : "Full history";
+    const text = scope + " · " + (same ? "" : actual + " / ") + format.format(row.limit) +
+      " limit · " + labels[row.status];
+    return '<dd class="summary-limit" data-state="' + row.status + '">' + escape(text) + '</dd>';
+  };
 })();
