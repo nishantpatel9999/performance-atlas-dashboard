@@ -2029,11 +2029,6 @@ h1 { font-size: clamp(35px, 3.55vw, 56px); letter-spacing: -.05em; }
 .comparison-controls .toolbar { margin-bottom: 3px; }
 .comparison-controls .evidence-text { margin: 3px 0 9px; }
 .comparison-controls .explain { margin: 6px 0; }
-.overview-hero {
-  grid-template: "curve total" auto "curve supporting" auto / minmax(0, 2.35fr) minmax(225px, 1fr);
-  gap: 0 16px;
-}
-.overview-total > [data-annual-jump] { justify-self: start; margin-bottom: .6rem; }
 .annual-performance { break-inside: auto; }
 .year-details { border-top: 1px solid var(--line); }
 .year-details summary {
@@ -2069,47 +2064,12 @@ h1 { font-size: clamp(35px, 3.55vw, 56px); letter-spacing: -.05em; }
   .year-result strong { grid-row: 1; }
 }
 .annual-averages .metric-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .5rem 1.5rem; }
-.overview-hero > .panel { grid-area: curve; border-top: 3px solid var(--brand); }
-.overview-total, .overview-metrics { background: var(--faint); border: 1px solid var(--line); padding-inline: 22px; min-width: 0; }
-.overview-total { grid-area: total; display: grid; align-items: end; padding-top: 22px; border-bottom: 0; border-radius: 10px 10px 0 0; }
-.overview-metrics { grid-area: supporting; padding-bottom: 18px; border-top: 0; border-radius: 0 0 10px 10px; }
-.overview-hero .kpi { padding: 11px 0; }
-.overview-hero .kpi + .kpi::before { display: none; }
-.overview-metrics .kpi { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
-.overview-metrics .kpi-value { font-size: 20px; font-weight: 620; margin: 0; }
-.overview-total .kpi-value { font-size: clamp(34px, 3.3vw, 52px); line-height: 1.15; margin-block: 3px; }
 .kpi-value, .metric-list dd { overflow-wrap: anywhere; }
-.overview-hero .kpi-label { font-size: 13px; }
-.overview-metrics .kpi-foot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-width: 900px) {
-  .overview-hero { grid-template: "total" auto "curve" auto "supporting" auto / minmax(0, 1fr); gap: 0; }
-  .overview-total { display: block; padding: 0 16px; background: var(--panel); border-top: 3px solid var(--brand); }
-  .overview-total .kpi { display: flex; align-items: baseline; justify-content: space-between; gap: 7px; padding: 10px 0 8px; border-bottom: 1px solid var(--line); }
-  .overview-total .kpi-value { font-size: 28px; margin: 0; }
-  .overview-total .kpi-foot { display: none; }
-  .overview-hero > .panel { border-block: 0; border-radius: 0; }
-  .overview-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0; border-top: 1px solid var(--line); }
-  .overview-metrics .kpi { display: block; border: 0; padding: 10px; }
-  .overview-metrics .kpi + .kpi { border-left: 1px solid var(--line); }
-  .overview-metrics .kpi-value { font-size: 20px; margin-top: 3px; }
-}
 @media (min-width: 761px) and (max-width: 1150px) {
   .filterbar { flex-wrap: wrap; }
   .history-controls { flex-basis: 24rem; }
   .scope button { padding-inline: 8px; }
   .range-control { margin-left: auto; }
-}
-@media (max-width: 900px) {
-  .overview-hero { grid-template-columns: minmax(0, 1fr); }
-  .overview-hero > .kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; }
-  .overview-hero .kpi, .overview-hero .kpi:first-child, .overview-hero .kpi + .kpi {
-    display: block; padding: 12px 14px; border-top: 0;
-  }
-  .overview-hero .kpi + .kpi { border-left: 1px solid var(--line); }
-  .overview-hero .kpi .kpi-value, .overview-hero .kpi:first-child .kpi-value {
-    font-size: 25px; line-height: 1.2; margin: 4px 0 0;
-  }
-  .overview-hero .kpi:first-child .kpi-foot { display: none; }
 }
 @media (max-width: 760px) {
   #sidebar { width: min(280px, 85vw); }
@@ -2295,70 +2255,43 @@ main { max-width: calc(1500px + 2 * var(--gutter)); padding: clamp(22px, 2.6vw, 
 #view .table-wrap tbody tr:hover { background: var(--brand-soft); }
 footer { border-top: 3px double var(--rule); }
 
-/* Total return and its curve share a spread. The lower strip carries the readings. */
 #view .overview-hero {
-  grid-template: "total curve" minmax(0, auto) "supporting supporting" auto / minmax(0, .9fr) minmax(0, 2fr);
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(17rem, 1fr);
   gap: 0;
+  align-items: start;
   border-block: 2px solid var(--ink);
   background: var(--panel);
-  margin-block-end: clamp(20px, 2.2vw, 36px);
+  margin-bottom: 1.5rem;
 }
-#view .overview-total {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 16px;
-  padding: clamp(20px, 2.6vw, 44px);
-  border: 0;
-  border-radius: 0;
-  color: var(--folio-text);
-  background-color: var(--folio);
-  background-image: repeating-radial-gradient(ellipse at 100% 110%, transparent 0 18px, #cadbff13 19px, transparent 20px 31px);
+#view .overview-hero > .panel { min-width: 0; padding: clamp(14px, 1.6vw, 26px); border: 0; }
+.overview-summary {
+  min-width: 0;
+  padding: 1rem clamp(14px, 1.5vw, 24px);
+  border-inline-start: 1px solid var(--line);
+  background: var(--faint);
+  overflow-wrap: anywhere;
 }
-.overview-total .kpi { max-width: 100%; }
-#view .overview-total .kpi { display: block; border: 0; padding: 0; }
-#view .overview-total .kpi-label { color: var(--folio-text); font-size: 14px; }
-#view .overview-total .kpi-value {
-  margin: 8px 0;
-  font: 500 clamp(40px, 4.65vw, 82px)/1.04 var(--serif);
-  letter-spacing: -.045em;
-  color: var(--folio-text);
-}
-#view .overview-total .kpi-value.positive { color: var(--folio-gain); }
-#view .overview-total .kpi-value.negative { color: var(--folio-loss); }
-#view .overview-total .kpi-foot { display: block; color: var(--folio-sub); }
-#view .overview-total .small-button {
-  margin: 0;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  border-bottom: 1px solid var(--folio-sub);
-  color: var(--folio-text);
-  background: transparent;
-}
-#view .overview-total :focus-visible { outline-color: var(--signal); }
-#view .overview-hero > .panel { padding: clamp(16px, 2vw, 32px); border: 0; }
-#view .overview-metrics {
+.overview-summary h2 { margin: 0; font: 500 1.35rem/1.2 var(--serif); }
+.overview-summary header small, .summary-note, .summary-limit { color: var(--muted); font-size: .76rem; }
+.overview-summary dl { margin: .35rem 0 .6rem; }
+.overview-summary dl > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 0;
-  border-top: 1px solid var(--rule);
-  border-radius: 0;
-  padding: 0;
-  background: var(--panel);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .12rem .75rem;
+  padding: .45rem 0;
+  border-bottom: 1px solid var(--line);
 }
-#view .overview-metrics .kpi {
-  display: block;
-  padding: 14px clamp(12px, 2vw, 32px);
-  border: 0;
-}
-#view .overview-metrics .kpi + .kpi { border-left: 1px solid var(--line); }
-#view .overview-metrics .kpi-value {
-  margin: 4px 0 0;
-  font: 500 clamp(24px, 2.25vw, 39px)/1.1 var(--serif);
-  letter-spacing: -.035em;
+.overview-summary .kpi-label { font-size: .82rem; }
+.overview-summary dd { margin: 0; }
+.overview-summary .kpi-value { max-width: 18ch; text-align: end; font: 600 1rem/1.2 var(--sans); }
+.overview-summary [data-metric="totalReturn"] .kpi-value { font: 500 clamp(1.5rem, 2vw, 2.2rem)/1.15 var(--serif); }
+.summary-note, .summary-limit { grid-column: 1/-1; }
+.summary-limit[data-state=failed] { color: var(--loss); font-weight: 650; }
+@media (max-width: 760px) {
+  #view .overview-hero { grid-template-columns: minmax(0, 1fr); }
+  .overview-summary { border-inline-start: 0; border-top: 1px solid var(--line); }
 }
 .kpi-value, .chart-reading strong, .metric-list dd { font-variant-numeric: lining-nums tabular-nums; }
 
@@ -2441,15 +2374,6 @@ footer { border-top: 3px double var(--rule); }
   .rail-label { color: var(--rail-sub); }
   #sidebar .rail-bottom { margin-top: auto; }
   .range-control .ranges button { min-height: 40px; }
-}
-@media (max-width: 640px) {
-  #view .overview-hero { grid-template: "total" auto "curve" auto "supporting" auto / minmax(0, 1fr); }
-  #view .overview-total { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 16px; }
-  #view .overview-total .kpi-value { font-size: clamp(36px, 9vw, 52px); margin-block: 3px; }
-  #view .overview-total .small-button { flex: none; }
-  #view .overview-metrics .kpi { padding: 10px 8px; }
-  #view .overview-metrics .kpi-label { font-size: 11px; }
-  #view .overview-metrics .kpi-value { font-size: 23px; }
 }
 @media (max-width: 355px) {
   .topbar .actions { gap: 2px; }
@@ -3051,10 +2975,7 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
   .reader-summary .reader-observation {margin:.4rem 0}
   .reader-summary .small-button {margin-top:.6rem}
 }
-.limit-alert { width:fit-content; display:inline-flex; align-items:center; gap:.35rem; text-align:start; color:var(--loss); background:var(--loss-soft); border:1px solid color-mix(in srgb,var(--loss) 50%,var(--line)); border-radius:4px; font-size:.78rem; line-height:1.4; padding:.3rem .55rem; }
-.limit-alert .icon {flex:none; width:.85rem; height:.85rem}
 @media(max-width:820px) { #report-find {width:40px; min-width:40px; height:40px; padding:0;justify-content:center} }
-@media(max-width:760px) { #view .overview-total:has(.limit-alert) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem} #view .overview-total .limit-alert {grid-column:1/-1;grid-row:2;justify-self:start} }
 </style>
   </head>
   <body>
@@ -3279,7 +3200,7 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
         </details>
         <footer>
           <span>Performance Atlas Dashboard</span><span id="footer-source"></span>
-          <details id="atlas-build-info"><summary>Build details · 2026.11.28+80ec97385741</summary><dl><dt>Skill version</dt><dd>2026.11.28+80ec97385741</dd><dt>Source updated</dt><dd><time datetime="2026-11-28T21:28:04Z">2026-11-28 21:28:04 UTC</time></dd><dt>Git commit</dt><dd><a href="https://github.com/nishantpatel9999/performance-atlas-dashboard/commit/80ec973857413e9433b9831d4dee805ee61aa45d"><code>80ec973857413e9433b9831d4dee805ee61aa45d</code></a></dd><dt>Report built</dt><dd><time datetime="2026-11-28T21:28:04Z">2026-11-28 21:28:04 UTC</time></dd></dl></details><script id="atlas-build" type="application/json">{"built_utc":"2026-11-28T21:28:04Z","channel":"main","repository":"nishantpatel9999/performance-atlas-dashboard","revision":"80ec973857413e9433b9831d4dee805ee61aa45d","revision_utc":"2026-11-28T21:28:04Z","schema":1,"skill":"performance-atlas-report","version":"2026.11.28+80ec97385741"}</script>
+          <details id="atlas-build-info"><summary>Build details · 2026.12.01+40b3b194b295</summary><dl><dt>Skill version</dt><dd>2026.12.01+40b3b194b295</dd><dt>Source updated</dt><dd><time datetime="2026-12-01T06:47:17Z">2026-12-01 06:47:17 UTC</time></dd><dt>Git commit</dt><dd><a href="https://github.com/nishantpatel9999/performance-atlas-dashboard/commit/40b3b194b295973e60a23d3171305c8aa9514e7d"><code>40b3b194b295973e60a23d3171305c8aa9514e7d</code></a></dd><dt>Report built</dt><dd><time datetime="2026-12-01T06:47:17Z">2026-12-01 06:47:17 UTC</time></dd></dl></details><script id="atlas-build" type="application/json">{"built_utc":"2026-12-01T06:47:17Z","channel":"main","repository":"nishantpatel9999/performance-atlas-dashboard","revision":"40b3b194b295973e60a23d3171305c8aa9514e7d","revision_utc":"2026-12-01T06:47:17Z","schema":1,"skill":"performance-atlas-report","version":"2026.12.01+40b3b194b295"}</script>
         </footer>
       </main>
     </div>
@@ -3359,7 +3280,7 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     <noscript
       ><p>Enable JavaScript to use the local charts and filters.</p></noscript
     >
-    <script id="report-data" type="application/json">{"series":[{"accounting":"Fixed opening equity. Contract sizes selected on this historical window.","allocation":{"cashModel":"pooled","currency":"USD","fundingDate":"2021-01-03","observationBasis":"modeled","observations":[{"byStrategy":{"a":2,"b":0},"date":"2021-01-04","grossContracts":2,"time":1609718400000},{"byStrategy":{"a":0,"b":1},"date":"2021-01-05","grossContracts":1,"time":1609804800000}],"snapshots":[{"accountEquity":10.0,"cumulativeDeposits":10.0,"date":"2021-01-03","members":[{"configuredContracts":2,"sizingBudget":5.0,"strategyId":"a"},{"configuredContracts":1,"sizingBudget":5.0,"strategyId":"b"}]},{"accountEquity":10.0,"cumulativeDeposits":10.0,"date":"2021-01-04","members":[{"configuredContracts":2,"sizingBudget":5.0,"strategyId":"a"},{"configuredContracts":1,"sizingBudget":5.0,"strategyId":"b"}]},{"accountEquity":9.1,"cumulativeDeposits":10.0,"date":"2021-01-05","members":[{"configuredContracts":2,"sizingBudget":5.0,"strategyId":"a"},{"configuredContracts":1,"sizingBudget":5.0,"strategyId":"b"}]}],"startingFunding":10.0,"version":1},"currency":"USD","diagnostics":[{"description":"Synthetic gross closing schedule","name":"Required margin at settlement","times":[1609718400000,1609804800000],"unit":"USD","values":[2.0,2.5]}],"equity":[10.0,10.0,9.1],"evidence":{"historicalPolicy":{"baseline":true,"deposits":{"limit":300000,"reason":"Observed USD funding only. Full inception-to-end gross deposit ledger unconfirmed.","status":"unverified","time":"2021-01-03","value":10},"drawdown":{"limit":0.1,"peakTime":1609632000000,"reason":"Observed portfolio marks. Intraday coverage unconfirmed.","status":"unverified","time":1609804800000,"value":0.09},"margin":{"limit":0.35,"reason":"Schedule baseline. Broker requirement unverified.","status":"unverified","time":1609804800000,"value":0.27472527472527475},"policyId":"atlas-firm-limits-v1","status":"unverified"},"policyHistory":{"equityBasis":"opening_only","fundingCoverage":"modeled_opening_only","fundingEvents":[{"cents":1000,"currency":"USD","kind":"opening","time":1609632000000}],"limits":{"maxDrawdownBps":1000,"maxGrossDepositsCents":30000000,"utilizationCapBps":3500},"source":"Fixed opening balance in the portfolio replay","through":1609804800000},"sizingSearch":{"accountMarginSource":null,"asOf":"2021-01-05","baseline":{"maxDrawdownFraction":0.045,"meanUtilization":0.18089005235602096,"peakUtilization":0.2617801047120419,"status":"feasible"},"commonReserveUsd":0.0,"equalityBasis":"equal_capital","evidenceKind":"synthetic","firmPolicy":{"id":"atlas-firm-limits-v1","maxDrawdownBps":2000,"maxGrossDepositsCents":30000000,"utilizationCapBps":7500},"grossExternalDepositsUsd":10.0,"marginBasis":"dated_gross_schedule","marginScenarios":[{"capBps":4000,"id":"higher-margin","multiplierBps":12500,"requestedCapBps":4000}],"marginSource":"Synthetic gross closing schedule","maxDrawdownBps":1000,"maxGrossDepositsCents":30000000,"maxRiskBps":1000,"maxWeightDriftBps":1000,"objective":"maximize_mean_utilization","openingEquityUsd":10.0,"regulatorySource":"Synthetic linear regulatory schedule at settlement","riskBasis":"sum_standalone_sigma","search":{"evaluated":9,"exhaustive":true,"feasible":2,"total":9},"selected":{"allowanceByMember":{"a":5.0,"b":5.0},"basisShares":{"a":0.5,"b":0.5},"contracts":{"a":2,"b":1},"deployedEquityByMember":{"a":4.0,"b":4.0},"equityUtilization":0.8,"idleEquityByMember":{"a":1.0,"b":1.0},"maxDrawdownFraction":0.09,"meanUtilization":0.23736263736263738,"peakUtilization":0.27472527472527475,"residualEquityUsd":2.0,"riskFraction":0.04},"status":"optimal","utilizationCapBps":3500,"window":["2021-01-04","2021-01-05"]},"type":"synthetic"},"frequency":"daily","id":"sizing-study","kind":"portfolio","marginUtilization":{"basis":"schedule_scenario","marginDiagnostic":"Required margin at settlement","sampling":"Modeled settlement marks"},"name":"Synthetic portfolio sizing","notes":["Historical calibration and selection used the same settlement window. Intraday peaks and forward performance require separate records."],"periodsPerYear":252,"sessionDates":["2021-01-04","2021-01-05"],"source":"Synthetic settlement increments after fees, slippage and commissions for one configured contract","status":"Synthetic sizing study","times":[1609632000000,1609718400000,1609804800000]}],"title":"Whole-contract allocation study","version":1}</script>
+    <script id="report-data" type="application/json">{"series":[{"accounting":"Fixed opening equity. Contract sizes selected on this historical window.","allocation":{"cashModel":"pooled","currency":"USD","fundingDate":"2021-01-03","observationBasis":"modeled","observations":[{"byStrategy":{"a":2,"b":0},"date":"2021-01-04","grossContracts":2,"time":1609718400000},{"byStrategy":{"a":0,"b":1},"date":"2021-01-05","grossContracts":1,"time":1609804800000}],"snapshots":[{"accountEquity":10.0,"cumulativeDeposits":10.0,"date":"2021-01-03","members":[{"configuredContracts":2,"sizingBudget":5.0,"strategyId":"a"},{"configuredContracts":1,"sizingBudget":5.0,"strategyId":"b"}]},{"accountEquity":10.0,"cumulativeDeposits":10.0,"date":"2021-01-04","members":[{"configuredContracts":2,"sizingBudget":5.0,"strategyId":"a"},{"configuredContracts":1,"sizingBudget":5.0,"strategyId":"b"}]},{"accountEquity":9.1,"cumulativeDeposits":10.0,"date":"2021-01-05","members":[{"configuredContracts":2,"sizingBudget":5.0,"strategyId":"a"},{"configuredContracts":1,"sizingBudget":5.0,"strategyId":"b"}]}],"startingFunding":10.0,"version":1},"currency":"USD","diagnostics":[{"description":"Synthetic gross closing schedule","name":"Required margin at settlement","times":[1609718400000,1609804800000],"unit":"USD","values":[2.0,2.5]}],"equity":[10.0,10.0,9.1],"evidence":{"historicalPolicy":{"baseline":true,"deposits":{"limit":300000,"reason":"Observed USD funding only. Full inception-to-end gross deposit ledger unconfirmed.","status":"unverified","time":"2021-01-03","value":10},"drawdown":{"limit":0.1,"peakTime":1609632000000,"reason":"Observed portfolio marks. Intraday coverage unconfirmed.","status":"unverified","time":1609804800000,"value":0.09},"margin":{"limit":0.35,"reason":"Schedule baseline. Broker requirement unverified.","status":"unverified","time":1609804800000,"value":0.27472527472527475},"policyId":"atlas-firm-limits-v2","status":"unverified"},"policyHistory":{"equityBasis":"opening_only","fundingCoverage":"modeled_opening_only","fundingEvents":[{"cents":1000,"currency":"USD","kind":"opening","time":1609632000000}],"limits":{"maxDrawdownBps":1000,"maxGrossDepositsCents":30000000,"utilizationCapBps":3500},"source":"Fixed opening balance in the portfolio replay","through":1609804800000},"sizingSearch":{"accountMarginSource":null,"asOf":"2021-01-05","baseline":{"maxDrawdownFraction":0.045,"meanUtilization":0.18089005235602096,"peakUtilization":0.2617801047120419,"status":"feasible"},"commonReserveUsd":0.0,"equalityBasis":"equal_capital","evidenceKind":"synthetic","firmPolicy":{"id":"atlas-firm-limits-v2","maxDrawdownBps":2000,"maxGrossDepositsCents":30000000,"utilizationCapBps":8000},"grossExternalDepositsUsd":10.0,"marginBasis":"dated_gross_schedule","marginScenarios":[{"capBps":4000,"id":"higher-margin","multiplierBps":12500,"requestedCapBps":4000}],"marginSource":"Synthetic gross closing schedule","maxDrawdownBps":1000,"maxGrossDepositsCents":30000000,"maxRiskBps":1000,"maxWeightDriftBps":1000,"objective":"maximize_mean_utilization","openingEquityUsd":10.0,"regulatorySource":"Synthetic linear regulatory schedule at settlement","riskBasis":"sum_standalone_sigma","search":{"evaluated":9,"exhaustive":true,"feasible":2,"total":9},"selected":{"allowanceByMember":{"a":5.0,"b":5.0},"basisShares":{"a":0.5,"b":0.5},"contracts":{"a":2,"b":1},"deployedEquityByMember":{"a":4.0,"b":4.0},"equityUtilization":0.8,"idleEquityByMember":{"a":1.0,"b":1.0},"maxDrawdownFraction":0.09,"meanUtilization":0.23736263736263738,"peakUtilization":0.27472527472527475,"residualEquityUsd":2.0,"riskFraction":0.04},"status":"optimal","utilizationCapBps":3500,"window":["2021-01-04","2021-01-05"]},"type":"synthetic"},"frequency":"daily","id":"sizing-study","kind":"portfolio","marginUtilization":{"basis":"schedule_scenario","marginDiagnostic":"Required margin at settlement","sampling":"Modeled settlement marks"},"name":"Synthetic portfolio sizing","notes":["Historical calibration and selection used the same settlement window. Intraday peaks and forward performance require separate records."],"periodsPerYear":252,"sessionDates":["2021-01-04","2021-01-05"],"source":"Synthetic settlement increments after fees, slippage and commissions for one configured contract","status":"Synthetic sizing study","times":[1609632000000,1609718400000,1609804800000]}],"title":"Whole-contract allocation study","version":1}</script>
     <dialog id="report-finder" aria-labelledby="find-title">
       <div class="find-head"><h2 id="find-title">Find in report</h2><button type="button" class="small-button find-close">Close</button></div>
       <div class="find-field"><input type="search" aria-label="Search pages, charts and histories" placeholder="Search pages, charts and histories" autocomplete="off"></div>
@@ -3372,9 +3293,17 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
   const percent = new Intl.NumberFormat("en-US", {style:"percent",maximumFractionDigits:4});
   const money = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2,minimumFractionDigits:0});
   const dates = new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"UTC"});
+  function currentPolicy(series) {
+    const record = series.evidence?.historicalPolicy;
+    return record?.policyId === "atlas-firm-limits-v2" ? record : null;
+  }
   function render(series, escape) {
-    const policy = series.evidence.historicalPolicy;
-    const checks = [["drawdown","Portfolio drawdown",percent],["margin","Required margin / equity",percent],["deposits","Gross external deposits",money]];
+    const policy = currentPolicy(series);
+    if (!policy) {
+      return '<section class="portfolio-policy" data-portfolio-policy><h2>Portfolio limits</h2>' +
+        '<p>Current policy unverified. Reassess the dated source records.</p></section>';
+    }
+    const checks = [["drawdown","Portfolio drawdown",percent],["margin","Required margin / same-time equity",percent],["deposits","Gross external deposits",money]];
     const rows = checks.map(([key,label,format]) => {
       const row = policy[key];
       const known = Number.isFinite(row.value);
@@ -3394,7 +3323,17 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
       '<h2>Portfolio limits</h2><p>Full history' + (policy.baseline ? ' · Modeled baseline' : '') + '</p></div>' +
       '<strong class="limit-status" data-state="' + policy.status + '">' + labels[policy.status] + '</strong></header><dl>' + rows + '</dl></section>';
   }
-  window.PortfolioPolicy = {render};
+  window.PortfolioPolicy = {render, currentPolicy};
+  window.PortfolioPolicy.summaryLimit = function(policy, key, displayed, escape) {
+    const row = policy[key];
+    const format = key === "deposits" ? money : percent;
+    const actual = Number.isFinite(row.value) ? format.format(row.value) : "Unavailable";
+    const same = Number.isFinite(displayed) && Number.isFinite(row.value) && format.format(displayed) === actual;
+    const scope = policy.baseline ? "Full history (modeled)" : "Full history";
+    const text = scope + " · " + (same ? "" : actual + " / ") + format.format(row.limit) +
+      " limit · " + labels[row.status];
+    return '<dd class="summary-limit" data-state="' + row.status + '">' + escape(text) + '</dd>';
+  };
 })();
 
 </script>
@@ -3412,6 +3351,10 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
   const month = time => day(time).slice(0, 7);
   const inside = (t, range) => t >= range.start && t <= range.end;
   const finite = Number.isFinite;
+  function tradePnlUnit(series) {
+    const unit = series.tradeSummary?.currency || series.currency;
+    return unit === "INDEX" ? "index points" : unit;
+  }
 
   function marginPeak(series, range) {
     const spec = series.marginUtilization;
@@ -3478,13 +3421,46 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
       basis: basisNames[basis || spec?.basis], sampling: sampling || (best?.intraday ? "Matched intraday and closing marks" : "Session closes")};
   }
 
+  function accountEquity(series) {
+    const explicit = series.tradeAccountEquityDiagnostic;
+    const name = explicit || (series.tradeAccountEquityBasis === "marked_account" ? null : series.marginUtilization?.equityDiagnostic);
+    // A matched margin equity source already identifies cash account equity.
+    // An indexed or per-unit performance curve cannot supply cash capital.
+    const diagnostic = name ? series.diagnostics?.find(d => d.name === name) : null;
+    const currency = series.tradeSummary?.currency || series.currency;
+    if (!/^[A-Z]{3}$/.test(currency || "")) return null;
+    if (diagnostic) return diagnostic.unit === currency ? diagnostic : null;
+    if (name) return null;
+    const native = series.tradeAccountEquityBasis === "marked_account" || series.marginUtilization;
+    return native && series.currency === currency
+      ? {name: "Marked account equity", times: series.times, values: series.equity} : null;
+  }
+
+  function previousTradeEquity(history, trade) {
+    if (!history?.times.length) return null;
+    const entry = trade.entryTime ?? (finite(trade.holdingHours) && trade.holdingHours >= 0
+      ? trade.time - Math.round(trade.holdingHours * 3600000) : null);
+    const times = history.times;
+    if (!Number.isSafeInteger(entry) || entry > trade.time || entry > times.at(-1)) return null;
+    let lo = 0, hi = times.length;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (times[mid] < entry) lo = mid + 1;
+      else hi = mid;
+    }
+    const value = history.values[lo - 1];
+    if (!finite(value) || value <= 0) return null;
+    const ratio = trade.pnl / value;
+    return finite(ratio) ? {ratio, lag: entry - times[lo - 1]} : null;
+  }
+
   function tradeMetrics(series, analysis, range) {
     const ledger = series.trades;
     const selected = (ledger || []).filter(row => inside(row.time, range));
     const summary = series.tradeSummary || {};
     const totals = [summary.closedTrades, summary.count].filter(Number.isSafeInteger);
     const evidence = series.evidence || {};
-    const flags = [evidence.tradeCoverage, evidence.sourceHorizon?.tradeCoverage].filter(Boolean);
+    const flags = [evidence.tradeCoverage, evidence.sourceHorizon?.tradeCoverage].filter(v => typeof v === "string");
     const partial = flags.some(v => /partial|incomplete/i.test(v));
     const conflict = totals.some(n => n !== ledger?.length);
     const complete = Array.isArray(ledger) && !partial && !conflict &&
@@ -3493,31 +3469,47 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
       conflict ? "Source and dated counts differ" : !complete ? "Ledger completeness unconfirmed" : "Complete dated ledger";
     const months = new Map(analysis.months.filter(p => p.coverage === "full" && series.frequency !== "annual")
       .map(p => [p.year + "-" + String(p.month).padStart(2, "0"), 0]));
-    let wins = 0, flat = 0, valid = 0, mean = 0, direct = 0;
+    const account = accountEquity(series);
+    const {tradeAverage} = typeof module !== "undefined" && module.exports
+      ? require("./details.js") : window.PerformanceDetails;
+    const cash = tradeAverage(), returns = tradeAverage(), impact = tradeAverage();
+    let wins = 0, flat = 0, direct = 0, inferred = 0, longestLag = 0;
     for (const row of selected) {
       if (row.pnl > 0) wins++;
       if (row.pnl === 0) flat++;
       const key = month(row.time);
       if (months.has(key)) months.set(key, months.get(key) + 1);
+      if (finite(row.pnl)) {
+        cash.add(row.pnl);
+        const match = previousTradeEquity(account, row);
+        if (match) {
+          impact.add(match.ratio);
+          if (row.entryTime == null) inferred++;
+          longestLag = Math.max(longestLag, match.lag);
+        }
+      }
       const explicit = finite(row.netReturnFraction);
       const value = explicit ? row.netReturnFraction : row.capitalBase > 0 ? row.pnl / row.capitalBase : null;
       if (finite(value) && series.tradeReturnBasis) {
-        valid++;
+        returns.add(value);
         if (explicit) direct++;
-        mean = mean * ((valid - 1) / valid) + value / valid;
       }
     }
     const closes = [...months.values()].reduce((sum, n) => sum + n, 0);
     const n = selected.length;
+    const valid = returns.count, matched = impact.count;
+    const measured = sample => complete && n && sample.count === n ? sample.value : null;
     return {n, wins, flat, losses: n - wins - flat, valid, direct, complete, scope, months, closes,
+      cashExpectancy: measured(cash),
+      accountImpact: measured(impact),
+      accountSource: account?.name, matched, inferred, longestLag,
       winRate: complete && n ? wins / n : null,
-      expectancy: complete && n && valid === n && finite(mean) ? mean : null,
+      expectancy: measured(returns),
       frequency: complete && months.size ? closes / months.size : null};
   }
 
-  function render(series, analysis, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}) {
+  function render(series, analysis, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}, margin = marginPeak(series, range)) {
     if (series.kind === "benchmark") return "";
-    const margin = marginPeak(series, range);
     const trade = tradeMetrics(series, analysis, range);
     const years = analysis.years.filter(p => p.coverage === "full" && finite(p.return));
     let marks = 0, depth = 0;
@@ -3542,6 +3534,32 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     const exclusions = analysis.years.length - years.length;
     const zeroMonths = [...trade.months.values()].filter(n => n === 0).length;
     const matchNote = count(trade.valid) + " of " + count(trade.n) + " closes with returns";
+    const estimated = !finite(trade.expectancy) && finite(trade.accountImpact);
+    const accountNote = count(trade.matched) + " of " + count(trade.n) + " closes matched";
+    const pnlUnit = tradePnlUnit(series);
+    const expectancyRows = [["Ledger", trade.scope], ["Trade return coverage", matchNote],
+      ["Supplied net returns", count(trade.direct)], ["Returns from net P&L and capital", count(trade.valid - trade.direct)],
+      ["Trade capital basis", series.tradeReturnBasis || "Missing"]];
+    if (finite(trade.cashExpectancy)) expectancyRows.push(["Average net P&L per trade", decimal(trade.cashExpectancy, 2) + " " + pnlUnit]);
+    if (trade.accountSource) expectancyRows.push(["Account equity source", trade.accountSource],
+      ["Account impact coverage", accountNote]);
+    if (estimated) expectancyRows.push(["Entries inferred from holding duration", count(trade.inferred)],
+      ["Longest interval from equity mark to entry", decimal(trade.longestLag / 3600000, 1) + " hours"]);
+    let expectancyLabel = "Trade expectancy (%)", expectancyValue = percent(trade.expectancy);
+    let expectancyNote = !trade.complete ? trade.scope : trade.n ? matchNote : "No closed trades";
+    let definition = "Arithmetic mean of net percentage returns per closed trade on its documented capital base. Each exit has equal weight.";
+    if (estimated) {
+      expectancyLabel = "Average trade impact on account (%)";
+      expectancyValue = percent(trade.accountImpact);
+      expectancyNote = "Estimate · " + accountNote;
+      definition = "Average net trade P&L divided by the last recorded account equity strictly before each entry, calculated separately for each trade. Each exit has equal weight.";
+    } else if (!finite(trade.expectancy) && finite(trade.cashExpectancy)) {
+      expectancyLabel = "Trade expectancy (" + pnlUnit + ")";
+      expectancyValue = decimal(trade.cashExpectancy, 2) + " " + pnlUnit;
+      expectancyNote = "Percentage unavailable · " + matchNote;
+      definition = "Average net profit or loss per closed trade. A percentage requires a documented return basis for every selected close.";
+    }
+    expectancyRows.push(["Period", "Trades closed in the selected dates (UTC)"]);
     const cards = [
       card("margin", "Peak margin utilization", percent(peak?.ratio),
         peak ? margin.basis + " · " + margin.sampling + (margin.missing ? " · partial marks" : "") : "Matched account marks unavailable",
@@ -3561,15 +3579,13 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
       card("win", "Closed-trade win rate", percent(trade.winRate), trade.complete ? count(trade.n) + " closed trades" : trade.scope,
         "Winning net closed trades divided by all closed trades in the selected dates. Losses and flat outcomes both count in the denominator.",
         [["Ledger", trade.scope], ["Observed wins", count(trade.wins)], ["Observed losses", count(trade.losses)], ["Observed flats", count(trade.flat)]], "trades", "Explore outcomes"),
-      card("expectancy", "Trade expectancy (%)", percent(trade.expectancy), trade.complete ? matchNote : trade.scope,
-        "Arithmetic mean of net percentage returns per closed trade. Each exit has equal weight. Every selected trade needs a return on its documented positive capital base.",
-        [["Ledger", trade.scope], ["Return coverage", matchNote], ["Supplied net returns", count(trade.direct)], ["Returns from net P&L and capital", count(trade.valid - trade.direct)],
-         ["Denominator basis", series.tradeReturnBasis || "Unavailable"]], "trades", "Explore trade outcomes"),
+      card("expectancy", expectancyLabel, expectancyValue, expectancyNote, definition,
+        expectancyRows, "trades", "Explore trade outcomes"),
     ];
     return panel("Trading and risk measures", "Select a measure to see its calculation and source coverage.",
       '<div class="overview-stat-grid">' + cards.join("") + "</div>", "", "standalone") + (marginCharts && margin.history.length ? marginCharts(margin, series) : "");
   }
-  const api = {render, marginPeak, tradeMetrics};
+  const api = {render, marginPeak, tradeMetrics, tradePnlUnit};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window !== "undefined") window.OverviewStats = api;
 })();
@@ -4326,6 +4342,16 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     const net = bucket.pnl + bucket.correction;
     if (finite(net)) return net / bucket.count;
     return bucket.avgWin * (bucket.wins / bucket.count) + bucket.avgLoss * (bucket.losses / bucket.count);
+  }
+
+  // Share the compensated mean used by the trade table with Overview.
+  function tradeAverage() {
+    const bucket = tradeBucket();
+    return {
+      add(value) { recordPnl(bucket, value); },
+      get count() { return bucket.count; },
+      get value() { return bucket.count ? numberOrNull(meanPnl(bucket)) : null; },
+    };
   }
 
   function totalPnl(bucket) {
@@ -5222,7 +5248,7 @@ body:has(.evidence-period[data-selected-history]) #range-summary {
     return entries.concat(researchFamilies.map(args => familyCoverage(series.evidence?.results, ...args)));
   }
 
-  return Object.freeze({ sessionSeries, benchmark, trades, tails, correlationMatrix, strategyGroups, attribution, evidenceCoverage,
+  return Object.freeze({ sessionSeries, benchmark, trades, tradeAverage, tails, correlationMatrix, strategyGroups, attribution, evidenceCoverage,
     returnMeasures, monthlyAmounts, calendarAverages, profitableWindows });
 });
 
@@ -7596,7 +7622,10 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
     const preferences = Object.entries(criteria).filter(([key]) => study.weights[key] > 0)
       .map(([key, label]) => label + " (weight " + fmt(study.weights[key]) + ")").join(", ");
     const panelBody = intro + '<p class="alloc-note">Ranked preferences · ' + html(preferences) + '.</p>' +
-      chronology + eligibility + reasonsText + comparison + definitions + pairDetail;
+      chronology + eligibility + '<p class="alloc-note">Peak required margin limits: ' +
+      share(study.limits.maxOpeningMarginBps / 10000) + ' of opening cash and ' +
+      share(study.limits.utilizationCapBps / 10000) + ' of equity at the same settlement.</p>' +
+      reasonsText + comparison + definitions + pairDetail;
     const decision = panel("Portfolio selection decision",
       (study.evidenceKind === "synthetic" ? "Synthetic" : "Historical") + " research comparison · " + study.asOf,
       panelBody, "", "alloc-panel");
@@ -7624,6 +7653,31 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
       '<p class="alloc-note">' + html(mandates.join(" · ")) + '.</p><p class="alloc-note">Each family’s margin share uses ' +
       'total required margin at the same settlement in the full replay. Peak dates can differ by family.</p>' + groupTables, "", "alloc-panel");
   }
+  function quarterlyReview(record, from, to, panel, all) {
+    if (!record) return "";
+    const rounds = record.schedule.filter(q => q.effective <= to);
+    if (!rounds.length) return "";
+    const names = new Map(all.map(s => [s.id, s.name]));
+    const shown = rounds.filter((q, i) => i === rounds.length - 1 || rounds[i + 1].effective > from);
+    const content = shown.slice().reverse().map((q, i) => {
+      const members = Object.entries(q.contracts).filter(([, size]) => size > 0);
+      const rows = members.map(([k, size]) => '<tr><th scope="row">' + html(names.get(k) || k) +
+        '</th><td>' + fmt(size) + '</td><td>' + (100 * q.weights[k]).toLocaleString("en-US", {maximumFractionDigits: 2}) + '%</td></tr>').join("");
+      const funding = '<p class="alloc-note">Decision date ' + html(q.asOf) + ' · Opening equity ' +
+        money(q.openingEquity, "USD") + ' · Rebalance cost ' + money(q.cost, "USD") + '</p>';
+      const positions = rows ? '<div class="table-wrap"><table><thead><tr><th scope="col">Strategy</th>' +
+        '<th scope="col">Planned contracts</th><th scope="col">Share of opening equity</th></tr></thead><tbody>' +
+        rows + '</tbody></table></div>' : '<p>Held in cash</p>';
+      return '<details class="alloc-more"' + (i === 0 ? ' open' : '') + '><summary>' + html(q.quarter) +
+        ' · Effective ' + html(q.effective) + '</summary>' + funding + positions + '</details>';
+    }).join("");
+    const breaches = record.breaches.filter(b => b.date <= to);
+    const stopped = breaches.length ? '<p class="alloc-note"><strong>Replay stopped · ' +
+      html(breaches[0].date) + '</strong> · ' + html(breaches.map(b => b.check.replaceAll("_", " ")).join(", ")) +
+      '</p>' : "";
+    return panel("Quarterly rebalancing", "Contract sizes use account equity at the prior decision.", stopped + content, "", "alloc-panel");
+  }
+
   function render({all, series, preferred, from, to, panel, jump, marks}) {
     if (series.kind === "benchmark") return "";
     const options = candidates(all, series, to);
@@ -7641,7 +7695,8 @@ window.AtlasSourceFindings = function ({escape, decimal, pct, count, niceKey, pa
     const search = strategy ? "" : sizingStudy(series.evidence?.sizingSearch, all, panel);
     const notice = !strategy && typeof series.evidence?.sizingNotice === "string" ?
       '<p class="alloc-note">' + html(series.evidence.sizingNotice) + '</p>' : "";
-    const decision = strategy ? "" : selectionStudy(series.evidence?.portfolioSelection, to, panel);
+    const decision = strategy ? "" : selectionStudy(series.evidence?.portfolioSelection, to, panel) +
+      quarterlyReview(series.evidence?.quarterlyRebalance, from, to, panel, all);
     const data = portfolio?.allocation;
     if (!data || data.version !== 1) {
       const equity = marks ? '<dl class="equity-marks">' +
@@ -8071,16 +8126,49 @@ window.AtlasReportFinder = function ({all, views, state, byId, navigate, changeS
       large ? "" : "standalone",
     );
   }
-  function performanceMetrics(a) {
+  function overviewSummary(s, a, range, margin, policy) {
     const m = a.summary;
-    const row = (key, label, value, desc, cls = "") =>
-      `<div class="kpi" data-metric="${key}"><div class="kpi-label">${escape(label)}</div><div class="kpi-value ${cls}">${escape(value)}</div><div class="kpi-foot">${escape(desc)}</div></div>`;
-    return [
-      row("totalReturn", "Total return", pct(m.totalReturn, 2, true), "Selected period", valClass(m.totalReturn)),
-      row("cagr", "Annual growth (CAGR)", growthPct(m.cagr), "Annualized compound growth", valClass(m.cagr)),
-      row("maxDrawdown", "Maximum drawdown", pct(m.maxDrawdown, 2), "Worst peak-to-trough loss", m.maxDrawdown < 0 ? "negative" : ""),
-      row("sharpe", "Sharpe ratio", decimal(m.sharpe), "Excess return per unit of risk"),
+    const row = (key, label, value, {note = "", limit = "", tone = ""} = {}) =>
+      `<div data-metric="${key}"><dt class="kpi-label">${escape(label)}</dt><dd class="kpi-value ${tone}">${escape(value)}</dd>` +
+      (note ? `<dd class="summary-note">${escape(note)}</dd>` : "") + limit + "</div>";
+    const limit = (key, amount) => policy ? window.PortfolioPolicy.summaryLimit(policy, key, amount, escape) : "";
+    const span = a.meta.baselineTime < a.times.at(-1);
+    const rows = [
+      row("totalReturn", "Total return", span ? pct(m.totalReturn, 2, true) : "—", {tone: valClass(m.totalReturn)}),
+      row("cagr", "Annual growth (CAGR)", growthPct(m.cagr)),
+      row("maxDrawdown", "Maximum drawdown", pct(m.maxDrawdown, 2),
+        {limit: limit("drawdown", Math.abs(m.maxDrawdown ?? NaN)), tone: valClass(m.maxDrawdown)}),
+      row("sharpe", "Sharpe ratio", decimal(m.sharpe)),
     ];
+    if (margin) {
+      const peak = margin.peak;
+      rows.push(row("margin", "Peak required margin / equity", pct(peak?.ratio, 2), {
+        note: peak ? margin.basis + (margin.missing ? " · partial marks" : "") : "No matched marks",
+        limit: limit("margin", peak?.ratio),
+      }));
+    }
+    if (policy) {
+      const allocation = s.allocation;
+      const endDate = iso(range.end);
+      const snapshot = allocation?.snapshots?.findLast(item => item.date <= endDate && Number.isFinite(item.cumulativeDeposits));
+      const receipt = policy.deposits;
+      // Allocation snapshots are dated in their own currency. Policy receipts use gross USD funding.
+      const useReceipt = !snapshot || (allocation.currency === "USD" && range.end >= s.times.at(-1) &&
+        Number.isFinite(receipt.value) && receipt.value >= snapshot.cumulativeDeposits);
+      const amount = useReceipt ? receipt.value : snapshot.cumulativeDeposits;
+      const unit = useReceipt ? "USD" : allocation.currency;
+      const stamp = useReceipt ? receipt.time : snapshot.date;
+      const asOf = Number.isFinite(stamp) ? iso(stamp) : stamp;
+      const scope = useReceipt ? "Full history" : "Funding snapshot";
+      rows.push(row("deposits", "Gross external deposits", Number.isFinite(amount) ? decimal(amount, 2) + " " + unit : "—", {
+        note: scope + (asOf ? " · " + asOf : ""),
+        limit: limit("deposits", unit === "USD" ? amount : null),
+      }));
+    }
+    return '<section class="overview-summary" aria-labelledby="overview-summary-title" data-overview-summary>' +
+      '<header><h2 id="overview-summary-title">Performance summary</h2><small>Selected dates</small></header><dl>' +
+      rows.join("") + '</dl><button type="button" class="small-button" data-annual-jump>View all years ' +
+      icons("arrow") + '</button></section>';
   }
   const gapLimit = (s) =>
     (({ daily: 10, weekly: 21, monthly: 65, annual: 750 })[s.frequency] || 10) *
@@ -8445,35 +8533,6 @@ window.AtlasReportFinder = function ({all, views, state, byId, navigate, changeS
     </section>`;
   }
 
-  function overviewReading(s, a) {
-    const m = a.summary;
-    const unit = D.monthlyAmounts(s, a).unit;
-    const indexed = unit === "index points";
-    const adjusted = s.evidence?.policyHistory?.equityBasis === "flow_adjusted";
-    const basis = indexed ? "The index" : unit.endsWith(" per unit") ? "Unit value" :
-      adjusted ? "Cash-flow-adjusted equity" : "Reported equity";
-    const span = a.meta.baselineTime < a.times.at(-1);
-    const values = decimal(m.startEquity, 2) + " to " + decimal(m.endEquity, 2) + " " + unit;
-    const lead = span ? basis + " moved from " + values + " (" + pct(m.totalReturn, 2, true) + ")." :
-      "One opening mark is available at " + decimal(m.startEquity, 2) + " " + unit + ".";
-    const notes = [];
-    if (span) {
-      notes.push("The opening mark is dated " + date(a.meta.baselineTime) + ".");
-      if (m.maxDrawdown < 0) notes.push("The largest observed decline from a high was " + pct(Math.abs(m.maxDrawdown), 2) + ".");
-    } else notes.push("A period return needs a second mark.");
-    const snapshot = s.kind === "portfolio" && s.allocation?.snapshots?.findLast(row => row.date <= iso(a.times.at(-1)));
-    if (Number.isFinite(snapshot?.cumulativeDeposits))
-      notes.push("Cumulative external deposits including starting funding were " +
-        decimal(snapshot.cumulativeDeposits, 2) + " " + s.allocation.currency + " as of " + snapshot.date + ".");
-    if (a.meta.gaps.length) notes.push("The endpoints span " + count(a.meta.gaps.length) +
-      (a.meta.gaps.length === 1 ? " missing return interval." : " missing return intervals."));
-    if (indexed) notes.push("Index points measure relative value. They do not establish a cash profit.");
-    else if (unit.endsWith(" per unit")) notes.push("The marks measure value per unit. Account cash totals require a separate ledger.");
-    else if (adjusted) notes.push("The source identifies these marks as adjusted for external cash flows.");
-    else notes.push("Deposits and withdrawals can change account equity. Trading profit requires a cash-flow reconciliation.");
-    return readerSummary(s, lead, notes.join(" "), "#equity-chart", "Inspect the opening and closing marks");
-  }
-
   function drawdownReading(s, a) {
     const worst = a.episodes.reduce((lowest, e) => !lowest || e.depth < lowest.depth ? e : lowest, null);
     const lead = worst ? "The deepest observed decline was " + pct(Math.abs(worst.depth), 2) +
@@ -8517,10 +8576,8 @@ window.AtlasReportFinder = function ({all, views, state, byId, navigate, changeS
 
   function overview(s, a) {
     const range = bounds(s);
-    const [total, ...riskAndGrowth] = performanceMetrics(a);
-    const policy = s.kind === "portfolio" ? s.evidence?.historicalPolicy : null;
-    const breaches = policy ? [policy.deposits, policy.drawdown, policy.margin].filter(check => check.status === "failed").length : 0;
-    const alert = breaches ? `<button type="button" class="limit-alert" data-reader-target="[data-portfolio-policy] h2">Full history · ${breaches} portfolio ${breaches === 1 ? "limit exceeded" : "limits exceeded"} ${icons("arrow")}</button>` : "";
+    const policy = s.kind === "portfolio" ? window.PortfolioPolicy.currentPolicy(s) : null;
+    const margin = s.kind === "benchmark" ? null : window.OverviewStats.marginPeak(s, range);
     const allocation = window.PerformanceAllocation.render({
       all, series:s, preferred:lastByKind.get("portfolio") || first.id,
       from:iso(range.start), to:iso(range.end), panel, jump:linkView,
@@ -8528,9 +8585,9 @@ window.AtlasReportFinder = function ({all, views, state, byId, navigate, changeS
         from:date(a.meta.baselineTime), to:date(a.times.at(-1))},
     });
     return (
-      `<div class="grid-hero overview-hero"><div class="overview-total">${total}${alert}<button type="button" class="small-button" data-annual-jump>View all years ${icons("arrow")}</button></div>${equityPanel(s, a)}<section class="overview-metrics" aria-label="Growth and risk">${riskAndGrowth.join("")}</section></div>` +
+      `<div class="grid-hero overview-hero">${equityPanel(s, a)}${overviewSummary(s, a, range, margin, policy)}</div>` +
       allocation +
-      window.OverviewStats.render(s, a, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}) +
+      window.OverviewStats.render(s, a, range, {escape, pct, decimal, count, panel, statList, linkView, marginCharts}, margin) +
       drawdowns(s, a, "dd-preview", false) +
       panel("Monthly returns", "Up to four recent years.", heatmap(s, a, true), linkView("calendar", "All months"), "standalone calendar-preview") +
       profile(a, s)
@@ -8778,7 +8835,7 @@ window.AtlasReportFinder = function ({all, views, state, byId, navigate, changeS
     const range = bounds(s);
     const allTrades = D.trades(s, range);
     const r = tradeDirection ? D.trades(s, tradeScope(range)) : allTrades;
-    const unit = s.currency === "INDEX" ? "index points" : s.currency;
+    const unit = window.OverviewStats.tradePnlUnit(s);
     const amount = (v) =>
       Number.isFinite(v) ? decimal(v, 2) + " " + unit : "—";
     const hasLedger = Array.isArray(s.trades);
@@ -10750,6 +10807,8 @@ window.AtlasReportFinder = function ({all, views, state, byId, navigate, changeS
     selectionTiming.hidden = !laterSizing;
     selectionTiming.textContent = laterSizing
       ? `Earlier results use position sizes selected with ${sizing[0]} to ${sizing[1]} data.` : "";
+    document.querySelector(".history-context").hidden = state.view === "overview";
+    $("report-notes").hidden = state.view === "overview";
     $("footer-source").textContent = doc.title;
     $("note-decision").textContent =
       s.evidence?.type === "synthetic"
@@ -10793,10 +10852,8 @@ window.AtlasReportFinder = function ({all, views, state, byId, navigate, changeS
     else $view.innerHTML = message + builders[state.view](s, a);
     if (s.kind === "portfolio" && ["overview","activity"].includes(state.view))
       $view.insertAdjacentHTML("beforeend", capitalSummary(s));
-    if (state.view === "overview" && s.kind === "portfolio")
-      ($view.querySelector(".overview-hero") || $view.firstElementChild)?.insertAdjacentHTML("afterend", window.PortfolioPolicy.render(s, escape));
-    if (a.times.length && state.view === "overview")
-      $view.querySelector(".overview-hero")?.insertAdjacentHTML("afterend", overviewReading(s, a));
+    if (state.view === "evidence" && s.kind === "portfolio")
+      $view.insertAdjacentHTML("beforeend", window.PortfolioPolicy.render(s, escape));
     if (a.times.length && state.view === "calendar")
       $view.querySelector(".calendar-heatmap")?.insertAdjacentHTML("afterend", calendarReading(s, a));
     for (const draw of plots) draw();
@@ -10886,7 +10943,7 @@ window.AtlasReportFinder = function ({all, views, state, byId, navigate, changeS
     const rangeDates = [iso(range.start), iso(range.end)];
     if (state.view === "trades") {
       const ledger = D.trades(s, tradeScope(range));
-      const unit = s.currency === "INDEX" ? "index points" : s.currency;
+      const unit = window.OverviewStats.tradePnlUnit(s);
       const rows = [["series_id", "range_start", "range_end", "close_utc", "side", "net_pnl", "unit", "holding_hours"]];
       for (const trade of ledger.outcomes) {
         rows.push([s.id, ...rangeDates, stamp(trade.time), trade.side, trade.pnl, unit, trade.holdingHours]);

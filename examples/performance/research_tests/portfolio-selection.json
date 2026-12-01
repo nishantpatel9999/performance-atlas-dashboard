@@ -2,7 +2,7 @@
   "schema": "performance-evidence-v1",
   "report_title": "Portfolio selection · synthetic comparison",
   "baseline": {
-    "source_data": "report-data /series/0 (embedded payload SHA-256 e8b6140fa1a8f572f89382eb2f1e6020235da041b1ab08261fce229fbeed82e7)",
+    "source_data": "report-data /series/0 (embedded payload SHA-256 cc01081d09c4f1063d485ec913a96a81f2f868ece2911cfc5289bac379a0be1b)",
     "status": "computed_from_synthetic_marks",
     "settings": {
       "series_id": "selection-study",
@@ -363,13 +363,13 @@
         "value": 0.002491309734745651
       },
       "margin": {
-        "limit": 0.75,
+        "limit": 0.8,
         "reason": "Schedule baseline. Broker requirement unverified.",
         "status": "unverified",
         "time": 1609459200000,
         "value": 0.03299534765598051
       },
-      "policyId": "atlas-firm-limits-v1",
+      "policyId": "atlas-firm-limits-v2",
       "status": "unverified"
     },
     "policyHistory": {
@@ -386,7 +386,7 @@
       "limits": {
         "maxDrawdownBps": 1500,
         "maxGrossDepositsCents": 30000000,
-        "utilizationCapBps": 7500
+        "utilizationCapBps": 8000
       },
       "source": "Opening cash in selected research replay"
     },
@@ -458,7 +458,7 @@
                 "value": 9998129
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.01100205848514257
@@ -608,7 +608,7 @@
                 "value": 10000470
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.010999483024297858
@@ -747,7 +747,7 @@
                 "value": 9996258
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.022008235481717257
@@ -897,7 +897,7 @@
                 "value": 10000940
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02199793219437373
@@ -1036,7 +1036,7 @@
                 "value": 10001339
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.010998527297194905
@@ -1186,7 +1186,7 @@
                 "value": 10000470
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.010999483024297858
@@ -1330,7 +1330,7 @@
                 "value": 9999921
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.022000173801373032
@@ -1495,7 +1495,7 @@
                 "value": 10000940
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02199793219437373
@@ -1644,7 +1644,7 @@
                 "value": 9998503
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03300494083964369
@@ -1805,7 +1805,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -1949,7 +1949,7 @@
                 "value": 10002678
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.021994109977348065
@@ -2099,7 +2099,7 @@
                 "value": 10000940
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02199793219437373
@@ -2243,7 +2243,7 @@
                 "value": 10001260
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.032995842523841995
@@ -2405,7 +2405,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -2554,7 +2554,7 @@
                 "value": 9999842
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.044000695210984334
@@ -2719,7 +2719,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -2863,7 +2863,7 @@
                 "value": 9995686
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.011004747448049088
@@ -3013,7 +3013,7 @@
                 "value": 10000470
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.010999483024297858
@@ -3157,7 +3157,7 @@
                 "value": 9995375
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.022010179708115002
@@ -3322,7 +3322,7 @@
                 "value": 10000940
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02199793219437373
@@ -3471,7 +3471,7 @@
                 "value": 9993866
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03302025462418648
@@ -3633,7 +3633,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -3782,7 +3782,7 @@
                 "value": 10000178
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.021999608406970357
@@ -3943,7 +3943,7 @@
                 "value": 10000940
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02199793219437373
@@ -4097,7 +4097,7 @@
                 "value": 9998760
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.033004092507470925
@@ -4279,7 +4279,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -4438,7 +4438,7 @@
                 "value": 9996892
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04401367945157355
@@ -4620,7 +4620,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -4774,7 +4774,7 @@
                 "value": 10001517
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299499465931018
@@ -4936,7 +4936,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -5090,7 +5090,7 @@
                 "value": 10000099
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.043999564404312394
@@ -5272,7 +5272,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -5431,7 +5431,7 @@
                 "value": 9998681
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.05500725545699478
@@ -5613,7 +5613,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -5762,7 +5762,7 @@
                 "value": 9991372
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02201899799146704
@@ -5912,7 +5912,7 @@
                 "value": 10000940
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02199793219437373
@@ -6056,7 +6056,7 @@
                 "value": 9991838
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03302695660197853
@@ -6217,7 +6217,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -6366,7 +6366,7 @@
                 "value": 9990750
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04404073768235618
@@ -6531,7 +6531,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -6680,7 +6680,7 @@
                 "value": 9997951
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03300676308575627
@@ -6841,7 +6841,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -6995,7 +6995,7 @@
                 "value": 9996371
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04401597339674568
@@ -7177,7 +7177,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -7336,7 +7336,7 @@
                 "value": 9994500
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.05503026664665566
@@ -7518,7 +7518,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -7672,7 +7672,7 @@
                 "value": 10000356
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399843365576186
@@ -7833,7 +7833,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -7987,7 +7987,7 @@
                 "value": 9998938
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.05500584162038009
@@ -8169,7 +8169,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -8328,7 +8328,7 @@
                 "value": 9997520
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06601637206027094
@@ -8510,7 +8510,7 @@
                 "value": 10002820
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06598139324710432
@@ -8659,7 +8659,7 @@
                 "value": 9995151
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.011005336487662868
@@ -8809,7 +8809,7 @@
                 "value": 10000470
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.010999483024297858
@@ -8953,7 +8953,7 @@
                 "value": 9994665
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.022011743265031896
@@ -9114,7 +9114,7 @@
                 "value": 10000940
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02199793219437373
@@ -9263,7 +9263,7 @@
                 "value": 9993083
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03302284189974205
@@ -9425,7 +9425,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -9574,7 +9574,7 @@
                 "value": 9999623
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.022000829431269558
@@ -9735,7 +9735,7 @@
                 "value": 10000940
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02199793219437373
@@ -9889,7 +9889,7 @@
                 "value": 9997980
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.033006667346804054
@@ -10071,7 +10071,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -10230,7 +10230,7 @@
                 "value": 9996109
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.044017127064140654
@@ -10412,7 +10412,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -10566,7 +10566,7 @@
                 "value": 10000962
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299682570536715
@@ -10728,7 +10728,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -10882,7 +10882,7 @@
                 "value": 9999544
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.044002006491496014
@@ -11060,7 +11060,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -11219,7 +11219,7 @@
                 "value": 9998126
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.055010308931893834
@@ -11401,7 +11401,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -11552,7 +11552,7 @@
                 "value": 9990837
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02202017708826598
@@ -11710,7 +11710,7 @@
                 "value": 10000940
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02199793219437373
@@ -11857,7 +11857,7 @@
                 "value": 9991128
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03302930359815228
@@ -12031,7 +12031,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -12183,7 +12183,7 @@
                 "value": 9990040
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.044043867692221454
@@ -12357,7 +12357,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -12509,7 +12509,7 @@
                 "value": 9997241
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03300910721267998
@@ -12683,7 +12683,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -12840,7 +12840,7 @@
                 "value": 9995588
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04401942136870787
@@ -13037,7 +13037,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -13199,7 +13199,7 @@
                 "value": 9993717
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.05503457822549908
@@ -13396,7 +13396,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -13553,7 +13553,7 @@
                 "value": 9999801
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04400087561742479
@@ -13728,7 +13728,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -13885,7 +13885,7 @@
                 "value": 9998383
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.05500889493831153
@@ -14082,7 +14082,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -14244,7 +14244,7 @@
                 "value": 9996743
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06602150320359342
@@ -14441,7 +14441,7 @@
                 "value": 10002820
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06598139324710432
@@ -14593,7 +14593,7 @@
                 "value": 9986523
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03304453411863168
@@ -14752,7 +14752,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -14899,7 +14899,7 @@
                 "value": 9987458
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04405525409969183
@@ -15074,7 +15074,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -15226,7 +15226,7 @@
                 "value": 9986503
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.05507433382836815
@@ -15400,7 +15400,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -15552,7 +15552,7 @@
                 "value": 9993704
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04402771985241908
@@ -15727,7 +15727,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -15884,7 +15884,7 @@
                 "value": 9992616
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.05504064201006023
@@ -16081,7 +16081,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -16243,7 +16243,7 @@
                 "value": 9991325
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06605730471183752
@@ -16440,7 +16440,7 @@
                 "value": 10002820
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06598139324710432
@@ -16597,7 +16597,7 @@
                 "value": 9998093
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.05501049050053845
@@ -16771,7 +16771,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -16928,7 +16928,7 @@
                 "value": 9996222
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.0660249442239278
@@ -17125,7 +17125,7 @@
                 "value": 10002820
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06598139324710432
@@ -17287,7 +17287,7 @@
                 "value": 9994351
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.07704352188551312
@@ -17484,7 +17484,7 @@
                 "value": 10003290
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.07697467533181583
@@ -17634,7 +17634,7 @@
                 "value": 9990302
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02202135631135075
@@ -17784,7 +17784,7 @@
                 "value": 10000940
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.02199793219437373
@@ -17928,7 +17928,7 @@
                 "value": 9990418
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03303165092791913
@@ -18089,7 +18089,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -18238,7 +18238,7 @@
                 "value": 9989330
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04404699814702287
@@ -18399,7 +18399,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -18548,7 +18548,7 @@
                 "value": 9996531
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03301145167258522
@@ -18709,7 +18709,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -18863,7 +18863,7 @@
                 "value": 9994805
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04402286988090313
@@ -19045,7 +19045,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -19204,7 +19204,7 @@
                 "value": 9992934
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.055038890480013175
@@ -19386,7 +19386,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -19540,7 +19540,7 @@
                 "value": 9999246
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.0440033178501659
@@ -19701,7 +19701,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -19855,7 +19855,7 @@
                 "value": 9997828
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.05501194859523489
@@ -20037,7 +20037,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -20196,7 +20196,7 @@
                 "value": 9995960
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06602667477660976
@@ -20378,7 +20378,7 @@
                 "value": 10002820
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06598139324710432
@@ -20529,7 +20529,7 @@
                 "value": 9985988
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.033046304481839955
@@ -20688,7 +20688,7 @@
                 "value": 10001410
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.03299534765598051
@@ -20835,7 +20835,7 @@
                 "value": 9986881
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04405779942706837
@@ -21010,7 +21010,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -21162,7 +21162,7 @@
                 "value": 9985793
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.05507824966930518
@@ -21336,7 +21336,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -21488,7 +21488,7 @@
                 "value": 9992994
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04403084801211729
@@ -21663,7 +21663,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -21820,7 +21820,7 @@
                 "value": 9991906
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.055044553061247774
@@ -22017,7 +22017,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -22179,7 +22179,7 @@
                 "value": 9990542
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06606248189537665
@@ -22376,7 +22376,7 @@
                 "value": 10002820
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06598139324710432
@@ -22533,7 +22533,7 @@
                 "value": 9997310
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.05501479898092587
@@ -22707,7 +22707,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -22864,7 +22864,7 @@
                 "value": 9995439
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06603011633606087
@@ -23061,7 +23061,7 @@
                 "value": 10002820
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06598139324710432
@@ -23223,7 +23223,7 @@
                 "value": 9993568
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.07704955827588304
@@ -23420,7 +23420,7 @@
                 "value": 10003290
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.07697467533181583
@@ -23572,7 +23572,7 @@
                 "value": 9981674
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.044080782441903034
@@ -23730,7 +23730,7 @@
                 "value": 10001880
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.04399172955484369
@@ -23877,7 +23877,7 @@
                 "value": 9982630
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.05509570123304179
@@ -24052,7 +24052,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -24204,7 +24204,7 @@
                 "value": 9982256
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06611731857007073
@@ -24378,7 +24378,7 @@
                 "value": 10002820
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06598139324710432
@@ -24530,7 +24530,7 @@
                 "value": 9989083
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.055060109121127535
@@ -24705,7 +24705,7 @@
                 "value": 10002350
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.054987078036661384
@@ -24862,7 +24862,7 @@
                 "value": 9988369
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06607685398887446
@@ -25059,7 +25059,7 @@
                 "value": 10002820
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06598139324710432
@@ -25221,7 +25221,7 @@
                 "value": 9987281
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.0770980610238162
@@ -25418,7 +25418,7 @@
                 "value": 10003290
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.07697467533181583
@@ -25575,7 +25575,7 @@
                 "value": 9994482
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06603643890698888
@@ -25749,7 +25749,7 @@
                 "value": 10002820
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.06598139324710432
@@ -25906,7 +25906,7 @@
                 "value": 9993047
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.07705357535094151
@@ -26103,7 +26103,7 @@
                 "value": 10003290
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.07697467533181583
@@ -26265,7 +26265,7 @@
                 "value": 9991176
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.08807771977993381
@@ -26463,7 +26463,7 @@
                 "value": 10003760
               },
               "utilization": {
-                "limit": 0.75,
+                "limit": 0.8,
                 "operator": "<=",
                 "passed": true,
                 "value": 0.08796692443641191
@@ -26672,7 +26672,7 @@
               "value": 9988369
             },
             "utilization": {
-              "limit": 0.75,
+              "limit": 0.8,
               "operator": "<=",
               "passed": true,
               "value": 0.06607685398887446
@@ -26869,7 +26869,7 @@
               "value": 10002820
             },
             "utilization": {
-              "limit": 0.75,
+              "limit": 0.8,
               "operator": "<=",
               "passed": true,
               "value": 0.06598139324710432
@@ -26970,10 +26970,10 @@
       "decision": "research_only",
       "evidenceKind": "synthetic",
       "firmPolicy": {
-        "id": "atlas-firm-limits-v1",
+        "id": "atlas-firm-limits-v2",
         "maxDrawdownBps": 2000,
         "maxGrossDepositsCents": 30000000,
-        "utilizationCapBps": 7500
+        "utilizationCapBps": 8000
       },
       "fitDates": [
         "2022-01-03",
@@ -27730,7 +27730,7 @@
         "maxMemberShareBps": 5500,
         "maxMembersPerFamily": 1,
         "maxOpeningMarginBps": 4000,
-        "utilizationCapBps": 7500
+        "utilizationCapBps": 8000
       },
       "marginBasis": "dated_gross_schedule",
       "marginSource": "Synthetic broker schedule",
@@ -61662,7 +61662,7 @@
   "source_horizon_matches": true,
   "source_accounts": {},
   "historical_portfolio_policy": {
-    "policyId": "atlas-firm-limits-v1",
+    "policyId": "atlas-firm-limits-v2",
     "status": "unverified",
     "baseline": true,
     "drawdown": {
@@ -61676,7 +61676,7 @@
     "margin": {
       "status": "unverified",
       "value": 0.03299534765598051,
-      "limit": 0.75,
+      "limit": 0.8,
       "time": 1609459200000,
       "reason": "Schedule baseline. Broker requirement unverified."
     },
@@ -61736,7 +61736,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 e8b6140fa1a8f572f89382eb2f1e6020235da041b1ab08261fce229fbeed82e7)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 cc01081d09c4f1063d485ec913a96a81f2f868ece2911cfc5289bac379a0be1b)"
     },
     {
       "family": "random_removal",
@@ -61745,7 +61745,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 e8b6140fa1a8f572f89382eb2f1e6020235da041b1ab08261fce229fbeed82e7)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 cc01081d09c4f1063d485ec913a96a81f2f868ece2911cfc5289bac379a0be1b)"
     },
     {
       "family": "shuffle",
@@ -61754,7 +61754,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 e8b6140fa1a8f572f89382eb2f1e6020235da041b1ab08261fce229fbeed82e7)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 cc01081d09c4f1063d485ec913a96a81f2f868ece2911cfc5289bac379a0be1b)"
     },
     {
       "family": "monte_carlo",
@@ -61763,7 +61763,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 e8b6140fa1a8f572f89382eb2f1e6020235da041b1ab08261fce229fbeed82e7)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 cc01081d09c4f1063d485ec913a96a81f2f868ece2911cfc5289bac379a0be1b)"
     },
     {
       "family": "parameter_neighbors",
@@ -61772,7 +61772,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 e8b6140fa1a8f572f89382eb2f1e6020235da041b1ab08261fce229fbeed82e7)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 cc01081d09c4f1063d485ec913a96a81f2f868ece2911cfc5289bac379a0be1b)"
     },
     {
       "family": "signal_cadence",
@@ -61781,7 +61781,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 e8b6140fa1a8f572f89382eb2f1e6020235da041b1ab08261fce229fbeed82e7)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 cc01081d09c4f1063d485ec913a96a81f2f868ece2911cfc5289bac379a0be1b)"
     },
     {
       "family": "price_perturbation",
@@ -61790,7 +61790,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 e8b6140fa1a8f572f89382eb2f1e6020235da041b1ab08261fce229fbeed82e7)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 cc01081d09c4f1063d485ec913a96a81f2f868ece2911cfc5289bac379a0be1b)"
     },
     {
       "family": "costs",
@@ -61799,7 +61799,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 e8b6140fa1a8f572f89382eb2f1e6020235da041b1ab08261fce229fbeed82e7)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 cc01081d09c4f1063d485ec913a96a81f2f868ece2911cfc5289bac379a0be1b)"
     },
     {
       "family": "other_markets",
@@ -61808,7 +61808,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 e8b6140fa1a8f572f89382eb2f1e6020235da041b1ab08261fce229fbeed82e7)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 cc01081d09c4f1063d485ec913a96a81f2f868ece2911cfc5289bac379a0be1b)"
     },
     {
       "family": "chronology",
@@ -61817,7 +61817,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 e8b6140fa1a8f572f89382eb2f1e6020235da041b1ab08261fce229fbeed82e7)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 cc01081d09c4f1063d485ec913a96a81f2f868ece2911cfc5289bac379a0be1b)"
     }
   ],
   "families": [
@@ -61867,40 +61867,40 @@
       {
         "role": "standalone report",
         "file": "portfolio-selection.html",
-        "sha256": "68ee32b1d3d2d8740f9ee7d8be6149b3e810e5b0f11e393f9135f5893635846d"
+        "sha256": "baf395b392eea45da885f1a49878f24696df3047666d5653842f2dfdfa785fbe"
       },
       {
         "role": "canonical embedded JSON",
         "selector": "#report-data",
-        "sha256": "e8b6140fa1a8f572f89382eb2f1e6020235da041b1ab08261fce229fbeed82e7"
+        "sha256": "cc01081d09c4f1063d485ec913a96a81f2f868ece2911cfc5289bac379a0be1b"
       }
     ],
     "code_version": {
       "theme.js": "ae744a68b62df4851d6afef45039a97d92a1ac79ebf397dce5c6fd7b597b543d",
-      "portfolio-policy.js": "383f409522c9e8a8b741f9b4c8b661c10049e6eb6361f3dee54b0233f456ce06",
-      "overview-stats.js": "5dd3bd7c268431e7ac56e3ec37aac9fdeb76bdc04dfbe41607e186cebf5cfd0c",
+      "portfolio-policy.js": "1148d8afa75388e30bf2833e01e40762a1ddf4d1c10d65757fd56b9517dac754",
+      "overview-stats.js": "3b007980ae004c41faa22cdbc14fc6623049b6bd2932e25e7c8f1a0373bd6704",
       "metrics.js": "c3f7ebd204ce976ade6d074c32bd2a837031cef937b0c1cdb9d0712a635cbe0c",
-      "details.js": "427f76ab5da72fd8608041d0a7d756faf465acde1296db7e3b5026fb667cd879",
+      "details.js": "6fc46caeedf027c565f241205326e15e3dfc038de75fa175a3503579b714d6cf",
       "charts.js": "2b1732f88741d57fea52bf458fe28f602863b2ab1771f4423c60b0e96a39e2ae",
       "glossary.js": "03c701f08e09bb2a0a3a6e5d01d4af777ac90a466f598307e0e95f93f8ce94d7",
       "source-findings.js": "d7303f19708a3fb3add70bb468d5d5e15e0cac6f69b275fa1624c1ed0fb813b1",
-      "allocation.js": "3b40ced2eefa617f31ec173cd39070d801158f6e8f0c28ddae60369901dd913b",
+      "allocation.js": "0c6a2bcd59bbd49d464d91ec57e8dea76e825d0fea87f48b48b3d35c52eb7308",
       "report-finder.js": "02a6d61d472e2d51c9cbe1d3e31603654709cde318c8bae1525a8708c21a203b",
-      "app.js": "d1b97f83890f2d796804cc34dc855408eb42280646e4c5a1e11d8cb4b5b7535c",
-      "evidence.py": "77ecd7c7ebe963bf91ae7cdbf90279810f4c7404b9aa5f859a96e625230098a4",
-      "inputs.py": "dc801bae1f0e452cbc5341297d1f63a788234b9579861b0b519460b24a205545"
+      "app.js": "a37943ef89515bfa6a35a0ddc85aa9c2af9d3d7c7f8cac52ed9da5baa8253e23",
+      "evidence.py": "c5d31ba258bf4092bcb49701193c2b2279a42ae06c0cbf727ac6fc010a6e0e36",
+      "inputs.py": "3deeaacc570366465cd9cc23a8cd42d76e92671c257cd59ff6017ea16539b3d2"
     },
     "report_build": {
       "schema": 1,
       "skill": "performance-atlas-report",
       "repository": "nishantpatel9999/performance-atlas-dashboard",
       "channel": "main",
-      "version": "2026.11.28+80ec97385741",
-      "revision": "80ec973857413e9433b9831d4dee805ee61aa45d",
-      "revision_utc": "2026-11-28T21:28:04Z",
-      "built_utc": "2026-11-28T21:28:04Z"
+      "version": "2026.12.01+40b3b194b295",
+      "revision": "40b3b194b295973e60a23d3171305c8aa9514e7d",
+      "revision_utc": "2026-12-01T06:47:17Z",
+      "built_utc": "2026-12-01T06:47:17Z"
     },
-    "run_command": "python atlas_release.py --revision 80ec973857413e9433b9831d4dee805ee61aa45d evidence --html portfolio-selection.html --series selection-study",
+    "run_command": "python atlas_release.py --revision 40b3b194b295973e60a23d3171305c8aa9514e7d evidence --html portfolio-selection.html --series selection-study",
     "command_directory": "Report directory with the standalone atlas_release.py launcher."
   }
 }

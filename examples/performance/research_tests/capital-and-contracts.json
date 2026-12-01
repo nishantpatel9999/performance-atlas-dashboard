@@ -2,7 +2,7 @@
   "schema": "performance-evidence-v1",
   "report_title": "Monthly sleeve example",
   "baseline": {
-    "source_data": "report-data /series/0 (embedded payload SHA-256 50e6dae9b1781f2c5bc138978a96d9cebc81d28747136c0ed24f3aff0d44c179)",
+    "source_data": "report-data /series/0 (embedded payload SHA-256 0bd066abcbfe985929ad8cd8570ccf98a1a3e5e88fe2dcff6914d5f9ec6a919d)",
     "status": "computed_from_synthetic_marks",
     "settings": {
       "series_id": "two-sleeve-book",
@@ -370,13 +370,13 @@
         "value": 0.042517495925606365
       },
       "margin": {
-        "limit": 0.75,
+        "limit": 0.8,
         "reason": "Only matched broker requirements count. Intraday coverage unconfirmed.",
         "status": "unverified",
         "time": null,
         "value": null
       },
-      "policyId": "atlas-firm-limits-v1",
+      "policyId": "atlas-firm-limits-v2",
       "status": "unverified"
     },
     "markFxConverted": false,
@@ -681,7 +681,7 @@
   "source_horizon_matches": true,
   "source_accounts": {},
   "historical_portfolio_policy": {
-    "policyId": "atlas-firm-limits-v1",
+    "policyId": "atlas-firm-limits-v2",
     "status": "unverified",
     "baseline": true,
     "drawdown": {
@@ -695,7 +695,7 @@
     "margin": {
       "status": "unverified",
       "value": null,
-      "limit": 0.75,
+      "limit": 0.8,
       "time": null,
       "reason": "Only matched broker requirements count. Intraday coverage unconfirmed."
     },
@@ -797,7 +797,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 50e6dae9b1781f2c5bc138978a96d9cebc81d28747136c0ed24f3aff0d44c179)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 0bd066abcbfe985929ad8cd8570ccf98a1a3e5e88fe2dcff6914d5f9ec6a919d)"
     },
     {
       "family": "random_removal",
@@ -806,7 +806,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 50e6dae9b1781f2c5bc138978a96d9cebc81d28747136c0ed24f3aff0d44c179)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 0bd066abcbfe985929ad8cd8570ccf98a1a3e5e88fe2dcff6914d5f9ec6a919d)"
     },
     {
       "family": "shuffle",
@@ -815,7 +815,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 50e6dae9b1781f2c5bc138978a96d9cebc81d28747136c0ed24f3aff0d44c179)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 0bd066abcbfe985929ad8cd8570ccf98a1a3e5e88fe2dcff6914d5f9ec6a919d)"
     },
     {
       "family": "monte_carlo",
@@ -824,7 +824,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 50e6dae9b1781f2c5bc138978a96d9cebc81d28747136c0ed24f3aff0d44c179)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 0bd066abcbfe985929ad8cd8570ccf98a1a3e5e88fe2dcff6914d5f9ec6a919d)"
     },
     {
       "family": "parameter_neighbors",
@@ -833,7 +833,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 50e6dae9b1781f2c5bc138978a96d9cebc81d28747136c0ed24f3aff0d44c179)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 0bd066abcbfe985929ad8cd8570ccf98a1a3e5e88fe2dcff6914d5f9ec6a919d)"
     },
     {
       "family": "signal_cadence",
@@ -842,7 +842,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 50e6dae9b1781f2c5bc138978a96d9cebc81d28747136c0ed24f3aff0d44c179)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 0bd066abcbfe985929ad8cd8570ccf98a1a3e5e88fe2dcff6914d5f9ec6a919d)"
     },
     {
       "family": "price_perturbation",
@@ -851,7 +851,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 50e6dae9b1781f2c5bc138978a96d9cebc81d28747136c0ed24f3aff0d44c179)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 0bd066abcbfe985929ad8cd8570ccf98a1a3e5e88fe2dcff6914d5f9ec6a919d)"
     },
     {
       "family": "costs",
@@ -860,7 +860,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 50e6dae9b1781f2c5bc138978a96d9cebc81d28747136c0ed24f3aff0d44c179)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 0bd066abcbfe985929ad8cd8570ccf98a1a3e5e88fe2dcff6914d5f9ec6a919d)"
     },
     {
       "family": "other_markets",
@@ -869,7 +869,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 50e6dae9b1781f2c5bc138978a96d9cebc81d28747136c0ed24f3aff0d44c179)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 0bd066abcbfe985929ad8cd8570ccf98a1a3e5e88fe2dcff6914d5f9ec6a919d)"
     },
     {
       "family": "chronology",
@@ -878,7 +878,7 @@
       "settings": {},
       "seed": "No test ran in this report.",
       "cost_model": "The source did not specify a cost model.",
-      "source_data": "report-data /series/0 (embedded payload SHA-256 50e6dae9b1781f2c5bc138978a96d9cebc81d28747136c0ed24f3aff0d44c179)"
+      "source_data": "report-data /series/0 (embedded payload SHA-256 0bd066abcbfe985929ad8cd8570ccf98a1a3e5e88fe2dcff6914d5f9ec6a919d)"
     }
   ],
   "families": [
@@ -928,28 +928,28 @@
       {
         "role": "standalone report",
         "file": "capital-and-contracts.html",
-        "sha256": "7f293c97d7d850bbb7b27b9c45c7ca2e025c995634301b10a99969050e801e1e"
+        "sha256": "4f7155cd6f397d07f91d92fb6522e999acf8a5a71f40de39d8c029174af049e0"
       },
       {
         "role": "canonical embedded JSON",
         "selector": "#report-data",
-        "sha256": "50e6dae9b1781f2c5bc138978a96d9cebc81d28747136c0ed24f3aff0d44c179"
+        "sha256": "0bd066abcbfe985929ad8cd8570ccf98a1a3e5e88fe2dcff6914d5f9ec6a919d"
       }
     ],
     "code_version": {
       "theme.js": "ae744a68b62df4851d6afef45039a97d92a1ac79ebf397dce5c6fd7b597b543d",
-      "portfolio-policy.js": "383f409522c9e8a8b741f9b4c8b661c10049e6eb6361f3dee54b0233f456ce06",
-      "overview-stats.js": "5dd3bd7c268431e7ac56e3ec37aac9fdeb76bdc04dfbe41607e186cebf5cfd0c",
+      "portfolio-policy.js": "1148d8afa75388e30bf2833e01e40762a1ddf4d1c10d65757fd56b9517dac754",
+      "overview-stats.js": "3b007980ae004c41faa22cdbc14fc6623049b6bd2932e25e7c8f1a0373bd6704",
       "metrics.js": "c3f7ebd204ce976ade6d074c32bd2a837031cef937b0c1cdb9d0712a635cbe0c",
-      "details.js": "427f76ab5da72fd8608041d0a7d756faf465acde1296db7e3b5026fb667cd879",
+      "details.js": "6fc46caeedf027c565f241205326e15e3dfc038de75fa175a3503579b714d6cf",
       "charts.js": "2b1732f88741d57fea52bf458fe28f602863b2ab1771f4423c60b0e96a39e2ae",
       "glossary.js": "03c701f08e09bb2a0a3a6e5d01d4af777ac90a466f598307e0e95f93f8ce94d7",
       "source-findings.js": "d7303f19708a3fb3add70bb468d5d5e15e0cac6f69b275fa1624c1ed0fb813b1",
-      "allocation.js": "3b40ced2eefa617f31ec173cd39070d801158f6e8f0c28ddae60369901dd913b",
+      "allocation.js": "0c6a2bcd59bbd49d464d91ec57e8dea76e825d0fea87f48b48b3d35c52eb7308",
       "report-finder.js": "02a6d61d472e2d51c9cbe1d3e31603654709cde318c8bae1525a8708c21a203b",
-      "app.js": "d1b97f83890f2d796804cc34dc855408eb42280646e4c5a1e11d8cb4b5b7535c",
-      "evidence.py": "77ecd7c7ebe963bf91ae7cdbf90279810f4c7404b9aa5f859a96e625230098a4",
-      "inputs.py": "dc801bae1f0e452cbc5341297d1f63a788234b9579861b0b519460b24a205545",
+      "app.js": "a37943ef89515bfa6a35a0ddc85aa9c2af9d3d7c7f8cac52ed9da5baa8253e23",
+      "evidence.py": "c5d31ba258bf4092bcb49701193c2b2279a42ae06c0cbf727ac6fc010a6e0e36",
+      "inputs.py": "3deeaacc570366465cd9cc23a8cd42d76e92671c257cd59ff6017ea16539b3d2",
       "activity.py": "0a65b8fa48fbccc2b866b88a503dcce6fec1f350331613fe75cf87769c5122fa"
     },
     "report_build": {
@@ -957,12 +957,12 @@
       "skill": "performance-atlas-report",
       "repository": "nishantpatel9999/performance-atlas-dashboard",
       "channel": "main",
-      "version": "2026.11.28+80ec97385741",
-      "revision": "80ec973857413e9433b9831d4dee805ee61aa45d",
-      "revision_utc": "2026-11-28T21:28:04Z",
-      "built_utc": "2026-11-28T21:28:04Z"
+      "version": "2026.12.01+40b3b194b295",
+      "revision": "40b3b194b295973e60a23d3171305c8aa9514e7d",
+      "revision_utc": "2026-12-01T06:47:17Z",
+      "built_utc": "2026-12-01T06:47:17Z"
     },
-    "run_command": "python atlas_release.py --revision 80ec973857413e9433b9831d4dee805ee61aa45d evidence --html capital-and-contracts.html --series two-sleeve-book",
+    "run_command": "python atlas_release.py --revision 40b3b194b295973e60a23d3171305c8aa9514e7d evidence --html capital-and-contracts.html --series two-sleeve-book",
     "command_directory": "Report directory with the standalone atlas_release.py launcher."
   }
 }
